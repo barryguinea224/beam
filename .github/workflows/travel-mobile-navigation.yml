@@ -1,0 +1,33 @@
+name: J'y étais mobile navigation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'travel/index.html'
+      - 'travel/carnet.css'
+      - 'travel/sw.js'
+      - 'tests/travel-mobile-navigation.cjs'
+      - '.github/workflows/travel-mobile-navigation.yml'
+permissions:
+  contents: read
+jobs:
+  mobile-navigation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - run: node tests/travel-mobile-navigation.cjs
+      - run: node tests/travel-cache-name.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-navigation-screenshots
+          path: test-artifacts/mobile-navigation/
