@@ -63,41 +63,44 @@
  --jy-ease:150ms ease;
 
  /* ---- En-tête : bande photo au-dessus de l'identité ---- */
- --jy-hero-band:96px;
+ --jy-hero-band:64px;
 }
 
+/* Accueil mobile-first P1 : la surface reste neutre, la couverture est une
+   bande photographique indépendante. Le vert signe les actions et la carte.
+   Les modales, l'authentification et les exports gardent leur thème actuel. */
+#app>.w{--jy-color-bg:#FFFFFF;background:var(--jy-color-bg);min-height:100dvh}
+#app>.w>#travelHero{--jy-section:16px}
+
 /* ================================================================
-   En-tête : la couverture se voit en haut, le texte repose sur un voile
+   En-tête : couverture courte, identité et chiffres sur fond clair
    ================================================================ */
 #travelHero,#app .w.emptyTravel #travelHero{
  display:grid!important;
- grid-template-columns:auto minmax(0,1fr);
- grid-template-areas:"identity identity" "stats stats";
- row-gap:var(--jy-s5);
+ grid-template-columns:minmax(0,1fr) auto;
+ grid-template-areas:"identity settings" "stats stats";
+ row-gap:var(--jy-s3);column-gap:var(--jy-s2);
  min-height:0;
  /* Avec une couverture : une bande photo libre en haut. Sans : en-tête compact. */
- padding:calc(var(--jy-hero-band) + env(safe-area-inset-top,0px)) var(--jy-s5) var(--jy-s5)!important;
+ padding:calc(var(--jy-hero-band) + var(--jy-s5) + env(safe-area-inset-top,0px)) var(--jy-gutter) var(--jy-s4)!important;
  margin-top:0!important;margin-bottom:var(--jy-section)!important;
  border-radius:var(--jy-r0)!important;
- background:var(--jy-color-primary)!important;
- box-shadow:none!important;
+ background:var(--jy-color-bg)!important;color:var(--jy-color-text);
+ box-shadow:none!important;border-bottom:1px solid var(--jy-color-line);
 }
 /* Hauteur fixe dès le premier affichage (la couverture privée arrive après) : aucun décalage.
    Seul un carnet vide, sans couverture possible, garde l'en-tête compact. */
 #app .w.emptyTravel #travelHero{
- padding-top:calc(var(--jy-s6) + env(safe-area-inset-top,0px))!important;
+ padding-top:calc(var(--jy-s4) + env(safe-area-inset-top,0px))!important;
 }
+#travelHero #profileCover{
+ inset:0 0 auto!important;height:calc(var(--jy-hero-band) + env(safe-area-inset-top,0px))!important;
+ z-index:0;
+}
+#app .w.emptyTravel #travelHero #profileCover{display:none!important}
 #travelHero #profileCoverImage{opacity:1!important;object-position:center 40%}
-/* Voile : léger sur la bande photo, assez dense là où se trouve le texte pour
-   garantir 4,5:1 même sur une photo blanche (mesuré : 0,76 minimum sous le texte). */
-#travelHero #profileCover::after{
- background:linear-gradient(180deg,
-  rgba(var(--jy-color-primary-rgb),.45) 0,
-  rgba(var(--jy-color-primary-rgb),.10) calc(28px + env(safe-area-inset-top,0px)),
-  rgba(var(--jy-color-primary-rgb),.18) calc(var(--jy-hero-band) - 36px + env(safe-area-inset-top,0px)),
-  rgba(var(--jy-color-primary-rgb),.80) calc(var(--jy-hero-band) + env(safe-area-inset-top,0px)),
-  rgba(var(--jy-color-primary-rgb),.90) 100%)!important;
-}
+/* Aucun texte d'identité n'est superposé à la photographie. */
+#travelHero #profileCover::after{background:rgba(var(--jy-color-primary-rgb),.12)!important}
 #travelHero #profileCover[data-source="solid"]::after,#travelHero #profileCover:not([data-source])::after{background:none!important}
 /* Une illustration de pays n'est jamais présentée comme une photo personnelle. */
 #travelHero #profileCover[data-source="country"]::before{
@@ -108,22 +111,22 @@
  font:500 var(--jy-text-xs)/1.5 var(--jy-font-text);
 }
 
-/* Paramètres : icône blanche sur une pastille voilée, lisible sur toute photo. */
+/* Paramètres : accès direct à côté de l'identité, sans superposition. */
 #travelHero .passportTop{
- position:absolute!important;top:calc(var(--jy-s2) + env(safe-area-inset-top,0px));right:var(--jy-s2);
+ position:static!important;grid-area:settings;align-self:center;justify-self:end;
  min-height:0;z-index:2;
 }
 #travelHero #openAccount.travelerAccountLink{
  width:var(--jy-touch);height:var(--jy-touch);min-width:var(--jy-touch);
  border:0!important;border-radius:50%!important;
- background:transparent!important;color:var(--jy-color-on-dark)!important;
+ background:transparent!important;color:var(--jy-color-primary)!important;
  position:relative!important;
 }
 #travelHero #openAccount.travelerAccountLink::before{
  content:"";position:absolute;inset:6px;border-radius:50%;z-index:-1;
- background:rgba(var(--jy-color-primary-rgb),.62);
+ background:var(--jy-color-primary-soft);
 }
-#travelHero #openAccount.travelerAccountLink:focus-visible{outline:2px solid var(--jy-color-on-dark);outline-offset:-2px}
+#travelHero #openAccount.travelerAccountLink:focus-visible{outline:var(--jy-focus);outline-offset:-2px}
 #travelHero #openAccount svg{width:20px;height:20px}
 
 /* Identité : avatar aligné sur le nom, nom en Poppins Medium. */
@@ -131,7 +134,7 @@
  grid-area:identity;
  display:grid!important;grid-template-columns:56px minmax(0,1fr)!important;
  gap:var(--jy-s4)!important;align-items:center!important;
- margin:0!important;padding:0 var(--jy-s5) 0 0!important; /* le nom ne touche jamais le bord, même texte agrandi */
+ margin:0!important;padding:0!important;
 }
 #travelHero .travelerPhotoWrap{width:56px;height:56px;min-width:56px}
 #travelHero #travelerAvatar{
@@ -149,12 +152,12 @@
 #travelHero .travelerNameBlock{padding-top:0!important;min-width:0}
 #travelHero #dashboardTitle,#travelHero #dashboardTitle.longTitle,
 #travelHero #dashboardTitle.extraLongTitle{
- font:500 var(--jy-text-xl)/1.2 var(--jy-font-title)!important;letter-spacing:0!important;
- margin:0 0 var(--jy-s1)!important;color:var(--jy-color-on-dark)!important;overflow-wrap:anywhere;
+ font:500 clamp(18px,5vw,22px)/1.25 var(--jy-font-title)!important;letter-spacing:0!important;
+ margin:0 0 var(--jy-s1)!important;color:var(--jy-color-text)!important;overflow-wrap:anywhere;
 }
 #travelHero #dashboardTitle.extraLongTitle{font-size:20px!important}
 #travelHero #travelerLocation{
- gap:var(--jy-s1);color:var(--jy-color-on-dark-muted);
+ gap:var(--jy-s1);color:var(--jy-color-text-muted);
  font:400 var(--jy-text-sm)/1.4 var(--jy-font-text);
 }
 #travelHero #travelerLocation svg{width:14px;height:14px;flex-basis:14px}
@@ -169,21 +172,21 @@
  flex:0 1 auto;flex-direction:row;align-items:baseline;justify-content:flex-start;
  gap:6px;min-height:0;min-width:0;
  padding:0 var(--jy-s4)!important;
- border:0;border-left:1px solid var(--jy-color-on-dark-line);border-radius:0;
+ border:0;border-left:1px solid var(--jy-color-line);border-radius:0;
  background:transparent;text-align:left;
 }
 #travelHero .passportStat:first-child{padding-left:0!important;border-left:0}
 #travelHero .passportStat .passportNumber,
 #travelHero .passportStat:first-child .passportNumber{
- color:var(--jy-color-on-dark);
+ color:var(--jy-color-primary);
  font:600 var(--jy-t4)/1.1 var(--jy-font-title);font-variant-numeric:tabular-nums;
 }
-#travelHero .passportStat .passportLabel{color:var(--jy-color-on-dark-muted);font:400 var(--jy-text-sm)/1.3 var(--jy-font-text)}
+#travelHero .passportStat .passportLabel{color:var(--jy-color-text-muted);font:400 var(--jy-text-sm)/1.3 var(--jy-font-text)}
 
 /* ================================================================
    Carte du monde : la signature
    ================================================================ */
-#travelMapPanel,#app .w.emptyTravel #travelMapPanel{margin:0 0 var(--jy-section)!important;overflow:visible!important}
+#travelMapPanel,#app .w.emptyTravel #travelMapPanel{margin:0 0 var(--jy-s4)!important;overflow:visible!important}
 #travelMapPanel .passportMapHeading{position:relative;align-items:center;margin-bottom:var(--jy-s2)}
 #travelMapPanel .mapTitleGroup{display:flex;align-items:center;gap:var(--jy-s1);min-width:0}
 #travelMapPanel .passportMapHeading h2,#travelMapPanel h2{
@@ -271,7 +274,7 @@ span.countryFlag{background:var(--jy-color-line);box-shadow:none}
 /* ---------- Actions ---------- */
 #homeActions{display:flex!important;flex-direction:column;gap:var(--jy-s3);margin:0 0 var(--jy-s5)}
 #homeActions #add{
- min-height:52px;border-radius:var(--jy-r2)!important;background:var(--jy-color-primary)!important;
+ min-height:48px;border-radius:var(--jy-r2)!important;background:var(--jy-color-primary)!important;
  box-shadow:none!important;font:600 var(--jy-text-md)/1.3 var(--jy-font-text);
 }
 #homeActions #add:active{background:var(--jy-color-primary-deep)!important}
@@ -279,7 +282,7 @@ span.countryFlag{background:var(--jy-color-line);box-shadow:none}
 #secondaryActions{display:block!important}
 #secondaryActions>#printJournal{
  display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;
- gap:2px var(--jy-s3);width:100%;min-height:68px;
+ gap:2px var(--jy-s3);width:100%;min-height:56px;
  padding:var(--jy-s3) var(--jy-s4)!important;
  border:1px solid var(--jy-color-primary)!important;border-radius:var(--jy-r2)!important;
  background:transparent!important;color:var(--jy-color-text)!important;box-shadow:none!important;
@@ -445,16 +448,16 @@ span.countryFlag{background:var(--jy-color-line);box-shadow:none}
  #travelHero .passportStat{padding:0 var(--jy-s3)!important}
 }
 @media(max-width:340px){
- :root{--jy-hero-band:84px}
+ :root{--jy-hero-band:56px}
  #travelHero .passportStat{gap:4px;padding:0 10px!important}
  #travelHero .passportStat .passportNumber,#travelHero .passportStat:first-child .passportNumber{font-size:18px}
- #travelHero #dashboardTitle,#travelHero #dashboardTitle.longTitle{font-size:21px!important}
+ #travelHero #dashboardTitle,#travelHero #dashboardTitle.longTitle{font-size:18px!important}
  #tripListToolbar .tripListTools button.tripTool{padding:var(--jy-s1) 6px}
 }
 
 /* ---------- Ordinateur : une colonne de lecture, comme une page de carnet ---------- */
 @media(min-width:900px){
- :root{--jy-hero-band:128px}
+ :root{--jy-hero-band:88px}
  #app>.w,#app>.w.emptyTravel{align-items:stretch!important;max-width:720px!important;margin-inline:auto}
  #travelHero,#app .w.emptyTravel #travelHero{align-self:stretch!important;width:auto!important;max-width:none!important;border-radius:var(--jy-r-card)!important;margin-top:var(--jy-s5)!important;overflow:hidden}
  #homeActions{align-items:stretch}
