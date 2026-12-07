@@ -2,7 +2,7 @@
 // Never write private URLs to caches, storage, logs, HTML source or third-party origins.
 (function(root){
  "use strict";
- function init({overlay,stage,closeButton,imageBox,caption,counter,status,getRows,sign,available}){
+ function init({overlay,stage,closeButton,imageBox,caption,counter,status,progress,previousButton,nextButton,toggleButton,getRows,sign,available}){
   let active=false,paused=false,index=0,epoch=0,clock=null,focus=null,touchStart=null,swipedAt=0;
   const reduced=()=>!!root.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   function clearClock(){if(clock!==null){root.clearTimeout(clock);clock=null}}
@@ -13,6 +13,8 @@
   function label(){
    counter.textContent=String(index+1)+"/"+String(getRows().length);
    status.textContent=paused?"En pause":"Lecture";
+   if(toggleButton){toggleButton.dataset.paused=String(paused);toggleButton.setAttribute("aria-label",paused?"Reprendre la lecture":"Mettre en pause")}
+   if(progress){progress.replaceChildren(...getRows().map((_,i)=>{const segment=overlay.ownerDocument.createElement("span");segment.className=i<index?"is-seen":i===index?"is-current":"";return segment}))}
    stage.setAttribute("aria-label","Photo "+(index+1)+" sur "+getRows().length+". Toucher pour "+(paused?"reprendre":"mettre en pause"));
   }
   async function display(){
@@ -21,7 +23,7 @@
    if(!row){close();return}
    label();clearClock();
    // Sign only the current photo. Prefetch the next one after it is displayed.
-   const url=row.url||await sign(index);
+   const url=await sign(index);
    if(!active||ticket!==epoch)return;
    imageBox.replaceChildren();
    if(url){
@@ -30,6 +32,7 @@
     img.referrerPolicy="no-referrer";
     img.dataset.isPrivate="true";
     img.className="slidePhoto"+(reduced()?" reduced":"");
+    img.addEventListener("error",()=>{if(!active||ticket!==epoch)return;const note=overlay.ownerDocument.createElement("p");note.textContent="Photo temporairement indisponible. Vous pouvez passer à la suivante.";imageBox.replaceChildren(note)});
     img.src=url;
     imageBox.append(img);
    }else{
@@ -62,10 +65,13 @@
    if(!active)return;
    active=false;epoch++;clearClock();
    overlay.classList.remove("open");overlay.hidden=true;overlay.setAttribute("aria-hidden","true");
-   imageBox.replaceChildren();caption.textContent="";counter.textContent="";status.textContent="";
+   imageBox.replaceChildren();caption.textContent="";counter.textContent="";status.textContent="";progress?.replaceChildren();
    if(focus?.isConnected)focus.focus();focus=null;
   }
   closeButton.addEventListener("click",event=>{event.stopPropagation();close()});
+  previousButton?.addEventListener("click",()=>{void go(-1)});
+  nextButton?.addEventListener("click",()=>{void go(1)});
+  toggleButton?.addEventListener("click",toggle);
   stage.addEventListener("click",()=>{if(Date.now()-swipedAt>700)toggle()});
   stage.addEventListener("touchstart",event=>{
    const touch=event.changedTouches?.[0];
