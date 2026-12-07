@@ -2009,10 +2009,10 @@ $("#detailPhotos").addEventListener?.("scroll",detailGalleryPosition,{passive:tr
 async function detailOpenLightbox(index,button){
  const row=detailPhotoRows[index];
  if(!row)return;
- if(!row.url)await detailSignPhoto(index);
- if(!row.url)return;
+ const id=detailTripId,token=detailRequest,url=await detailSignPhoto(index);
+ if(!url||!detailActive(id,token)||detailPhotoRows[index]!==row)return;
  detailLightboxRow=row;
- $("#detailLightboxImage").src=row.url;
+ $("#detailLightboxImage").src=url;
  $("#detailLightboxCaption").textContent=DETAIL.captionValue(row.caption);
  $("#detailLightboxActions").hidden=!detailCanEdit();
  $("#detailLightbox").classList.add("open");
@@ -2454,8 +2454,9 @@ async function albumPhotoTap(event){
  const index=detailPhotoRows.findIndex(row=>row.id===button.dataset.id);
  if(index<0)return;
  if(detailCanEdit()){
-  if(!detailPhotoRows[index].url)await detailSignPhoto(index);
-  openPhotoActions("detail",detailPhotoRows[index],detailTripId,button);
+  const row=detailPhotoRows[index],id=detailTripId,token=detailRequest;
+  await detailSignPhoto(index);
+  if(detailActive(id,token)&&detailPhotoRows[index]===row&&detailCanEdit())openPhotoActions("detail",row,id,button);
  }else void detailOpenLightbox(index,button);
 }
 $("#detailFeatured").addEventListener("click",e=>{void albumPhotoTap(e)});
