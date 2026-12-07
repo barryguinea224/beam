@@ -404,7 +404,7 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
 <p id="mobileMapEmpty">Votre carte se remplira au fil de vos voyages.</p>
 <h1 id="mobileCarnetHeading">Mon carnet</h1>
 <section id="homeActions" aria-label="Actions"><button id="add" class="btn" type="button">+ Ajouter un voyage</button><div id="secondaryActions">
- <button id="printJournal" type="button"><span class="tileHead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-2-5-2.5-9-2v15c4-.5 7 0 9 2m0-15c2-2 5-2.5 9-2v15c-4-.5-7 0-9 2m0-15v15"/></svg><span class="tileTitle">Carnet imprimable</span></span><span class="tileSubtitle">Récits et photos</span></button>
+ <button id="printJournal" type="button"><span class="tileHead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-2-5-2.5-9-2v15c4-.5 7 0 9 2m0-15c2-2 5-2.5 9-2v15c-4-.5-7 0-9 2m0-15v15"/></svg><span class="tileTitle">Mon livre de voyages</span></span><span class="tileSubtitle">PDF numérique ou livret à imprimer</span></button>
  </div><p id="offlineActionNote" role="status" hidden>Disponible avec une connexion</p></section>
 <section id="homeCountries" aria-labelledby="homeCountriesTitle" hidden><div class="homeSectionHeading"><h2 id="homeCountriesTitle">Mes pays</h2><button id="countryListToggle" class="homeLink" type="button" aria-expanded="false" aria-controls="countryList" hidden></button></div><div id="countryList" class="countryList" aria-label="Pays visités et prévus"></div></section>
 <section id="moreActions" aria-label="Autres fonctionnalités">
@@ -1858,7 +1858,9 @@ function detailAlbumObserve(){
 $("#detailScrollBack").onclick=()=>closeTripDetail();
 $("#detailSheet")?.addEventListener?.("scroll",()=>{
  const sheet=$("#detailSheet"),hero=sheet.querySelector(".detailHero");
- $("#detailScrollHeader").hidden=sheet.scrollTop<(hero?.offsetHeight||340)-60;
+ const header=$("#detailScrollHeader"),threshold=hero?.offsetHeight||340;
+ if(header.hidden&&sheet.scrollTop>=threshold)header.hidden=false;
+ else if(!header.hidden&&sheet.scrollTop<threshold-80)header.hidden=true;
  if(!detailTripId||detailAlbumScrollUnlocked||offlineMode)return;
  if($("#detailSheet").scrollTop<12)return;
  detailAlbumScrollUnlocked=true;
@@ -1867,6 +1869,9 @@ $("#detailSheet")?.addEventListener?.("scroll",()=>{
 async function detailAlbumMap(trip){
  const holder=$("#detailAlbumMap"),flights=window.BEAM_FLIGHT_CONNECTIONS;
  if(!holder||!flights?.draw||!trip)return;
+ const localOnly=trip.is_domestic===true&&!(trip.stops||[]).length;
+ $("#detailItinerarySection").hidden=localOnly;
+ if(localOnly){holder.replaceChildren();return}
  const id=trip.id,token=detailRequest;
  const codes=[trip.country_code,...(Array.isArray(trip.stops)?trip.stops.map(x=>x.country_code):[])]
   .filter(code=>/^[A-Z]{2}$/.test(code||""));
@@ -3275,7 +3280,7 @@ $("#printJournal").onclick=async()=>{
     .select("display_name,deleting").eq("id",uid).single();
   if(stateError||!current||current.deleting)throw new Error("Profil indisponible");
   const {data:rows,error:tripError}=await S.from("trips")
-    .select("id,country_code,cities,entry_date,exit_date,duration_days,purpose,is_domestic,note,airline,hotel,companions,airline_media_id,hotel_media_id")
+    .select("id,title,cover_media_id,country_code,cities,entry_date,exit_date,duration_days,purpose,is_domestic,note,airline,hotel,companions,airline_media_id,hotel_media_id")
     .eq("user_id",uid).eq("deleting",false).order("entry_date",{ascending:false});
   if(tripError||!rows)throw new Error("Voyages indisponibles");
   const selected=window.BEAM_DASHBOARD_FILTERS.apply(await fetchOwnedStops(rows,uid),filters);
@@ -3294,7 +3299,8 @@ $("#printJournal").onclick=async()=>{
      )
     ]);
     if(activityResult.error||photoResult.error)throw new Error("Contenu indisponible");
-    const media=(photoResult.data||[]).slice(0,Math.min(remaining,window.BEAM_FAMILY_BOOKLET.MAX_PHOTOS_PER_TRIP));
+    const orderedMedia=(photoResult.data||[]).slice().sort((a,b)=>Number(b.id===trip.cover_media_id)-Number(a.id===trip.cover_media_id));
+    const media=orderedMedia.slice(0,Math.min(remaining,window.BEAM_FAMILY_BOOKLET.MAX_PHOTOS_PER_TRIP));
     remaining-=media.length;
     const photos=[],photoCaptions=[],byId=new Map();
     let favoritePhoto="",missingPhotos=0;
@@ -3317,7 +3323,7 @@ $("#printJournal").onclick=async()=>{
           if(media.includes(row)){
             photos.push(safe);
             photoCaptions.push(DETAIL.captionValue(row.caption));
-            if(row.is_favorite&&!favoritePhoto)favoritePhoto=safe;
+            if(row.id===trip.cover_media_id||row.is_favorite&&!favoritePhoto)favoritePhoto=safe;
           }
         }else if(media.includes(row))missingPhotos++;
       }catch{if(media.includes(row))missingPhotos++}
@@ -3359,10 +3365,10 @@ $("#printJournal").onclick=async()=>{
   window.BEAM_FAMILY_BOOKLET.render(tab.document,{
    name:current.display_name,filters,trips:prepared.trips,mapSvgText,stayArt,
    countryOfResidence:profile.country_of_residence,worldCentroids:printCentroids,
-   unoptimized:prepared.unoptimized,limitReached:remaining===0,generatedAt:new Date()
+   unoptimized:prepared.unoptimized,limitReached:remaining===0,generatedAt:new Date(),initialFormat:"digital"
   });
  }catch{fail();$("#appMsg").textContent="Impossible de préparer le carnet imprimable. Vérifiez votre connexion et réessayez.";$("#appMsg").classList.remove("hidden")}
- finally{journalPrintBusy=false;button.disabled=offlineMode||!canWrite();button.removeAttribute("aria-busy");button.querySelector(".tileSubtitle").textContent="Récits et photos"}
+ finally{journalPrintBusy=false;button.disabled=offlineMode||!canWrite();button.removeAttribute("aria-busy");button.querySelector(".tileSubtitle").textContent="PDF numérique ou livret à imprimer"}
 };
 
 function openPdfDialog(){
