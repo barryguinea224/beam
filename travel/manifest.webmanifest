@@ -7,8 +7,8 @@
   "start_url": "/travel/",
   "scope": "/travel/",
   "display": "standalone",
-  "background_color": "#f7f5ef",
-  "theme_color": "#193F34",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
   "icons": [
     {
       "src": "/travel/assets/brand/icon-192.png",
