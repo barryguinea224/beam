@@ -228,6 +228,23 @@ function render(doc,model){
  doc.body.replaceChildren();
  const toolbar=node(doc.body,"div","toolbar");
  const button=node(toolbar,"button",null,"Enregistrer / imprimer");button.type="button";button.disabled=true;
+ const direct=node(toolbar,"button",null,"Créer le PDF A5");direct.type="button";direct.hidden=true;
+ const download=node(toolbar,"a",null,"Télécharger le PDF A5");download.hidden=true;download.download="J-y-etais-livre-A5.pdf";
+ let directUrl="",directBusy=false;
+ const release=()=>{if(directUrl){doc.defaultView?.URL.revokeObjectURL(directUrl);directUrl=""}download.removeAttribute("href");download.hidden=true};
+ doc.defaultView?.addEventListener("pagehide",release);
+ direct.addEventListener("click",async()=>{
+  if(directBusy||!root?.BEAM_DIRECT_BOOK?.generate)return;
+  if(model.canExport&&!model.canExport()){status.textContent="Session expirée. Rouvrez votre livre.";return}
+  directBusy=true;direct.disabled=true;release();
+  try{
+   const result=await root.BEAM_DIRECT_BOOK.generate(model,root,n=>{status.textContent="Composition du PDF A5 · "+n+" pages"});
+   if(model.canExport&&!model.canExport())throw Error("Session expirée.");
+   directUrl=doc.defaultView.URL.createObjectURL(result.blob);download.href=directUrl;download.hidden=false;
+   status.textContent="PDF A5 prêt · "+result.pages+" pages. Mise en page numérique distincte du livret.";
+  }catch{status.textContent="Le PDF A5 n’a pas pu être créé. Réessayez ou utilisez le livret à imprimer."}
+  finally{directBusy=false;direct.disabled=false}
+ });
  const label=node(toolbar,"label",null,"Format : ");
  const select=node(label,"select");select.id="bookletFormat";
  for(const [value,text] of [["digital","Livre numérique A5"],["booklet","Livret A5 à plier (A4)"],["simple","Pages simples A4"]]){
@@ -399,9 +416,11 @@ function render(doc,model){
   const simple=mode==="simple",digital=mode==="digital";doc.body.classList.toggle("simple-a4",simple);doc.body.classList.toggle("digital-a5",digital);
   pageRule.textContent=digital?"@page{size:148.5mm 210mm;margin:0}":"@page{size:A4 portrait;margin:0}";
   stage.replaceChildren();
+  direct.hidden=!digital||typeof root?.BEAM_DIRECT_BOOK?.generate!=="function";
+  if(!digital&&!directBusy)release();
   if(digital){
    for(const p of leaves.filter(p=>p.dataset.impositionFiller!=="true")){const paper=node(stage,"section","sheet"),spread=node(paper,"div","spread"),slot=node(spread,"div","half");slot.appendChild(p)}
-   help.textContent="Lecture dans l’ordre · A5 portrait. Pour créer un PDF, choisissez Enregistrer au format PDF et A5 si votre navigateur le propose.";
+   help.textContent="Aperçu imprimable · A5 portrait. « Créer le PDF A5 » génère une édition numérique distincte, aux dimensions exactes. Le bouton imprimer reste disponible.";
   }else if(simple){
    for(const p of leaves){const paper=node(stage,"section","sheet"),spread=node(paper,"div","spread"),slot=node(spread,"div","half");slot.appendChild(p)}
    help.textContent="Pages simples : A4 portrait, taille réelle, lecture directe. Pas de pliage.";
