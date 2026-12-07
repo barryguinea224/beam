@@ -62,6 +62,7 @@ async function generate(model,env=root,progress=()=>{}){
  async function finish(footer=true){
   if(footer){write("J’Y ÉTAIS",M,H-57,15,muted);write(number,W-M-38,H-57,17,muted)}
   const blob=await new Promise(ok=>canvas.toBlob(ok,"image/jpeg",.88));if(!blob)throw Error("Page non générée.");
+  if(pages.length>=250)throw Error("Livre trop volumineux : choisissez une période plus courte.");
   pages.push(new Uint8Array(await blob.arrayBuffer()));progress(pages.length);ensure();
  }
  async function paragraph(value,size=28,family="Georgia",color=ink,bold=false,label="Suite du récit"){
@@ -98,7 +99,7 @@ async function generate(model,env=root,progress=()=>{}){
   await finish(false);
   start("Mon monde");
   await paragraph("Un monde de souvenirs",48,"Georgia",ink,true);
-  const codes=new Set(list.flatMap(x=>[x.trip.country_code,...(x.trip.stops||[]).map(s=>s.country_code)]));
+  const codes=new Set(list.flatMap(x=>life.visitedCodes(x.trip,asOf)));
   if(model.mapSvgText&&typeof env.Path2D==="function"){
    const svg=new env.DOMParser().parseFromString(model.mapSvgText,"image/svg+xml");
    const scale=CW/1000;
