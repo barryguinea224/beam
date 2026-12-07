@@ -171,7 +171,9 @@ const EDITORIAL_CSS=`
 .photo-leaf.has-caption .feature-frame{height:104mm}
 .cover.no-photo{background:linear-gradient(145deg,#f9f8f3,#e5ebe2);color:#202c26}
 .cover.no-photo .feature-caption:before{border-color:#a6b7a8}
-.photo-leaf .feature-frame.flag-fallback{background:#e8ede6}
+.photo-leaf .feature-frame.flag-fallback{height:60mm;background:#e8ede6}
+.photo-leaf:has(.flag-fallback) .feature-caption{justify-content:center;padding:12mm 14mm}
+.photo-leaf:has(.flag-fallback) .feature-caption h2{font-size:27pt}
 .photo-leaf .feature-frame.flag-fallback .flag-big{width:28mm;height:20mm;padding:1.5mm;border-radius:2mm;box-shadow:none}
 .story-leaf,.continuation,.caption-leaf,.mosaic-leaf,.notes-leaf,.decorative,.closing,.world-leaf{background:#faf9f5}
 .story-leaf .inner{gap:5mm}
