@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'travel/family-booklet.js'
+      - 'travel/direct-book.js'
+      - 'tests/travel-direct-book.cjs'
       - 'travel/index.html'
       - 'tests/travel-family-booklet.cjs'
       - 'tests/travel-booklet-*.cjs'
@@ -25,6 +27,7 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.56.1
           npx playwright install --with-deps chromium
           command -v pdfinfo || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
+      - run: node tests/travel-direct-book.cjs
       - run: node tests/travel-family-booklet.cjs
       - run: node tests/travel-booklet-no-photo.cjs
       - run: node tests/travel-booklet-all-ten-photos.cjs
