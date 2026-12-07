@@ -30,10 +30,15 @@ async function main(){
      continue;
     }
     assert.equal(await nav.isVisible(),true);
-    assert.equal(await vis("#travelMapPanel"),false);
-    assert.equal(await vis("#travelHero"),true);
-    assert.equal(await vis("#trips .journeyTrip:first-child"),true);
-    assert.equal(await vis("#homeActions"),false);
+    for(const sel of ["#travelMapPanel","#travelHero","#dashboardTitle","#homeStats","#homeActions","#printJournal","#pdf","#homeCountries","#welcomeCard","#filterAnchor","#tripListToolbar","#trips .upcomingTripsSection"]){
+     assert.equal(await vis(sel),false,"Home must not show "+sel);
+    }
+    assert.equal(await vis("#mobileHomeHeading"),true);
+    assert.equal(await vis("#trips .completedTripsList>.journeyTrip:first-child"),true);
+    const columns=await page.locator("#trips .completedTripsList").evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length);
+    assert.equal(columns,2);
+    const ratio=await page.locator("#trips .completedTripsList .journeyBackdrop").first().evaluate(el=>getComputedStyle(el).aspectRatio);
+    assert.equal(ratio,"4 / 5");
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
     assert.ok(overflow<=1,"Horizontal overflow "+width);
     await page.screenshot({path:"test-artifacts/mobile-navigation/home-"+width+".png"});
@@ -52,9 +57,12 @@ async function main(){
     await page.locator("#close").click();
     await nav.locator("#mobileNavProfile").click();
     await page.locator("#myAccount").waitFor({state:"visible"});
+    assert.equal(await vis("#accountDisplayName"),true);
+    assert.equal(await vis("#mobileProfileStats"),true);
     await page.locator("#closeAccount").click();
     await nav.locator('[data-mobile-view="home"]').click();
-    assert.equal(await vis("#travelHero"),true);
+    assert.equal(await vis("#travelHero"),false);
+    assert.equal(await vis("#mobileHomeHeading"),true);
     assert.deepEqual(errors,[]);
     console.log("PASS mobile destinations "+width);
    }finally{await ctx.close()}
