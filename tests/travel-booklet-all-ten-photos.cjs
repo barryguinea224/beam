@@ -292,7 +292,7 @@ async function main(){
      .filter(line=>/^\s*\d+\s+\d+\s+image\s+/.test(line));
    assert.ok(images.length>=15,"all fifteen unique photos must be embedded in the actual PDF (found "+images.length+")");
    const text=execFileSync("pdftotext",["-layout",filename,"-"],{encoding:"utf8"});
-   for(const word of ["Nos photos","1/2","2/2","Kindia","Carnet d'Aminata Camara"])
+   for(const word of ["Mes photos","1/2","2/2","Kindia","Carnet d'Aminata Camara"])
     assert.ok(text.includes(word),"missing printed content: "+word);
    console.log("PASS 15 private photos embedded, 1500px resampling, portrait+wide contain, two local mosaics, A4 booklet, PDF "+bytes+" bytes");
   }finally{await page.close()}
