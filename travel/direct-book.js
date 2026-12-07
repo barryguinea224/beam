@@ -96,6 +96,7 @@ async function generate(model,env=root,progress=()=>{}){
   const years=list.map(x=>x.trip.entry_date.slice(0,4));
   await paragraph(years.length?years[0]+(years[0]===years.at(-1)?"":" — "+years.at(-1)):"Mes prochains voyages",24,"system-ui",muted);
   if(cover)await image(cover,0,y+25,W,H-y-25,false);
+  else {c.strokeStyle="#a8b6a7";c.lineWidth=2;c.strokeRect(M,y+65,CW,H-y-180);write("MES VOYAGES",M+24,H-155,20,green,"system-ui",true)}
   await finish(false);
   start("Mon monde");
   await paragraph("Un monde de souvenirs",48,"Georgia",ink,true);
@@ -142,6 +143,16 @@ async function generate(model,env=root,progress=()=>{}){
    for(const [label,value] of [["Compagnie",v.airline],["Hébergement",v.hotel]])if(value)await paragraph(label+" : "+value,23,"system-ui",muted);
    await paragraph(v.memory,28,"Georgia");
    for(const a of v.activities)await paragraph([a.title,a.place,a.date].filter(Boolean).join(" · "),23,"system-ui");
+   // Keep another photograph on the chapter page whenever the complete image
+   // and its caption fit. Never create a nearly empty gallery for that photo.
+   while(photos.length){
+    const p=photos[0],caption=lines(p.caption,20,"system-ui"),captionHeight=p.caption?caption.length*29+19:0;
+    const available=B-y-captionHeight-14;
+    if(available<260)break;
+    photos.shift();const h=Math.min(420,available);
+    await image(p.url,M,y,CW,h);y+=h+14;
+    await paragraph(p.caption,20,"system-ui",muted);
+   }
    await finish();
    while(photos.length){
     start(v.country+" · Mes photos");
@@ -161,7 +172,10 @@ async function generate(model,env=root,progress=()=>{}){
   }
   start("À écrire");await paragraph("Mes prochains voyages…",48,"Georgia",ink,true);
   for(const item of future)await paragraph(title(item.trip)+" · "+item.trip.entry_date,25,"system-ui");
-  await paragraph("J’y étais by BEAM",24,"system-ui",green,true);await finish(false);
+  // This is explicitly a page for writing, rather than an unexplained blank.
+  c.strokeStyle="#cdd6cb";c.lineWidth=1.5;
+  for(let top=Math.max(y+25,250);top<B-125;top+=76){c.beginPath();c.moveTo(M,top);c.lineTo(W-M,top);c.stroke()}
+  write("J’y étais by BEAM",M,H-110,24,green,"system-ui",true);await finish(false);
   const last=number;
   for(let i=0;i<tocPages;i++){
    number=tocIndex+i;start("Sommaire");
