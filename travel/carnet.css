@@ -690,3 +690,57 @@ html.travelOfflinePreview #secondaryActions>#printJournal,html.travelOfflinePrev
  #mobileTravelNav button[aria-current="page"]{font-weight:600}
  #mobileTravelNav button[aria-current="page"] svg{stroke-width:2}
 }
+
+/* P4 — the carnet is an index, not a second photo feed. */
+.carnetGroupHeading{display:none}
+@media(max-width:899px){
+ #app>.w[data-mobile-view="carnet"]>#mobileCarnetHeading{margin:0 0 10px}
+ #app>.w[data-mobile-view="carnet"]>#homeActions{order:1!important;margin:0 0 8px!important;gap:0}
+ #app>.w[data-mobile-view="carnet"]>#moreActions{order:2!important;margin:0 0 20px!important;border:0}
+ #app>.w[data-mobile-view="carnet"]>#filterAnchor{order:3!important;margin:0!important}
+ #app>.w[data-mobile-view="carnet"]>#travelPanels{order:4!important}
+ #app>.w[data-mobile-view="carnet"] #printJournal,
+ #app>.w[data-mobile-view="carnet"] #pdf{
+  border:1px solid #e2e5e1!important;border-radius:12px!important;background:#fff!important;
+  padding:12px 14px!important;min-height:60px!important;box-shadow:none!important
+ }
+ #app>.w[data-mobile-view="carnet"] #printJournal .tileSubtitle,
+ #app>.w[data-mobile-view="carnet"] #pdf .tileSubtitle{font-size:12px!important}
+ #app>.w[data-mobile-view="carnet"] #offlineActionNote:not([hidden]){margin:6px 0}
+ #app>.w[data-mobile-view="carnet"] #tripListToolbar{padding:8px 12px!important;margin-bottom:8px!important}
+ #app>.w[data-mobile-view="carnet"] #tripListMap{display:none!important}
+ #app>.w[data-mobile-view="carnet"] #tripListToolbar .tripListTools{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app>.w[data-mobile-view="carnet"] #trips .completedTripsList,
+ #app>.w[data-mobile-view="carnet"] #trips .upcomingTripsList{display:flex;flex-direction:column;gap:0}
+ #app>.w[data-mobile-view="carnet"] .carnetGroupHeading,
+ #app>.w[data-mobile-view="carnet"] #trips .upcomingTripsSection h3{
+  display:block;font:600 20px/1.3 var(--jy-font-title)!important;color:var(--jy-color-text)!important;
+  margin:22px 0 6px!important;letter-spacing:-.02em
+ }
+ #app>.w[data-mobile-view="carnet"] #trips .journeyTrip{width:100%;border-bottom:1px solid #eceeeb!important;overflow:visible!important}
+ #app>.w[data-mobile-view="carnet"] #trips .journeyLink{overflow:visible!important}
+ #app>.w[data-mobile-view="carnet"] #trips .journeyMedia{
+  --carnet-thumb:84px;min-height:108px;padding:12px 16px 12px calc(var(--carnet-thumb) + 12px)!important;
+  box-sizing:border-box;overflow:visible
+ }
+ #app>.w[data-mobile-view="carnet"] #trips .journeyBackdrop,
+ #app>.w[data-mobile-view="carnet"] #trips .journeyFlagFallback{
+  inset:12px auto auto 0!important;width:var(--carnet-thumb)!important;height:var(--carnet-thumb)!important;
+  aspect-ratio:1!important;border-radius:10px!important;object-fit:cover
+ }
+ #app>.w[data-mobile-view="carnet"] #trips .journeyMedia::after{
+  display:block!important;content:"";position:absolute;inset:50% 3px auto auto;width:7px;height:7px;
+  border:solid #77847d;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);background:none!important;
+ }
+ #app>.w[data-mobile-view="carnet"] #trips .journeyMedia:has(>.journeyBackdrop:not([data-is-private="true"]))::before{
+  top:66px;left:3px;font-size:8px;padding:1px 3px
+ }
+ #app>.w[data-mobile-view="carnet"] #trips .journeyContent{gap:2px!important;padding-top:3px!important}
+ #app>.w[data-mobile-view="carnet"] #trips .journeyCountry{font-size:15px!important}
+ #app>.w[data-mobile-view="carnet"] #trips .journeyTrip[data-title-is-country="true"] .journeyCountry{display:none}
+ #app>.w[data-mobile-view="carnet"] #trips .journeyTrip[data-title-is-country="true"] .journeyCode{font-size:15px!important;font-weight:600!important;color:var(--jy-color-text)!important}
+ #app>.w[data-mobile-view="carnet"] #trips .journeyPhotoCount{padding-top:3px!important}
+}
+@media(max-width:359px){
+ #app>.w[data-mobile-view="carnet"] #trips .journeyMedia{--carnet-thumb:68px;min-height:92px}
+}
