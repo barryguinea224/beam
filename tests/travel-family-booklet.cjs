@@ -118,7 +118,7 @@ async function main(){
      rotatedSpreads:[...document.querySelectorAll(".spread")].filter(e=>getComputedStyle(e).transform!=="none").length,
      mapGuinea:[...document.querySelectorAll('.world path[data-country="GN"]')].map(e=>e.classList.contains("visited")),
      mapViewport:[...document.querySelectorAll(".world svg")].map(e=>e.getAttribute("viewBox")),
-     eastMapPathCount:(()=>{const east=[...document.querySelectorAll(".world-leaf")].find(e=>e.textContent.includes("Autour de chez nous"));return east?.querySelectorAll("svg path").length||0})(),
+     eastMapPathCount:(()=>{const east=[...document.querySelectorAll(".world-leaf")].find(e=>e.querySelector(".world svg")?.getAttribute("viewBox")!=="0 0 1000 445"&&e.querySelector(".world svg"));return east?.querySelectorAll("svg path").length||0})(),
      bookletHelp:document.querySelector(".toolbar .help")?.textContent,
      cssSelectors:[...document.styleSheets].flatMap(x=>[...x.cssRules].map(rule=>rule.selectorText).filter(Boolean)),
      justifiedText:[...document.querySelectorAll("h1,h2,h3,blockquote,.natural")].filter(e=>getComputedStyle(e).textAlign==="justify"||getComputedStyle(e).textAlignLast==="justify").length,
