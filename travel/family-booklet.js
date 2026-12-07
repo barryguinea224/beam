@@ -233,6 +233,7 @@ function render(doc,model){
  let directUrl="",directBusy=false;
  const release=()=>{if(directUrl){doc.defaultView?.URL.revokeObjectURL(directUrl);directUrl=""}download.removeAttribute("href");download.hidden=true};
  doc.defaultView?.addEventListener("pagehide",release);
+ download.addEventListener("click",event=>{if(model.canExport&&!model.canExport()){event.preventDefault();release();status.textContent="Session expirée. Rouvrez votre livre."}});
  direct.addEventListener("click",async()=>{
   if(directBusy||!root?.BEAM_DIRECT_BOOK?.generate)return;
   if(model.canExport&&!model.canExport()){status.textContent="Session expirée. Rouvrez votre livre.";return}
@@ -240,6 +241,7 @@ function render(doc,model){
   try{
    const result=await root.BEAM_DIRECT_BOOK.generate(model,root,n=>{status.textContent="Composition du PDF A5 · "+n+" pages"});
    if(model.canExport&&!model.canExport())throw Error("Session expirée.");
+   if(select.value!=="digital"){status.textContent="Revenez au format numérique pour créer le PDF A5.";return}
    directUrl=doc.defaultView.URL.createObjectURL(result.blob);download.href=directUrl;download.hidden=false;
    status.textContent="PDF A5 prêt · "+result.pages+" pages. Mise en page numérique distincte du livret.";
   }catch{status.textContent="Le PDF A5 n’a pas pu être créé. Réessayez ou utilisez le livret à imprimer."}
