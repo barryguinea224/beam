@@ -535,9 +535,6 @@ html.travelOfflinePreview #secondaryActions>#printJournal,html.travelOfflinePrev
  #app>.w.emptyTravel[data-mobile-view="map"]:has(#travelHero:not(.hidden))>#mobileMapEmpty{
   display:block;margin:24px 0;color:var(--jy-color-text-muted);
  }
- #app>.w[data-mobile-view="home"] #trips .journeyMedia{padding-top:calc(125% + 8px)}
- #app>.w[data-mobile-view="home"] #trips .journeyBackdrop,
- #app>.w[data-mobile-view="home"] #trips .journeyFlagFallback{aspect-ratio:4/5}
  #app>.w[data-mobile-view="home"] #trips .journeyFooter,
  #app>.w[data-mobile-view="home"] #trips .journeyPhotoCount,
  #app>.w[data-mobile-view="home"] #trips .journeyDomestic{display:none!important}
@@ -559,6 +556,9 @@ html.travelOfflinePreview #secondaryActions>#printJournal,html.travelOfflinePrev
  #app>.w[data-mobile-view] #trips .journeyFlagFallback{
   position:absolute;inset:0 0 auto;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:12px;
  }
+ #app>.w[data-mobile-view="home"] #trips .journeyMedia{padding-top:calc(125% + 8px)}
+ #app>.w[data-mobile-view="home"] #trips .journeyBackdrop,
+ #app>.w[data-mobile-view="home"] #trips .journeyFlagFallback{aspect-ratio:4/5}
  #app>.w[data-mobile-view] #trips .journeyFlagLine{
   position:static!important;display:flex;min-height:0!important;padding:0!important;background:none!important;
   font:500 11px/1.4 var(--jy-font-text)!important;
