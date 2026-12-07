@@ -185,3 +185,13 @@
 #slideToggle[data-paused="true"] .slidePauseShape{display:none}
 #slideFoot{gap:10px;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
 @media(prefers-reduced-motion:reduce){#slideImageBox img{animation:none!important}}
+
+/* P5 — a real opaque sticky toolbar, instead of two floating pills. */
+#detailScrollHeader{height:54px;min-height:54px;padding:5px 12px;gap:10px;background:#fff;border-bottom:1px solid #eceeeb;box-shadow:none}
+#detailScrollHeader>button,#detailScrollHeader>span{position:static;top:auto}
+#detailScrollHeader>button{margin:0;border:0;background:transparent;box-shadow:none}
+#detailScrollHeader>span{flex:1;max-width:none;padding:0;border-radius:0;box-shadow:none;font-size:15px}
+#tripDetailModal .detailSheet{scroll-padding-top:62px}
+#tripDetailModal #detailItinerarySection[hidden]{display:none!important}
+#tripDetailModal .albumSection,#tripDetailModal .detailSection{border-top-color:transparent}
+#tripDetailModal #detailTimelineDisclosure{border-top-color:#eceeeb}
