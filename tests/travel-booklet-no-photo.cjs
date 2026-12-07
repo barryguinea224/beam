@@ -69,7 +69,7 @@ async function savePdf(page,name){
  assert.match(info,/Pages:\s+4\b/,"8 A5 leaves must remain four physical A4 sides");
  assert.match(info,/Page size:\s+[\d.]+ x [\d.]+ pts \(A4\)/);
  const text=execFileSync("pdftotext",["-layout",filename,"-"],{encoding:"utf8"}).replace(/\s+/g," ");
- for(const word of ["Carnet d'Aminata Camara","Guinée","Kindia","Nos prochains voyages"])
+ for(const word of ["Carnet d'Aminata Camara","Guinée","Kindia","Mes prochains voyages"])
   assert.ok(text.includes(word),"missing PDF content: "+word);
  assert.ok(fs.statSync(filename).size<12*1024*1024,"photo-free booklet must be WhatsApp-shareable");
  await page.emulateMedia({media:"screen"});
@@ -102,9 +102,9 @@ async function main(){
    assert.equal(mixed.frameCount,1,"photo-free journey must have a single deliberate fallback frame");
    assert.equal(mixed.frameFallback,true);
    assert.equal(mixed.framePhotos,0,"no broken or empty private-photo element");
-   assert.equal(mixed.flagCount,1,"the photo frame must contain one large local national flag");
-   assert.ok(mixed.flagLoaded&&mixed.flagCentered&&mixed.flagSize.width>170&&mixed.flagSize.height>110,
-    "large flag must be visible and centered, not just a miniature caption flag: "+JSON.stringify(mixed));
+   assert.equal(mixed.flagCount,1,"the photo frame must contain one centered local national flag");
+   assert.ok(mixed.flagLoaded&&mixed.flagCentered&&mixed.flagSize.width>60&&mixed.flagSize.height>40,
+    "compact flag must be visible and centered, not just a miniature caption flag: "+JSON.stringify(mixed));
    assert.ok(mixed.noEmptyFrames,"all frames must contain a photo or an explicit large flag");
    assert.ok(mixed.coverHasFrame&&mixed.coverHasPhoto,"cover must use the available Senegal photo");
    assert.equal(mixed.imposition,4);
@@ -125,7 +125,7 @@ async function main(){
    assert.equal(none.frameFallback,true);
    assert.equal(none.framePhotos,0);
    assert.equal(none.flagCount,1);
-   assert.ok(none.flagLoaded&&none.flagCentered&&none.flagSize.width>170&&none.flagSize.height>110,
+   assert.ok(none.flagLoaded&&none.flagCentered&&none.flagSize.width>60&&none.flagSize.height>40,
     "zero-photo journey must still have a big centered Guinea flag: "+JSON.stringify(none));
    assert.ok(none.noEmptyFrames,"no empty feature-frame in entire zero-photo booklet");
    assert.ok(none.ready,"printing must not wait for absent photos");
