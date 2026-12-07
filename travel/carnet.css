@@ -468,7 +468,8 @@ html.travelOfflinePreview #secondaryActions>#printJournal,html.travelOfflinePrev
 
 /* P2 — native mobile destinations; desktop retains the existing dashboard.
    The photos stay in their original owner-scoped card; only presentation changes. */
-#mobileTravelNav,#mobileHomeBrand,#mobileCarnetHeading,#mobileAllTrips{display:none}
+#mobileTravelNav,#mobileHomeBrand,#mobileHomeHeading,#mobileCarnetHeading,#mobileAllTrips,#mobileHomeFuture,#mobileMapEmpty{display:none}
+#mobileProfileStats{margin:4px 0;color:var(--jy-color-text-muted);font:400 14px/1.5 var(--jy-font-text)}
 @media(max-width:899px){
  #app>.w[data-mobile-view]{--jy-color-bg:#fff;--jy-section:20px;min-height:100dvh;padding-top:0!important;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
  #app:has(#mobileTravelNav:not([hidden]))>.jyAppFooter{display:none}
@@ -493,20 +494,12 @@ html.travelOfflinePreview #secondaryActions>#printJournal,html.travelOfflinePrev
   display:flex;order:-2;align-items:center;min-height:56px;padding-top:env(safe-area-inset-top,0px);
  }
  #mobileHomeBrand img{display:block;max-width:110px;max-height:33px;object-fit:contain;object-position:left center}
- #app>.w[data-mobile-view="home"]>#travelHero:not(.hidden){
-  width:auto!important;margin:0 0 20px!important;padding:6px 0 16px!important;
-  border:0!important;border-bottom:1px solid #e3e5e2!important;row-gap:14px;
+ #app>.w[data-mobile-view="home"]:has(#travelHero:not(.hidden))>#mobileHomeHeading{
+  display:block;order:-1;margin:0 0 16px;padding:0;font:600 26px/1.25 var(--jy-font-title);letter-spacing:-.025em;
  }
- #app>.w[data-mobile-view="home"] #profileCover{display:none!important}
- #app>.w[data-mobile-view="home"] #travelHero>.travelerIdentity{grid-template-columns:44px minmax(0,1fr)!important;gap:12px!important}
- #app>.w[data-mobile-view="home"] #travelHero .travelerPhotoWrap,
- #app>.w[data-mobile-view="home"] #travelerAvatar{width:44px!important;height:44px!important;min-width:44px!important}
- #app>.w[data-mobile-view="home"] #travelHero #dashboardTitle{font-size:18px!important;line-height:1.25!important}
- #app>.w[data-mobile-view="home"] #travelHero .passportTop{align-self:center}
- #app>.w[data-mobile-view="home"] #travelHero #homeStats{justify-content:space-between;flex-wrap:wrap}
- #app>.w[data-mobile-view="home"] #travelHero .passportStat{padding-inline:8px!important}
- #app>.w[data-mobile-view="home"] #travelHero .passportStat:first-child{padding-left:0!important}
- #app>.w[data-mobile-view="home"] #travelHero .passportStat:last-child{padding-right:0!important}
+ #app>.w[data-mobile-view="home"]>#travelHero,
+ #app>.w[data-mobile-view="home"]>#welcomeCard,
+ #app>.w[data-mobile-view="home"]>#filterAnchor,
  #app>.w[data-mobile-view="home"]>#travelMapPanel,
  #app>.w[data-mobile-view="home"]>#homeActions,
  #app>.w[data-mobile-view="home"]>#homeCountries,
@@ -533,14 +526,21 @@ html.travelOfflinePreview #secondaryActions>#printJournal,html.travelOfflinePrev
  #app>.w[data-mobile-view="carnet"]>#moreActions{order:4!important}
  #app>.w[data-mobile-view="carnet"] #homeActions #add{display:none!important}
  #app>.w[data-mobile-view="carnet"] #tripListToolbar{position:relative;top:auto}
- #app>.w[data-mobile-view="home"] #tripListToolbar{position:relative;top:auto;border-bottom:0!important;margin-bottom:12px!important}
- #app>.w[data-mobile-view="home"] #tripListToolbar:not(.isEmpty) #mobileAllTrips{display:block;font:500 14px/1.4 var(--jy-font-text)}
- #mobileAllTrips::after{content:none!important}
- #app>.w[data-mobile-view="home"] #tripListToolbar .tripListTools{display:none!important}
- #app>.w[data-mobile-view="home"] #tripListToolbar.isFiltered .tripListTools{display:flex!important}
- #app>.w[data-mobile-view="home"] #trips .completedTripsList>.journeyTrip:nth-child(n+5),
- #app>.w[data-mobile-view="home"] #trips .upcomingTripsList>.journeyTrip:nth-child(n+3){display:none}
- #app>.w[data-mobile-view="home"] #travelTripsPanel:has(#tripListToolbar.isFiltered) #trips .journeyTrip{display:block}
+ /* Home is exclusively a memory feed; sorting, filters and future trips live in Carnet. */
+ #app>.w[data-mobile-view="home"] #tripListToolbar,
+ #app>.w[data-mobile-view="home"] #trips .upcomingTripsSection{display:none!important}
+ #app>.w[data-mobile-view="home"] #mobileHomeFuture:not([hidden]){
+  display:block;padding:28px 0;color:var(--jy-color-text-muted);
+ }
+ #app>.w.emptyTravel[data-mobile-view="map"]:has(#travelHero:not(.hidden))>#mobileMapEmpty{
+  display:block;margin:24px 0;color:var(--jy-color-text-muted);
+ }
+ #app>.w[data-mobile-view="home"] #trips .journeyMedia{padding-top:calc(125% + 8px)}
+ #app>.w[data-mobile-view="home"] #trips .journeyBackdrop,
+ #app>.w[data-mobile-view="home"] #trips .journeyFlagFallback{aspect-ratio:4/5}
+ #app>.w[data-mobile-view="home"] #trips .journeyFooter,
+ #app>.w[data-mobile-view="home"] #trips .journeyPhotoCount,
+ #app>.w[data-mobile-view="home"] #trips .journeyDomestic{display:none!important}
  #app>.w[data-mobile-view] #trips{padding-bottom:0!important}
  #app>.w[data-mobile-view] #trips .completedTripsList,
  #app>.w[data-mobile-view] #trips .upcomingTripsList{
@@ -591,6 +591,5 @@ html.travelOfflinePreview #secondaryActions>#printJournal,html.travelOfflinePrev
  #app>.w[data-mobile-view] #trips .journeyLink:focus-visible{outline:2px solid var(--jy-color-primary)!important;outline-offset:2px!important;box-shadow:none!important}
 }
 @media(max-width:359px){
- #app>.w[data-mobile-view="home"] #travelHero .passportStat{padding-inline:4px!important;gap:3px}
  #mobileTravelNav button{font-size:10px}
 }
