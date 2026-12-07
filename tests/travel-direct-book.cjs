@@ -15,10 +15,10 @@ async function main(){
    let denied=false;try{await window.BEAM_DIRECT_BOOK.generate({...model,canExport:()=>false})}catch{denied=true}
    return {pages:result.pages,bytes:Array.from(new Uint8Array(await result.blob.arrayBuffer())),denied};
   },fs.readFileSync("travel/assets/world-map.svg","utf8"));
-  assert.equal(result.denied,true);assert.equal(result.pages,7);
+  assert.equal(result.denied,true);assert.equal(result.pages,6,"Second photo fits on the chapter page; avoid a redundant gallery page");
   const file=path.join(dir,"fictional-direct-a5.pdf");fs.writeFileSync(file,Buffer.from(result.bytes));
   const info=execFileSync("pdfinfo",[file],{encoding:"utf8"});
-  assert.match(info,/Pages:\s+7\b/);
+  assert.match(info,/Pages:\s+6\b/);
   const dims=info.match(/Page size:\s+([\d.]+) x ([\d.]+) pts/);
   assert.ok(dims&&Math.abs(+dims[1]-419.53)<.1&&Math.abs(+dims[2]-595.28)<.1,info);
   execFileSync("pdftoppm",["-f","1","-l","1","-r","100","-png",file,path.join(dir,"cover")]);
