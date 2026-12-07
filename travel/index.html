@@ -404,7 +404,7 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
 <p id="mobileMapEmpty">Votre carte se remplira au fil de vos voyages.</p>
 <h1 id="mobileCarnetHeading">Mon carnet</h1>
 <section id="homeActions" aria-label="Actions"><button id="add" class="btn" type="button">+ Ajouter un voyage</button><div id="secondaryActions">
- <button id="printJournal" type="button"><span class="tileHead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-2-5-2.5-9-2v15c4-.5 7 0 9 2m0-15c2-2 5-2.5 9-2v15c-4-.5-7 0-9 2m0-15v15"/></svg><span class="tileTitle">Mon carnet</span></span><span class="tileSubtitle">Récits et photos</span></button>
+ <button id="printJournal" type="button"><span class="tileHead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-2-5-2.5-9-2v15c4-.5 7 0 9 2m0-15c2-2 5-2.5 9-2v15c-4-.5-7 0-9 2m0-15v15"/></svg><span class="tileTitle">Carnet imprimable</span></span><span class="tileSubtitle">Récits et photos</span></button>
  </div><p id="offlineActionNote" role="status" hidden>Disponible avec une connexion</p></section>
 <section id="homeCountries" aria-labelledby="homeCountriesTitle" hidden><div class="homeSectionHeading"><h2 id="homeCountriesTitle">Mes pays</h2><button id="countryListToggle" class="homeLink" type="button" aria-expanded="false" aria-controls="countryList" hidden></button></div><div id="countryList" class="countryList" aria-label="Pays visités et prévus"></div></section>
 <section id="moreActions" aria-label="Autres fonctionnalités">
@@ -513,6 +513,7 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
 <div id="photoField" class="field"><label for="photos">Photos privées</label><p id="photoInfo" class="photoHelp">15 photos maximum par voyage · 8 Mo maximum par photo. JPEG, PNG ou WebP uniquement. Les images sont converties en WebP sans données GPS avant l'envoi.</p><input id="photos" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple aria-describedby="photoInfo photoUsage photoLoadStatus"><p id="photoLoadStatus" class="photoHelp hidden" role="status" aria-live="polite"><span class="photoSpinner" aria-hidden="true"></span>Chargement de vos photos…</p><p id="photoUsage" class="photoHelp" role="status" aria-live="polite">0 / 15 photos enregistrées</p><div id="photoGallery" class="photoGrid" aria-label="Photos enregistrées et en attente"></div><p id="photoMessage" class="notice hidden" role="alert"></p><button id="photoRetry" type="button" class="btn ghost hidden">Réessayer</button></div><div class="field"><label for="tripPersonalTitle">Titre personnel (facultatif, 60 caractères)</label><input id="tripPersonalTitle" name="title" maxlength="60" type="text" autocomplete="off" placeholder="Ex. Le Japon, enfin."></div><div class="field"><label>Souvenir / note privée</label><textarea name="note"></textarea></div><p id="tripMsg" class="notice hidden"></p><section id="tripOverlapOffer" class="tripOverlapOffer hidden" role="status" aria-live="polite" aria-label="Excursion pendant un voyage"><p id="tripOverlapText"></p><div class="tripOverlapActions"><button id="tripOverlapStop" type="button" class="btn">L'ajouter comme excursion à ce voyage</button><button id="tripOverlapActivity" type="button" class="btn">L'ajouter comme activité</button><button id="tripOverlapEditDates" type="button" class="btn ghost">Modifier les dates</button></div><p id="tripOverlapFeedback" class="tripOverlapFeedback" aria-live="polite"></p></section><button id="saveTrip" class="btn">Enregistrer</button></form></div>
 <div id="tripDetailModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle" aria-describedby="detailIntro">
   <div id="detailSheet" class="sheet detailSheet" tabindex="-1">
+    <div id="detailScrollHeader" hidden><button id="detailScrollBack" type="button" aria-label="Retour au carnet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><span id="detailScrollTitle"></span></div>
     <section class="detailHero" aria-label="Couverture du voyage">
       <div id="detailPhotos" class="detailGallery" aria-live="polite"></div>
       <div class="detailHeroControls"><button id="detailClose" type="button" aria-label="Fermer la fiche">←</button></div>
@@ -591,7 +592,7 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
   </div>
 </section>
 <section id="detailPelliculeSection" class="albumSection" aria-labelledby="detailPelliculeTitle" hidden>
-  <h3 id="detailPelliculeTitle">Ta pellicule</h3>
+  <div class="albumPhotosHeading"><h3 id="detailPelliculeTitle">Mes photos</h3><span id="detailPhotoTotal"></span></div>
   <div id="detailPellicule" class="albumMosaic" aria-live="polite"></div>
 </section>
 <div class="detailBottomActions" id="detailBottomActions">
@@ -613,7 +614,8 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
 <div id="detailSlideshow" role="dialog" aria-modal="true" aria-label="Revivre les photos du voyage" aria-hidden="true" hidden>
  <button id="detailSlideshowClose" type="button" aria-label="Fermer les souvenirs">×</button>
  <div id="slideStage" role="button" tabindex="0" aria-label="Mettre en pause les souvenirs"><div id="slideImageBox"></div></div>
- <div id="slideFoot"><p id="slideCaption" hidden></p><span id="slideCounter" aria-live="polite"></span><span id="slideStatus" aria-live="polite"></span></div>
+ <div id="slideProgress" aria-hidden="true"></div><div id="slideTripHeading"></div>
+ <div id="slideFoot"><p id="slideCaption" hidden></p><span id="slideCounter" aria-live="polite"></span><div id="slideControls"><button id="slidePrevious" type="button" aria-label="Photo précédente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><button id="slideToggle" type="button" aria-label="Mettre en pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="slidePauseShape" d="M8 5h3v14H8zm5 0h3v14h-3z"/><path class="slidePlayShape" d="m9 5 12 7-12 7z"/></svg></button><button id="slideNext" type="button" aria-label="Photo suivante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div><span id="slideStatus" aria-live="polite"></span></div>
 </div>
 <dialog id="detailShareDialog" aria-labelledby="detailShareTitle">
  <h2 id="detailShareTitle">Partager ce voyage</h2>
@@ -1206,9 +1208,12 @@ function render(){
  const upcoming=LIST.order(visible.filter(t=>LIFE.state(t,asOf)==="upcoming"),mode,countryName),
    other=LIST.order(visible.filter(t=>LIFE.state(t,asOf)!=="upcoming"),mode,countryName);
  $("#mobileHomeFuture").hidden=!(upcoming.length&&!other.length);
+  const onCarnet=mobileTravelLayout()&&$("#app>.w").dataset.mobileView==="carnet";
+  let previousGroup="";
+  const groupedCards=other.map(t=>{const group=mode==="country"?countryName(t.country_code):String(t.entry_date||"").slice(0,4);const heading=onCarnet&&group!==previousGroup?'<h3 class="carnetGroupHeading">'+esc(group||"Sans date")+'</h3>':"";previousGroup=group;return heading+tripCard(t)}).join("");
   $("#trips").innerHTML=visible.length
     ?(upcoming.length?'<section class="upcomingTripsSection" aria-label="À venir"><h3>À venir</h3><div class="upcomingTripsList">'+upcoming.map(tripCard).join("")+'</div></section>':"")+
-     (other.length?'<div class="completedTripsList">'+other.map(tripCard).join("")+'</div>':"")
+     (other.length?'<div class="completedTripsList">'+groupedCards+'</div>':"")
     :(trips.length?"<p>Aucun voyage ne correspond aux filtres.</p>":'<div class="emptyTrips"><p>Aucun voyage pour le moment.</p><button type="button" id="addFirstTrip" class="btn">+ Ajouter mon premier voyage</button></div>');
   renderFilterChips();applyMapState();scheduleMap();scheduleCoverImages();syncOfflineActions();
   if(typeof updateFloatingAdd==="function")try{updateFloatingAdd()}catch{}
@@ -1760,10 +1765,11 @@ $("#trips").onclick=e=>{const first=e.target.closest("#addFirstTrip");if(first){
 const DETAIL=window.BEAM_TRIP_DETAIL,ALBUM=window.BEAM_TRIP_ALBUM;
 let detailTripId=null,detailRequest=0,detailActivityBusy=false,detailMediaBusy=false,detailMediaIds=[],detailPhotoRows=[],detailActivitiesRows=[],detailReturnFocus=null;
 const SHARE=window.BEAM_TRIP_SHARE;
-let detailGalleryIndex=0,detailGalleryLoads=new Set(),detailLightboxRow=null,detailShareFile=null,detailShareObjectUrl=null,detailShareBusy=false,detailEditing=false,detailAlbumObserver=null,detailAlbumScrollUnlocked=false,detailCentroidsPromise=null;
+let detailGalleryIndex=0,detailGalleryLoads=new Map(),detailLightboxRow=null,detailShareFile=null,detailShareObjectUrl=null,detailShareBusy=false,detailEditing=false,detailAlbumObserver=null,detailAlbumScrollUnlocked=false,detailCentroidsPromise=null;
 const SLIDESHOW=window.BEAM_TRIP_SLIDESHOW.init({
  overlay:$("#detailSlideshow"),stage:$("#slideStage"),closeButton:$("#detailSlideshowClose"),
  imageBox:$("#slideImageBox"),caption:$("#slideCaption"),counter:$("#slideCounter"),status:$("#slideStatus"),
+ progress:$("#slideProgress"),previousButton:$("#slidePrevious"),nextButton:$("#slideNext"),toggleButton:$("#slideToggle"),
  getRows:()=>detailPhotoRows,sign:index=>detailSignPhoto(index),
  available:()=>!offlineMode&&navigator.onLine&&accountState==="active"&&detailPhotoRows.length>=2
 });
@@ -1820,29 +1826,39 @@ function detailAlbumPaint(row){
   let img=target.querySelector("img");
   if(!img){
    img=document.createElement("img");img.alt="Photo privée du voyage";
-   img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";
-   img.dataset.isPrivate="true";target.replaceChildren(img);
+   // IntersectionObserver already controls signing. Do not defer a second time
+   // inside a nested scrolling sheet, where Android may postpone lazy loads.
+   img.loading="eager";img.decoding="async";img.referrerPolicy="no-referrer";
+   img.dataset.isPrivate="true";
+   img.addEventListener("error",()=>{if(img.isConnected){target.replaceChildren();const retry=document.createElement("span");retry.className="albumPhotoRetry";retry.textContent="Photo indisponible · réessayer";target.append(retry);row.url="";row.urlExpires=0}});
+   target.replaceChildren(img);
   }
   if(img.src!==row.url)img.src=row.url;
  }
 }
 function detailAlbumObserve(){
  detailAlbumObserver?.disconnect();detailAlbumObserver=null;
- // Two signatures at open are the established private-photo budget. Other
- // visible thumbnails are signed only after the reader scrolls the album.
+ // Keep the two-signature opening budget. Prefetch close to the scroll viewport.
  if(!detailAlbumScrollUnlocked||!window.IntersectionObserver||!document.querySelectorAll)return;
  detailAlbumObserver=new window.IntersectionObserver(entries=>{
   for(const entry of entries){
    if(!entry.isIntersecting)continue;
    detailAlbumObserver?.unobserve(entry.target);
    const index=detailPhotoRows.findIndex(row=>row.id===entry.target.dataset.albumPhotoId);
-   if(index>=0)void detailSignPhoto(index);
+   if(index>=0)void detailSignPhoto(index).then(url=>{
+    if(!url&&entry.target.isConnected&&!entry.target.querySelector("img")){
+     const retry=document.createElement("span");retry.className="albumPhotoRetry";retry.textContent="Photo indisponible · réessayer";entry.target.replaceChildren(retry);
+    }
+   });
   }
- },{root:$("#detailSheet"),rootMargin:"0px",threshold:0.02});
+ },{root:$("#detailSheet"),rootMargin:"240px 0px",threshold:0.01});
  for(const node of document.querySelectorAll("#detailFeatured [data-album-photo-id],#detailPellicule [data-album-photo-id]"))
   detailAlbumObserver.observe(node);
 }
+$("#detailScrollBack").onclick=()=>closeTripDetail();
 $("#detailSheet")?.addEventListener?.("scroll",()=>{
+ const sheet=$("#detailSheet"),hero=sheet.querySelector(".detailHero");
+ $("#detailScrollHeader").hidden=sheet.scrollTop<(hero?.offsetHeight||340)-60;
  if(!detailTripId||detailAlbumScrollUnlocked||offlineMode)return;
  if($("#detailSheet").scrollTop<12)return;
  detailAlbumScrollUnlocked=true;
@@ -1890,6 +1906,7 @@ function detailAlbumRender(trip){
   featureSection=$("#detailFeaturedSection"),mosaicSection=$("#detailPelliculeSection"),
   noPhoto=$("#detailNoPhotoAdd");
  if(stats)stats.innerHTML=ALBUM.statsHTML(trip,detailPhotoRows.length,offlineMode);
+ $("#detailPhotoTotal").textContent=FR.count(detailPhotoRows.length,"photo");
  if(features){
   features.innerHTML=offlineMode?"":ALBUM.featuredHTML(detailActivitiesRows,detailPhotoRows);
   if(featureSection)featureSection.hidden=!features.childElementCount;
@@ -1956,27 +1973,29 @@ function detailGalleryRender(trip){
 }
 async function detailSignPhoto(index,id=detailTripId,token=detailRequest){
  const row=detailPhotoRows[index];
- if(!row||row.url||detailGalleryLoads.has(index)||offlineMode||!user||!S)return row?.url||"";
- detailGalleryLoads.add(index);
- try{
-  const {data,error}=await S.storage.from("media").createSignedUrl(row.storage_path,300);
-  if(!detailActive(id,token)||error)return "";
-  const safe=window.BEAM_VISUAL_CARDS.trustedSignedUrl(data?.signedUrl,C.supabaseUrl);
-  if(!safe)return "";
-  row.url=safe;
-  const figures=$("#detailPhotos").querySelectorAll?.(".detailPhoto")||[];
-  const button=figures[index]?.querySelector?.(".photoTap");
-  if(button){
-   const missing=button.querySelector(".detailPhotoMissing");
-   if(missing)missing.remove();
-   let img=button.querySelector("img");
-   if(!img){img=document.createElement("img");img.loading="lazy";img.alt="Photo privée du voyage";img.referrerPolicy="no-referrer";button.prepend(img)}
-   img.dataset.isPrivate="true";img.src=safe;
-  }
-  detailAlbumPaint(row);
-  return safe;
- }catch{return ""}
- finally{detailGalleryLoads.delete(index)}
+ if(!row||offlineMode||!user||!S||!detailActive(id,token))return "";
+ if(row.url&&row.urlExpires>Date.now()){detailAlbumPaint(row);return row.url}
+ if(detailGalleryLoads.has(row))return detailGalleryLoads.get(row);
+ const pending=(async()=>{
+  try{
+   const {data,error}=await S.storage.from("media").createSignedUrl(row.storage_path,300);
+   if(!detailActive(id,token)||detailPhotoRows[index]!==row||error)return "";
+   const safe=window.BEAM_VISUAL_CARDS.trustedSignedUrl(data?.signedUrl,C.supabaseUrl);
+   if(!safe)return "";
+   row.url=safe;row.urlExpires=Date.now()+270000;
+   const figures=$("#detailPhotos").querySelectorAll?.(".detailPhoto")||[];
+   const button=figures[index]?.querySelector?.(".photoTap");
+   if(button){
+    const missing=button.querySelector(".detailPhotoMissing");if(missing)missing.remove();
+    let img=button.querySelector("img");
+    if(!img){img=document.createElement("img");img.loading="eager";img.alt="Photo privée du voyage";img.referrerPolicy="no-referrer";button.prepend(img)}
+    img.dataset.isPrivate="true";img.src=safe;
+   }
+   detailAlbumPaint(row);return safe;
+  }catch{return ""}
+ })();
+ detailGalleryLoads.set(row,pending);
+ try{return await pending}finally{if(detailGalleryLoads.get(row)===pending)detailGalleryLoads.delete(row)}
 }
 function detailGalleryPosition(){
  if(!detailPhotoRows.length)return;
@@ -2356,6 +2375,8 @@ function openTripDetail(id){
  // when the actual text exceeds six rendered lines.
  window.requestAnimationFrame?.(detailMeasureSouvenir);
  if(!offlineMode)void window.BEAM_VISA_GUIDE?.showForCountry(trip.country_code,$("#detailVisaGuide"));
+ $("#detailScrollHeader").hidden=true;$("#detailScrollTitle").textContent=$("#detailCountryTitle").textContent;
+ $("#slideTripHeading").textContent=$("#detailCountryTitle").textContent;
  $("#detailSheet").scrollTop=0;$("#detailClose").focus();
  if(offlineMode){
   detailActivitiesRows=offlineActivities.filter(row=>row.trip_id===id);
