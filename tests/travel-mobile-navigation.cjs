@@ -54,6 +54,11 @@ async function main(){
     assert.equal(await nav.locator('[data-mobile-view="carnet"]').getAttribute("aria-current"),"page");
     assert.equal(await vis("#travelPanels"),true);
     assert.equal(await vis("#pdf"),true);
+    assert.equal(await vis("#printJournal"),true);
+    assert.equal(await page.locator(".carnetGroupHeading").first().innerText(),"2026");
+    const exportTop=await page.locator("#pdf").evaluate(el=>el.getBoundingClientRect().top);
+    const listTop=await page.locator("#travelTripsPanel").evaluate(el=>el.getBoundingClientRect().top);
+    assert.ok(exportTop<listTop,"Exports precede travel index");
     await page.screenshot({path:"test-artifacts/mobile-navigation/carnet-"+width+".png"});
     await nav.locator("#mobileNavAdd").click();
     await page.locator("#modal").waitFor({state:"visible"});
