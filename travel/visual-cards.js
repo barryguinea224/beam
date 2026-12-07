@@ -40,7 +40,7 @@
       Number.isInteger(days)&&days>=0?FR.count(days,"jour"):"—";
     const dateAndDuration=[dateLabel,duration].filter(Boolean).map(esc).join(" · ");
     // One accessible button for the entire card. Media is signed on intersection.
-    return '<article class="trip journeyTrip" data-id="'+esc(id)+'">'+
+    return '<article class="trip journeyTrip" data-id="'+esc(id)+'" data-title-is-country="'+String(heading.localeCompare(country,"fr",{sensitivity:"base"})===0)+'">'+
       '<button type="button" class="tripOpen journeyLink" data-id="'+esc(id)+
        '" aria-label="Ouvrir le récit : '+esc(heading)+', '+esc(country)+'">'+
        '<span class="journeyMedia">'+
