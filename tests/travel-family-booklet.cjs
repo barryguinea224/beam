@@ -163,7 +163,7 @@ async function main(){
    assert.ok(!/passeport|numéro de pièce|adresse postale|non destiné|autorité officielle/i.test(audit.text));
     assert.match(audit.text,/J'y étais by BEAM/,"requested signature must appear in the final booklet leaf");
     assert.equal((audit.text.match(/BEAM/g)||[]).length,1,"BEAM may appear only in the final leaf signature");
-   assert.ok(audit.text.includes("Nos prochains voyages…"));
+   assert.ok(audit.text.includes("Mes prochains voyages…"));
    assert.ok(audit.text.includes("31 octobre 2026"));
    assert.deepEqual(audit.order.map(x=>x.side),["recto","verso","recto","verso"]);
    // Confirm that five logical markers for EACH of the eight A5 leaves fit
@@ -252,8 +252,8 @@ async function main(){
    }
    const text=execFileSync("pdftotext",["-layout",print,"-"],{encoding:"utf8"}).replace(/\s+/g," ");
    const visibleText=text.replace(/[·•]/g," ").replace(/\s+/g," ").toLocaleLowerCase("fr");
-   for(const token of ["Carnet d'Aminata Camara","Notre monde",
-    "Guinée","Sénégal","Dalaba","Dakar","Nos prochains voyages"]){
+   for(const token of ["Carnet d'Aminata Camara","Mon monde",
+    "Guinée","Sénégal","Dalaba","Dakar","Mes prochains voyages"]){
     assert.ok(visibleText.includes(token.toLocaleLowerCase("fr")),"Missing or clipped PDF text "+token);
    }
    assert.ok(!text.includes("Document personnel, non destiné"));
@@ -271,6 +271,19 @@ async function main(){
    const singleInfo=execFileSync("pdfinfo",[plain],{encoding:"utf8"});
    assert.match(singleInfo,/Page size:\s+[\d.]+ x [\d.]+ pts \(A4\)/);
    assert.match(singleInfo,/Pages:\s+8\b/);
+   await page.emulateMedia({media:"screen"});
+   await page.selectOption("#bookletFormat","digital");
+   assert.equal(await page.locator(".sheet").count(),8);
+   assert.equal(await page.locator(".half.left,.half.right").count(),0);
+   assert.deepEqual(await page.locator(".photo-leaf h2").allTextContents(),["Guinée","Sénégal"]);
+   await page.emulateMedia({media:"print"});
+   const digital=path.join(dir,"demo-livre-numerique-a5.pdf");
+   fs.writeFileSync(digital,await page.pdf({preferCSSPageSize:true,printBackground:true}));
+   const digitalInfo=execFileSync("pdfinfo",[digital],{encoding:"utf8"});
+   assert.match(digitalInfo,/Pages:\s+8\b/);
+   const digitalDims=digitalInfo.match(/Page size:\s+([\d.]+) x ([\d.]+) pts/);
+   assert.ok(digitalDims&&Math.abs(Number(digitalDims[1])-420.94)<3&&Math.abs(Number(digitalDims[2])-595.28)<3,"Digital pages must be A5 portrait");
+   await page.emulateMedia({media:"screen"});
    const simpleDims=singleInfo.match(/Page size:\s+([\d.]+) x ([\d.]+) pts/);
    assert.ok(simpleDims&&Number(simpleDims[1])<Number(simpleDims[2]),"Simple A4 physical pages must be portrait");
    const fillers=await page.evaluate(data=>{
@@ -285,7 +298,7 @@ async function main(){
    assert.equal(fillers.notes,1);
    assert.equal(fillers.mosaic,1);
    assert.equal(fillers.photos,1,"two photos are on the story page; only the third goes to the gallery (no duplicates)");
-   assert.deepEqual([...fillers.titles].sort(),["Notes","Nos photos · 1/1","Nos prochains voyages…"].sort(),
+   assert.deepEqual([...fillers.titles].sort(),["Notes","Mes photos · 1/1","Mes prochains voyages…"].sort(),
     "mosaic stays within its trip; only decorative notes fill remaining imposed pages");
    const youssouf=await page.evaluate(data=>{
     window.BEAM_FAMILY_BOOKLET.render(document,{...data,name:"Youssouf",generatedAt:new Date(data.generatedAt)});
