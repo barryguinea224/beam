@@ -2,7 +2,7 @@
 // Strict allowlist of rendered fields: country, cities, dates, duration, photos.
 (function(root){
  "use strict";
- const WIDTH=1080,HEIGHT=1350;
+ const WIDTH=1080,HEIGHT=1350,STATUS_HEIGHT=1920;
  const FONT="Poppins, system-ui, sans-serif";
  function safeText(value,max=120){return typeof value==="string"?value.trim().replace(/\s+/gu," ").slice(0,max):""}
  function safeTrip(trip,countryName,dates){
@@ -30,47 +30,101 @@
   ctx.beginPath();ctx.roundRect(...rect,radius);
   ctx.lineWidth=strokeWidth;ctx.strokeStyle="#9caaa1";ctx.stroke();
  }
- function wrap(ctx,text,x,y,maxWidth,lineHeight,maxLines=2){
-  const words=String(text||"").split(/\s+/u).filter(Boolean);
-  let line="",lines=0;
-  for(const word of words){
-   const trial=line?line+" "+word:word;
-   if(ctx.measureText(trial).width>maxWidth&&line&&lines<maxLines-1){
-    ctx.fillText(line,x,y);y+=lineHeight;lines++;line=word;
-   }else line=trial;
+ // Canvas text must fit even with long place names or a single unbroken word.
+ function lines(ctx,text,maxWidth,maxLines){
+  const chars=Array.from(text),result=[];
+  while(chars.length&&result.length<maxLines){
+   let n=0;
+   while(n<chars.length&&ctx.measureText(chars.slice(0,n+1).join("")).width<=maxWidth)n++;
+   if(n===chars.length){result.push(chars.join(""));break}
+   if(result.length===maxLines-1){
+    while(n>0&&ctx.measureText(chars.slice(0,n).join("")+"…").width>maxWidth)n--;
+    result.push(chars.slice(0,n).join("").trimEnd()+"…");break;
+   }
+   const space=chars.lastIndexOf(" ",n);
+   result.push(chars.splice(0,space>0?space:Math.max(1,n)).join(""));
+   while(chars[0]===" ")chars.shift();
   }
-  if(line)ctx.fillText(line,x,y);
-  return y;
+  return result;
  }
- // The renderer intentionally never receives a travel-row or profile record.
- // No notes, companions, address, email, phone, miles or embassy fields exist in its inputs.
- function draw(canvas,{country,cities,dates,days,cover=null,photos=[],flag=null}){
-  canvas.width=WIDTH;canvas.height=HEIGHT;
+ function landscape(ctx,h){
+  // An abstract paper landscape when this country has no bundled illustration.
+  ctx.fillStyle="#bbd6d0";ctx.fillRect(0,0,WIDTH,h);
+  ctx.fillStyle="#ffe1a4";ctx.beginPath();ctx.arc(786,h*.34,98,0,2*Math.PI);ctx.fill();
+  for(const [y,left,right,color] of [[.52,.09,.73,"#6b9a85"],[.62,.94,.36,"#376d5d"],[.87,.54,1,"#194d40"]]){
+   ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(0,h*y);
+   ctx.bezierCurveTo(424,h*left,617,h*right,WIDTH,h*(y-.05));
+   ctx.lineTo(WIDTH,h);ctx.lineTo(0,h);ctx.fill();
+  }
+ }
+ // Preserve the entire selected photo for a status. A small, unfocused copy
+ // fills the edges on landscape shots without requesting another image.
+ function frame(ctx,img,h){
+  const w=img.naturalWidth||img.width,height=img.naturalHeight||img.height;
+  if(!w||!height)return;
+  ctx.fillStyle="#173a30";ctx.fillRect(0,0,WIDTH,h);
+  const matte=root?.document?.createElement("canvas");
+  if(matte){
+   matte.width=20;matte.height=24;
+   const small=matte.getContext("2d");
+   if(small){
+    crop(small,img,0,0,20,24);
+    ctx.save();ctx.globalAlpha=.44;ctx.imageSmoothingEnabled=true;
+    ctx.drawImage(matte,-60,-60,WIDTH+120,h+120);ctx.restore();
+   }
+  }
+  const scale=Math.min(WIDTH/w,(h-120)/height),dw=w*scale,dh=height*scale;
+  ctx.drawImage(img,(WIDTH-dw)/2,120+(h-120-dh)/2,dw,dh);
+ }
+ function mosaic(ctx,photos,h){
+  const gap=10;
+  if(photos.length===1){crop(ctx,photos[0],0,0,WIDTH,h);return}
+  const lead=photos.length===2?535:681,side=WIDTH-lead-gap;
+  crop(ctx,photos[0],0,0,lead,h);
+  const tile=photos.length===2?h:(h-gap)/2;
+  photos.slice(1,3).forEach((img,i)=>crop(ctx,img,lead+gap,i*(gap+tile),side,tile));
+ }
+ // Only allowlisted strings and selected images enter the export.
+ function draw(canvas,{country,cities,dates,days,cover=null,photos=[],flag=null,logo=null,format="card",showDates=false,illustration=false}){
+  const vertical=format==="status",height=vertical?STATUS_HEIGHT:HEIGHT;
+  canvas.width=WIDTH;canvas.height=height;
   const ctx=canvas.getContext("2d");
   if(!ctx)throw new Error("Canvas indisponible.");
-  ctx.fillStyle="#f7f5ef";ctx.fillRect(0,0,WIDTH,HEIGHT);
-  ctx.fillStyle="#dceadf";ctx.fillRect(0,0,WIDTH,570);
-  if(cover)crop(ctx,cover,0,0,WIDTH,570);
-  ctx.fillStyle="#fff";ctx.fillRect(0,570,WIDTH,780);
-  // Flags must be shown in full: center-crop can hide two stripes on SVGs without explicit dimensions.
-  if(flag)drawOutlinedFlag(ctx,flag,72,631,68,48);
-  ctx.fillStyle="#174d3a";ctx.font="700 64px "+FONT;
-  wrap(ctx,country,72,765,930,69,2);
-  ctx.fillStyle="#42624f";ctx.font="500 38px system-ui, sans-serif";
-  wrap(ctx,cities,72,846,930,49,2);
-  ctx.font="400 30px system-ui, sans-serif";
-  ctx.fillStyle="#556e5e";
-  const duration=days===1?"1 jour":days+" jours";
-  wrap(ctx,[dates,duration].filter(Boolean).join(" · "),72,931,930,42,2);
-  const tiles=Array.isArray(photos)?photos.filter(Boolean).slice(0,3):[];
-  const gap=14,tileY=1006,tileW=(936-gap*2)/3;
-  for(let i=0;i<tiles.length;i++){
-   ctx.fillStyle="#e2eee5";ctx.fillRect(72+i*(tileW+gap),tileY,tileW,182);
-   crop(ctx,tiles[i],72+i*(tileW+gap),tileY,tileW,182);
+  const pictures=[...new Set([cover,...photos].filter(Boolean))].slice(0,3);
+  const top=vertical?1210:!pictures.length||illustration?570:776;
+  ctx.fillStyle="#faf8f2";ctx.fillRect(0,0,WIDTH,height);
+  if(!pictures.length)landscape(ctx,top);
+  else if(vertical)frame(ctx,pictures[0],top);
+  else mosaic(ctx,pictures,top);
+  ctx.fillStyle="#faf8f2";ctx.fillRect(0,top,WIDTH,height-top);
+  const city=cities&&cities.localeCompare(country,"fr",{sensitivity:"base"})!==0?cities:"";
+  // Flags are drawn in full, including the white edge of a tricolour.
+  if(flag)drawOutlinedFlag(ctx,flag,72,top+61,68,48);
+  const left=flag?164:72;
+  ctx.fillStyle="#365c51";ctx.font="500 37px "+FONT;
+  const label=city?country:"Carnet de voyage";
+  ctx.fillText(lines(ctx,label,WIDTH-left-72,1)[0]||"",left,top+99);
+  ctx.fillStyle="#113e32";
+  const destination=city||country;
+  let size=90;
+  ctx.font="600 "+size+"px "+FONT;
+  while(size>62&&ctx.measureText(destination).width>936){
+   size-=4;ctx.font="600 "+size+"px "+FONT;
   }
-  ctx.strokeStyle="#c7d8ce";ctx.beginPath();ctx.moveTo(72,1247);ctx.lineTo(1008,1247);ctx.stroke();
-  ctx.textAlign="center";ctx.fillStyle="#174d3a";ctx.font="600 31px "+FONT;
-  ctx.fillText("J'y étais",540,1305);ctx.textAlign="start";
+  const titles=lines(ctx,destination,936,2);
+  let y=top+225;
+  titles.forEach((line,i)=>ctx.fillText(line,72,y+i*78));
+  if(titles.length>1)y+=78;
+  const duration=days===1?"1 jour":days+" jours";
+  ctx.fillStyle="#486057";ctx.font="500 34px system-ui, sans-serif";
+  const meta=[showDates&&dates,duration].filter(Boolean).join(" · ");
+  ctx.fillText(lines(ctx,meta,936,1)[0]||"",72,y+74);
+  const footer=vertical?height-275:height-151;
+  ctx.strokeStyle="#b9cbc2";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(72,footer);ctx.lineTo(1008,footer);ctx.stroke();
+  if(logo)ctx.drawImage(logo,58,footer+13,260,109);
+  else{ctx.fillStyle="#174d3a";ctx.font="600 44px "+FONT;ctx.fillText("J'y étais",72,footer+82)}
+  ctx.fillStyle="#527164";ctx.textAlign="right";ctx.font="500 28px "+FONT;
+  ctx.fillText("by BEAM",1008,footer+78);ctx.textAlign="start";
   return canvas;
  }
  function toBlob(canvas){
@@ -84,26 +138,37 @@
    if(!url||typeof url!=="string"||!ImageCtor){resolve(null);return}
    let completed=false;
    const img=new ImageCtor();
-   const finish=value=>{if(completed)return;completed=true;resolve(value)};
+   const finish=value=>{if(completed)return;completed=true;clearTimeout(timeout);img.onload=img.onerror=null;resolve(value)};
+   const timeout=setTimeout(()=>finish(null),15000);
+   img.referrerPolicy="no-referrer";
    img.crossOrigin="anonymous"; // Private signed Storage must permit CORS for canvas.
    img.onload=()=>finish(img);img.onerror=()=>finish(null);
    img.src=url;
   });
  }
- async function create({fields,coverUrl,photoUrls,flagUrl,canvas=null,loader=loadImage}){
-  const surface=canvas||(root?.document?.createElement("canvas"));
+ // Decode once per dialog, and retain at most three distinct user images in memory.
+ async function prepare({fields,photoUrls=[],coverUrl,artUrl,flagUrl,logoUrl,loader=loadImage}){
+  const urls=[...new Set([coverUrl,...photoUrls].filter(Boolean))].slice(0,3);
+  const [flag,logo,...loaded]=await Promise.all([loader(flagUrl),loader(logoUrl),...urls.map(url=>loader(url))]);
+  const photos=loaded.filter(Boolean);
+  if(urls.length&&!photos.length)throw new Error("Photo indisponible.");
+  const cover=photos[0]||(artUrl?await loader(artUrl):null);
+  return {...fields,cover,flag,logo,photos,illustration:!photos.length};
+ }
+ async function render(assets,{format="card",showDates=false,canvas=null}={}){
+  const surface=canvas||root?.document?.createElement("canvas");
   if(!surface)throw new Error("Canvas indisponible.");
-  const urls=Array.isArray(photoUrls)?photoUrls.slice(0,3):[];
-  const [cover,flag,...photos]=await Promise.all([
-   loader(coverUrl),loader(flagUrl),...urls.map(url=>loader(url))
-  ]);
-  draw(surface,{...fields,cover,flag,photos});
-  return {blob:await toBlob(surface),width:WIDTH,height:HEIGHT};
+  const height=format==="status"?STATUS_HEIGHT:HEIGHT;
+  try{
+   draw(surface,{...assets,format,showDates});
+   return {blob:await toBlob(surface),width:WIDTH,height};
+  }finally{if(!canvas){surface.width=0;surface.height=0}}
  }
- function makeFile(blob){
-  return new File([blob],"jyetais-voyage.png",{type:"image/png",lastModified:Date.now()});
+ async function create(options){return render(await prepare(options),options)}
+ function makeFile(blob,format="card"){
+  return new File([blob],format==="status"?"jyetais-statut.png":"jyetais-voyage.png",{type:"image/png",lastModified:Date.now()});
  }
- const api=Object.freeze({WIDTH,HEIGHT,safeTrip,crop,draw,create,makeFile});
+ const api=Object.freeze({WIDTH,HEIGHT,STATUS_HEIGHT,safeTrip,crop,draw,prepare,render,create,makeFile});
  if(root)root.BEAM_TRIP_SHARE=api;
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:undefined);

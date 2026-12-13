@@ -277,6 +277,7 @@ async function main(){
     });
     await page.locator("#detailShare").click();
     await page.locator("#detailShareDialog").waitFor({state:"visible"});
+    await page.locator("#detailSharePreview").waitFor({state:"visible"});
     assert.equal(await page.locator("#detailShareSend").isVisible(),true);
     const preview=await page.locator("#detailSharePreview").evaluate(img=>({
      width:img.naturalWidth,height:img.naturalHeight,complete:img.complete
