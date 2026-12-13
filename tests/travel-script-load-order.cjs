@@ -26,6 +26,7 @@ const edges={
  "factual-pdf.js":["countries.js"],
  "visual-cards.js":["countries.js"],
  "dashboard-filters.js":["trip-lifecycle.js"],
+ "quick-trip.js":["date-range-picker.js","trip-lifecycle.js"],
  "factual-pdf-file.js":["factual-pdf.js"],
  "printable-journal.js":["countries.js","dashboard-filters.js","visual-cards.js"],
  "family-booklet.js":["countries.js","printable-journal.js"]

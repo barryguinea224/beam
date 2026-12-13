@@ -53,12 +53,22 @@
 #tripForm #photoGallery:empty{display:none}
 #tripForm[data-mode="create"]:not([data-has-photos]) #photoUsage{display:none}
 #tripForm #tripSkipPhoto{display:flex;margin:0 auto}
+#tripForm[data-mode="create"][data-has-photos] #photoField{
+ grid-template-columns:80px minmax(0,1fr);column-gap:10px;align-items:center;
+}
+#tripForm[data-mode="create"][data-has-photos] #photoField>*{grid-column:1/-1}
+#tripForm[data-mode="create"][data-has-photos] #photoField .tripPhotoPick{
+ grid-area:1/1;flex-direction:column;gap:4px;min-height:80px;padding:4px;
+ font-size:13px;
+}
+#tripForm[data-mode="create"][data-has-photos] #photoField #photoGallery{grid-area:1/2}
+#tripForm[data-mode="create"][data-has-photos] #photoInfo{display:none}
 #tripForm[data-mode="create"] #photoGallery:not(:empty){
  display:flex;overflow-x:auto;gap:8px;scroll-snap-type:x proximity;padding:4px 0;
 }
 #tripForm[data-mode="create"] #photoGallery .photoTile{flex:0 0 94px;border:none;padding:0;scroll-snap-align:start;background:transparent}
-#tripForm[data-mode="create"] #photoGallery .photoTap{min-height:0;height:84px}
-#tripForm[data-mode="create"] #photoGallery .photoTap img{height:84px;object-fit:cover}
+#tripForm[data-mode="create"] #photoGallery .photoTap{min-height:0;height:80px}
+#tripForm[data-mode="create"] #photoGallery .photoTap img{height:80px;object-fit:cover}
 #tripForm[data-mode="create"] #photoGallery .photoOneLine{display:none}
 #tripForm .tripFieldHeading{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:30px}
 #tripForm .tripFieldHeading .tripLink{margin-block:-7px}

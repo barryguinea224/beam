@@ -50,6 +50,8 @@ async function exerciseQuickTrip(page,width){
  await el("#tripCities").fill("Dakar");
  assert.equal(await input("#tripCountrySelect"),"SN");
  assert.equal(await input("#isDomestic"),"false");
+ await el("#tripSearchToggle").click();
+ await el("#tripCountrySearch").fill("france");
  await el("#tripCountrySelect").selectOption("FR");
  await el("#tripCities").fill("Labé");
  assert.equal(await input("#tripCountrySelect"),"FR","manual country wins");
@@ -61,6 +63,8 @@ async function exerciseQuickTrip(page,width){
   await el("#photos").setInputFiles(await datedJpeg(page));
   await el("#tripPhotoDates").waitFor({timeout:5000});
   assert.equal(await input("#tripEntryDate"),"","photo dates need consent");
+  await checkLayout();
+  await shot("suggestion");
   await el("#tripPhotoDates").click();
  }else{
   await el("#tripCalendar > summary").click();
@@ -96,6 +100,35 @@ async function exerciseQuickTrip(page,width){
  assert.equal(await input("#tripPersonalTitle"),"Un dimanche à Kassa");
  assert.equal(await el("#tripToday").isVisible(),false);
  await el("#close").click();
+ // The current trip shortcut must lead to the existing album, never a second insert.
+ await page.clock.setFixedTime(new Date("2026-11-12T11:00:00Z"));
+ await add();
+ await el("#tripOngoing").click({timeout:5000});
+ await el("#detailMomentActions").waitFor({timeout:5000});
+ assert.equal(await el("#detailTitle").textContent(),"Paris");
+ await el("#detailClose").click();
+ if(withPhoto){
+  // An overlapping date must not silently discard a selected image.
+  await add();
+  await el("#tripCities").fill("Berlin");
+  assert.equal(await el("#tripOngoing").isVisible(),false);
+  await el("#tripCountrySelect").selectOption("DE");
+  await el("#tripToday").click();
+  await el("#photos").setInputFiles(await datedJpeg(page));
+  await el("#photoGallery button[data-pending-id]").waitFor({timeout:5000});
+  assert.equal(await input("#tripEntryDate"),"2026-11-12","manual date wins");
+  await el("#saveTrip").click();
+  await el("#tripOverlapOffer").waitFor({timeout:5000});
+  assert.equal(await el("#tripOverlapStop").isVisible(),false);
+  assert.equal(await el("#photoGallery button[data-pending-id]").count(),1);
+  await el("#photoGallery button[data-pending-id]").click();
+  await el("#photoPendingRemove").click();
+  assert.equal(await el("#tripOverlapStop").isVisible(),true);
+  await el("#tripOverlapEditDates").click();
+  assert.equal(await el("#tripDatePicker").isVisible(),true);
+  await el("#close").click();
+ }
+ assert.equal(await page.evaluate(()=>window.__excursionFixture.tripInserts.length),1);
  console.log("PASS quick trip "+width+" px, "+(withPhoto?"JPEG to WebP":"without photos")+", correction, insert and album");
 }
 module.exports={exerciseQuickTrip};

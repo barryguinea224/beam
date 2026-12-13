@@ -133,7 +133,7 @@ async function start(){
     }
     async function openDay(country,city,date){
      await page.locator("#add").click();
-    await page.locator("#tripCalendar > summary").click();
+     await page.locator("#tripCalendar > summary").click();
      assert.equal(await page.locator('[data-trip-mode="multi"]').getAttribute("aria-pressed"),"true");
      await page.locator('[data-trip-mode="day"]').click();
      assert.equal(await page.locator("#tripEntryLabel").textContent(),"Date");

@@ -517,7 +517,7 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
   <span id="tripPhotoLabel">Choisir mes photos</span>
   <input id="photos" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple aria-describedby="photoInfo photoUsage photoLoadStatus">
  </label>
- <p id="photoInfo" class="photoHelp">Photos privées · 15 maximum · 8 Mo par photo<span class="drp-sr">. JPEG, PNG ou WebP uniquement. Les images sont converties en WebP sans données GPS avant l'envoi.</span></p>
+ <p id="photoInfo" class="photoHelp">Photos privées · 15 max. · 8 Mo chacune<span class="drp-sr">. JPEG, PNG ou WebP uniquement. Les images sont converties en WebP sans données GPS avant l'envoi.</span></p>
  <p id="photoLoadStatus" class="photoHelp hidden" role="status" aria-live="polite"><span class="photoSpinner" aria-hidden="true"></span>Chargement de vos photos…</p><p id="photoUsage" class="photoHelp" role="status" aria-live="polite">0 / 15 photos enregistrées</p><div id="photoGallery" class="photoGrid" aria-label="Photos enregistrées et en attente"></div><p id="photoMessage" class="notice hidden" role="alert"></p><button id="photoRetry" type="button" class="btn ghost hidden">Réessayer</button></div>
 <button type="button" id="tripSkipPhoto" class="tripLink">Commencer sans photo</button>
 <div class="tripLocation">
@@ -2696,7 +2696,9 @@ function updatePhotoUsage(){
  $("#photoLoadStatus").classList.toggle("hidden",mediaReady||mediaError);
  $("#photoUsage").classList.toggle("hidden",!mediaReady);
  $("#photoRetry").classList.toggle("hidden",!mediaError);
- if(mediaReady)$("#photoUsage").textContent=FR.count(saved,"photo")+" "+FR.word(saved,"enregistrée","enregistrées")+" / "+PHOTO.MAX_PHOTOS+" · "+FR.count(waiting,"photo")+" en attente · "+FR.count(remaining,"place")+" "+FR.word(remaining,"disponible","disponibles");
+ if(mediaReady&&$("#tripForm").dataset?.mode==="create"&&!editingTripId){
+  $("#photoUsage").textContent=FR.count(waiting,"photo")+" sur "+PHOTO.MAX_PHOTOS+" · Album privé";
+ }else if(mediaReady)$("#photoUsage").textContent=FR.count(saved,"photo")+" "+FR.word(saved,"enregistrée","enregistrées")+" / "+PHOTO.MAX_PHOTOS+" · "+FR.count(waiting,"photo")+" en attente · "+FR.count(remaining,"place")+" "+FR.word(remaining,"disponible","disponibles");
  $("#photos").disabled=!mediaReady||mediaBusy||photoSelecting||savingTrip||remaining<=0||accountState!=="active"||!canWrite();
  $("#saveTrip").disabled=mediaBusy||photoSelecting||savingTrip||accountState!=="active"||!canWrite();
 }

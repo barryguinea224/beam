@@ -157,7 +157,8 @@
    const any=rows.length>0;
    form.toggleAttribute("data-has-photos",any);
    if(any)hideOngoing();
-   el("tripPhotoLabel").textContent=form.dataset.mode!=="create"?"Ajouter des photos":any?"Ajouter d’autres photos":"Choisir mes photos";
+   el("tripPhotoLabel").textContent=form.dataset.mode!=="create"?"Ajouter des photos":any?"Ajouter":"Choisir mes photos";
+   el("photos").setAttribute("aria-label",any?"Ajouter d’autres photos":el("tripPhotoLabel").textContent);
    el("tripSkipPhoto").hidden=any||form.dataset.mode!=="create";
    period=photoPeriod(rows.map(row=>row.takenOn));
    refresh();
