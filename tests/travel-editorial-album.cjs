@@ -9,7 +9,7 @@ function seeded(){
  const ids=["77777777-7777-4777-8777-777777777771","77777777-7777-4777-8777-777777777772",
  "77777777-7777-4777-8777-777777777773","77777777-7777-4777-8777-777777777774"];
  rows[0].cover_media_id=ids[0];rows[0].airline="Compagnie fictive";rows[0].hotel="Hôtel fictif";
- rows[0].companions="NEVER_DRAW_COMPANION";rows[0].note="NEVER_DRAW_PRIVATE_NOTE";
+ rows[0].companions="NEVER_DRAW_COMPANION";rows[0].note="Le premier matin, on a traversé la Seine à pied. Il faisait encore frais.";
  rows[0].phone="NEVER_DRAW_PHONE";rows[0].email="NEVER_DRAW_EMAIL";
  rows[0].miles="NEVER_DRAW_MILES";rows[0].nationality="NEVER_DRAW_NATIONALITY";
  const tripId=rows[0].id;
@@ -94,7 +94,23 @@ async function main(){
     await journey.locator(".tripOpen").click();
     await page.waitForFunction(()=>document.querySelectorAll("#detailPhotos .detailPhoto").length===4);
     assert.ok(await page.evaluate(n=>window.__premiumFixture.signs.length-n<=2,before));
+    assert.equal(await page.locator("#detailCountryTitle").innerText(),"Paris");
+    assert.equal(await page.locator("#detailCountryBadge").innerText(),"France");
+    assert.equal(await page.locator("#detailTitle").isVisible(),false);
+    assert.equal(await page.locator("#detailNote").innerText(),await page.evaluate(()=>window.__premiumFixture.rows[0].note));
+    assert.equal(await page.locator("#detailStats + #detailNoteSection + #detailFeaturedSection").count(),1);
+    assert.equal(await page.locator("#detailNoteToggle").isVisible(),false);
+    assert.ok(await page.locator("#detailSheet").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     await page.screenshot({path:dir+"/detail-"+width+".png"});
+    await page.locator("#detailNoteSection").evaluate(n=>{
+     const note=n.querySelector("#detailNote");note.textContent="Souvenir de voyage ".repeat(70);
+     detailMeasureSouvenir();
+    });
+    await page.locator("#detailNoteToggle").click();
+    assert.equal(await page.locator("#detailNoteToggle").getAttribute("aria-expanded"),"true");
+    await page.locator("#detailNoteToggle").click();
+    assert.equal(await page.locator("#detailNoteToggle").getAttribute("aria-expanded"),"false");
+    await page.locator("#detailSheet").evaluate(sheet=>sheet.scrollTop=0);
     await page.locator("#detailSlideshowOpen").click();
     await page.waitForFunction(()=>document.querySelector("#slideImageBox img")?.naturalWidth>0);
     assert.equal(await page.locator("#slideProgress span").count(),4);

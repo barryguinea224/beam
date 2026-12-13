@@ -16,6 +16,13 @@ assert.equal(title("","Japon"),"Japon");
 assert.equal(title(null,"France"),"France");
 assert.equal(title("X".repeat(61),"France"),"France");
 assert.equal(ALBUM.featured([],[]).length,0,"Zero photos => zero moments");
+assert.deepEqual(ALBUM.coverHeading({cities:["Kassa"]},"Guinée"),{heading:"Kassa",subtitle:"",country:"Guinée"});
+assert.deepEqual(ALBUM.coverHeading({cities:["Labé"],title:"Retour au village"},"Guinée"),
+ {heading:"Retour au village",subtitle:"Labé",country:"Guinée"});
+assert.deepEqual(ALBUM.coverHeading({cities:["Dakar","Thiès"]},"Sénégal"),
+ {heading:"Sénégal",subtitle:"Dakar, Thiès",country:""});
+assert.deepEqual(ALBUM.coverHeading({},"France"),{heading:"France",subtitle:"",country:""});
+assert.equal(ALBUM.coverHeading({cities:["Conakry"],title:"conakry"},"Guinée").subtitle,"");
 const moment=[{id:"m1",title:"Trois instants",happened_on:"2026-11-12"}];
 const linked=[1,2,3,4].map(n=>({id:"photo-"+n,activity_id:"m1",width:900,height:1200}));
 for(const [number,expected] of [[1,1],[2,2],[3,3],[4,3]]){

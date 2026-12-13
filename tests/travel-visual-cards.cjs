@@ -71,6 +71,12 @@ assert.match(html,/Ouvrir le récit ›/);
 assert.ok(!html.includes("journeyShade"),"The gradient is CSS, on the bottom only");
 assert.ok(!html.includes("journeyPhotoCount"),"Private photo badge is added only after media verification");
 assert.ok(html.includes('class="journeyCountry"')&&html.includes('class="journeyCities"'));
+const shortTrip={...trip,country_code:"GN",title:"Un dimanche à Kassa",cities:["Kassa"],duration_days:1};
+const shortCover=require("../travel/trip-album.js").coverHeading(shortTrip,"Guinée");
+const memory=CARD.markup(shortTrip,"Guinée","Tourisme","6 déc. 2026",shortCover);
+assert.ok(memory.includes('class="journeyCountry">Un dimanche à Kassa</span>'));
+assert.ok(memory.includes('class="journeyFooter">6 déc. 2026</span>'));
+assert.ok(!memory.includes('class="journeyCities"'));
 const extras=CARD.markup({...trip,stops:[{country_code:"CA"}],
  companions:"Aïssatou",airline:"Compagnie fictive",hotel:"Hôtel fictif"},"France","Tourisme","10 → 20 oct. 2026");
 for(const secret of ["Aïssatou","Compagnie fictive","Hôtel fictif","1 étape"])

@@ -23,6 +23,7 @@
 #tripDetailModal #detailCountryBadge{border:0;background:transparent;color:#fff;border-radius:0;
  padding:0;font:600 14px/1.4 system-ui,sans-serif;gap:7px}
 #tripDetailModal #detailCountryBadge img{border:0;width:25px;height:18px}
+#tripDetailModal :is(#detailCountryBadge:empty,#detailTitle[hidden],#detailNoteSection[hidden]){display:none!important}
 #tripDetailModal #detailCountryTitle{font:600 clamp(25px,7.3vw,39px)/1.14 Poppins,system-ui,sans-serif;
  color:#fff;margin:6px 0 4px;letter-spacing:-.025em;max-width:100%;overflow-wrap:anywhere}
 #tripDetailModal #detailTitle{color:#fff;font:500 14px/1.45 system-ui,sans-serif;margin:0 0 4px}
@@ -131,8 +132,17 @@
 #tripDetailModal #detailStats{padding:10px 16px 16px}
 #tripDetailModal .albumMomentStory h4{color:#202c26;font-size:17px}
 #tripDetailModal .albumMomentStory time,#tripDetailModal .albumMomentStory p{color:#66716a}
-#tripDetailModal #detailNoteSection .detailSouvenirCard{background:#f6f7f5;border-radius:12px;padding:16px}
-#tripDetailModal #detailNoteSection .detailSouvenirText{color:#202c26}
+/* The traveller’s own words open the album, directly after the cover. */
+#tripDetailModal #detailNoteSection{padding:8px 16px 6px}
+#tripDetailModal #detailNoteSection h3{margin:0 0 12px}
+#tripDetailModal #detailNoteSection .detailSouvenirCard{
+ background:#f7f5ef;border-radius:12px;padding:16px 18px;
+}
+#tripDetailModal #detailNoteSection #detailNote.detailSouvenirText{
+ color:#23382f;font:400 18px/1.5 Georgia,"Times New Roman",serif;
+}
+#tripDetailModal #detailNoteSection .detailSouvenirDate{color:#58665f;margin-top:10px}
+#tripDetailModal #detailNoteSection #detailNoteToggle{margin:0;font-size:14px}
 #tripDetailModal #detailTimelineDisclosure>summary{color:#202c26;padding-inline:16px}
 #tripDetailModal #detailFacts.detailFacts{display:flex;flex-direction:column;gap:0;margin:8px 16px 16px}
 #tripDetailModal #detailFacts .detailFact:is(.detailStay,.detailCompanions){

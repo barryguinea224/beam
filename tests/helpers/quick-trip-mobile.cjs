@@ -105,7 +105,7 @@ async function exerciseQuickTrip(page,width){
  await add();
  await el("#tripOngoing").click({timeout:5000});
  await el("#detailMomentActions").waitFor({timeout:5000});
- assert.equal(await el("#detailTitle").textContent(),"Paris");
+ assert.equal(await el("#detailCountryTitle").innerText(),"Paris");
  await el("#detailClose").click();
  if(withPhoto){
   // An overlapping date must not silently discard a selected image.

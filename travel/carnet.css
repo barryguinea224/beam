@@ -468,35 +468,61 @@ html.travelOfflinePreview #secondaryActions>#printJournal,html.travelOfflinePrev
 
 /* P2 — native mobile destinations; desktop retains the existing dashboard.
    The photos stay in their original owner-scoped card; only presentation changes. */
-#mobileTravelNav,#mobileHomeBrand,#mobileHomeHeading,#mobileCarnetHeading,#mobileAllTrips,#mobileHomeFuture,#mobileMapEmpty{display:none}
+#mobileTravelNav,#mobileHomeBrand,.mobileCarnetBar,#mobileHomeFuture,#mobileMapEmpty{display:none}
 #mobileProfileStats{margin:4px 0;color:var(--jy-color-text-muted);font:400 14px/1.5 var(--jy-font-text)}
 @media(max-width:899px){
  #app>.w[data-mobile-view]{--jy-color-bg:#fff;--jy-section:20px;min-height:100dvh;padding-top:0!important;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
  #app:has(#mobileTravelNav:not([hidden]))>.jyAppFooter{display:none}
  #mobileTravelNav:not([hidden]){
-  position:fixed;inset:auto 0 0;z-index:36;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  position:fixed;inset:auto 0 0;z-index:36;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
   padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #e3e5e2;
  }
  html.travelSkeleton #mobileTravelNav{display:none!important}
  #mobileTravelNav button{
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   min-width:0;min-height:56px;padding:4px 0;border:0;background:none;color:#59645e;
-  font:500 11px/1.25 var(--jy-font-text);cursor:pointer;
+  font:500 13px/1.25 var(--jy-font-text);cursor:pointer;
  }
  #mobileTravelNav button svg{width:24px;height:24px;flex:none}
  #mobileTravelNav button[aria-current="page"]{color:var(--jy-color-primary);font-weight:700}
  #mobileTravelNav button[aria-current="page"] svg{stroke-width:2.2}
- #mobileTravelNav #mobileNavAdd svg{width:32px;height:32px;padding:5px;border-radius:50%;background:var(--jy-color-primary);color:#fff}
+ #mobileTravelNav #mobileNavAdd{color:var(--jy-color-primary);font-weight:600}
+ #mobileTravelNav #mobileNavAdd svg{width:34px;height:34px;padding:6px;border-radius:50%;background:var(--jy-color-primary);color:#fff}
  #mobileTravelNav button:disabled{opacity:.45;cursor:not-allowed}
  #mobileTravelNav button:focus-visible{outline:var(--jy-focus);outline-offset:-2px}
  #app:has(#mobileTravelNav:not([hidden]))~#addFloating{display:none!important}
- #app>.w[data-mobile-view="home"]:has(#travelHero:not(.hidden))>#mobileHomeBrand{
-  display:flex;order:-2;align-items:center;min-height:56px;padding-top:env(safe-area-inset-top,0px);
+ /* One notebook with two presentations. Keep account controls outside the tab bar. */
+ #app>.w:is([data-mobile-view="home"],[data-mobile-view="carnet"],[data-mobile-view="map"]):has(#travelHero:not(.hidden))>#mobileHomeBrand{
+  display:flex;order:-2;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:15;
+  align-self:stretch;background:#fff;min-height:calc(56px + env(safe-area-inset-top,0px));
+  margin-inline:calc(-1 * var(--jy-gutter));padding:env(safe-area-inset-top,0px) var(--jy-gutter) 0;
  }
- #mobileHomeBrand img{display:block;max-width:110px;max-height:33px;object-fit:contain;object-position:left center}
- #app>.w[data-mobile-view="home"]:has(#travelHero:not(.hidden))>#mobileHomeHeading{
-  display:block;order:-1;margin:0 0 16px;padding:0;font:600 26px/1.25 var(--jy-font-title);letter-spacing:-.025em;
+ #mobileHomeBrand>img{display:block;max-width:114px;max-height:36px;object-fit:contain;object-position:left center}
+ #mobileNavProfile,.mobileCarnetBar button{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:44px;
+  padding:0;border:0;background:none;color:var(--jy-color-primary);font:600 13px/1.3 var(--jy-font-text);cursor:pointer;
  }
+ #mobileProfileAvatar{
+  width:34px;height:34px;display:grid;place-items:center;overflow:hidden;border-radius:50%;
+  background:var(--jy-color-primary-soft);color:var(--jy-color-primary-deep);font:600 13px/1 var(--jy-font-title);
+ }
+ #mobileProfileAvatar img{width:100%;height:100%;object-fit:cover}
+ #mobileNavProfile:focus-visible,.mobileCarnetBar button:focus-visible{outline:var(--jy-focus);outline-offset:2px}
+ #app>.w[data-mobile-view="home"]:has(#travelHero:not(.hidden))>#mobileMemoriesBar,
+ #app>.w[data-mobile-view="carnet"]:has(#travelHero:not(.hidden))>#mobileListBar,
+ #app>.w[data-mobile-view="profile"]:has(#travelHero:not(.hidden))>#mobileProfileBar{
+  display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:0 8px;
+  order:-1;margin:0 0 10px;align-self:stretch;min-height:44px;
+ }
+ #app>.w .mobileCarnetBar h1{
+  margin:0;padding:0;color:var(--jy-color-text);font:600 clamp(20px,5.65vw,24px)/1.25 var(--jy-font-title);letter-spacing:-.025em;
+ }
+ .mobileCarnetBar button svg{width:18px;height:18px;flex:none}
+ #app>.w[data-mobile-view="profile"]:has(#travelHero:not(.hidden))>#mobileProfileBar{
+  justify-content:flex-start;padding-top:calc(10px + env(safe-area-inset-top,0px));margin-bottom:16px;
+ }
+ #mobileProfileBack{margin-left:-10px}
+ #mobileProfileBack svg{width:22px;height:22px}
  #app>.w[data-mobile-view="home"]>#travelHero,
  #app>.w[data-mobile-view="home"]>#welcomeCard,
  #app>.w[data-mobile-view="home"]>#filterAnchor,
@@ -514,16 +540,9 @@ html.travelOfflinePreview #secondaryActions>#printJournal,html.travelOfflinePrev
  #app>.w[data-mobile-view="carnet"]>#travelMapPanel,
  #app>.w[data-mobile-view="carnet"]>#homeCountries,
  #app>.w[data-mobile-view="carnet"]>#welcomeCard{display:none!important}
- #app>.w[data-mobile-view="map"]>#travelMapPanel:not(.hidden){padding-top:calc(24px + env(safe-area-inset-top,0px))!important;margin-bottom:24px!important}
+ #app>.w[data-mobile-view="map"]>#travelMapPanel:not(.hidden){padding-top:0!important;margin-bottom:24px!important}
  #app>.w[data-mobile-view="map"] #travelMapPanel .map{max-height:none!important}
  #app>.w[data-mobile-view="map"] #travelMapPanel h2{font-size:26px!important}
- #app>.w[data-mobile-view="carnet"]:has(#travelHero:not(.hidden))>#mobileCarnetHeading{
-  display:block;order:0;margin:0;padding-top:calc(24px + env(safe-area-inset-top,0px));font:600 26px/1.3 var(--jy-font-title);
- }
- #app>.w[data-mobile-view="carnet"]>#filterAnchor{order:1!important;margin-top:12px!important}
- #app>.w[data-mobile-view="carnet"]>#travelPanels{order:2!important}
- #app>.w[data-mobile-view="carnet"]>#homeActions{order:3!important;margin-top:20px}
- #app>.w[data-mobile-view="carnet"]>#moreActions{order:4!important}
  #app>.w[data-mobile-view="carnet"] #homeActions #add{display:none!important}
  #app>.w[data-mobile-view="carnet"] #tripListToolbar{position:relative;top:auto}
  /* Home is exclusively a memory feed; sorting, filters and future trips live in Carnet. */
@@ -535,7 +554,6 @@ html.travelOfflinePreview #secondaryActions>#printJournal,html.travelOfflinePrev
  #app>.w.emptyTravel[data-mobile-view="map"]:has(#travelHero:not(.hidden))>#mobileMapEmpty{
   display:block;margin:24px 0;color:var(--jy-color-text-muted);
  }
- #app>.w[data-mobile-view="home"] #trips .journeyFooter,
  #app>.w[data-mobile-view="home"] #trips .journeyPhotoCount,
  #app>.w[data-mobile-view="home"] #trips .journeyDomestic{display:none!important}
  #app>.w[data-mobile-view] #trips{padding-bottom:0!important}
@@ -591,21 +609,24 @@ html.travelOfflinePreview #secondaryActions>#printJournal,html.travelOfflinePrev
  #app>.w[data-mobile-view] #trips .journeyLink:focus-visible{outline:2px solid var(--jy-color-primary)!important;outline-offset:2px!important;box-shadow:none!important}
 }
 @media(max-width:359px){
- #mobileTravelNav button{font-size:10px}
+ .mobileCarnetBar button{gap:5px;font-size:12px}
 }
 
 /* P3 — finish the native navigation without introducing new account state. */
-#mobileProfileHeading,#mobileProfileMenu,#mobileMapStats{display:none}
+#mobileProfileMenu,#mobileMapStats{display:none}
 @media(max-width:899px){
  #app>.w[data-mobile-view="home"]{--jy-gutter:12px;--jy-section:16px}
- #app>.w[data-mobile-view="home"]:has(#travelHero:not(.hidden))>#mobileHomeBrand{
-  position:sticky;top:0;z-index:15;align-self:stretch;background:#fff;
-  min-height:48px;margin-inline:calc(-1 * var(--jy-gutter));padding-inline:var(--jy-gutter);
+ #app>.w[data-mobile-view="home"] #trips .completedTripsList{gap:20px 12px}
+ #app>.w[data-mobile-view="home"] #trips .journeyTrip:only-child{grid-column:1/-1}
+ #app>.w[data-mobile-view="home"] #trips .journeyTrip:only-child .journeyMedia{padding-top:calc(min(125%,52svh) + 12px)}
+ #app>.w[data-mobile-view="home"] #trips .journeyTrip:only-child :is(.journeyBackdrop,.journeyFlagFallback){max-height:52svh}
+ #app>.w[data-mobile-view="home"] #trips .journeyTrip:only-child .journeyCountry,
+ #app>.w[data-mobile-view="home"] #trips .journeyTrip:only-child[data-title-is-country="true"] .journeyCode{
+  font:600 19px/1.3 var(--jy-font-title)!important
  }
- #app>.w[data-mobile-view="home"]:has(#travelHero:not(.hidden))>#mobileHomeHeading{
-  font-size:22px;margin:4px 0 14px;
- }
- #app>.w[data-mobile-view="home"] #trips .completedTripsList{gap:16px 10px}
+ #app>.w[data-mobile-view="home"] #trips .journeyTrip:only-child .journeyCities{font-size:15px!important}
+ #app>.w[data-mobile-view="home"] #trips .journeyFooter{font-size:12px!important;white-space:normal}
+ #app>.w[data-mobile-view="home"] #trips .journeyTrip:only-child .journeyFooter{font-size:13px!important}
  #app>.w[data-mobile-view="home"] #trips .journeyContent{gap:2px!important}
  #app>.w[data-mobile-view="home"] #trips .journeyBackdrop,
  #app>.w[data-mobile-view="home"] #trips .journeyFlagFallback{border-radius:10px}
@@ -639,9 +660,6 @@ html.travelOfflinePreview #secondaryActions>#printJournal,html.travelOfflinePrev
  #app>.w[data-mobile-view="profile"]>#homeActions,
  #app>.w[data-mobile-view="profile"]>#moreActions,
  #app>.w[data-mobile-view="profile"]>#welcomeCard{display:none!important}
- #app>.w[data-mobile-view="profile"]:has(#travelHero:not(.hidden))>#mobileProfileHeading{
-  display:block;order:-1;margin:0 0 22px;padding-top:calc(24px + env(safe-area-inset-top,0px));font:600 28px/1.3 var(--jy-font-title)
- }
  #app>.w[data-mobile-view="profile"]>#travelHero:not(.hidden){
   position:relative;isolation:isolate;display:block!important;overflow:hidden;width:auto!important;
   margin:0 0 20px!important;padding:76px 16px 24px!important;border:1px solid #e4e6e2!important;border-radius:18px!important;
@@ -694,7 +712,6 @@ html.travelOfflinePreview #secondaryActions>#printJournal,html.travelOfflinePrev
 /* P4 — the carnet is an index, not a second photo feed. */
 .carnetGroupHeading{display:none}
 @media(max-width:899px){
- #app>.w[data-mobile-view="carnet"]>#mobileCarnetHeading{margin:0 0 10px}
  #app>.w[data-mobile-view="carnet"]>#homeActions{order:1!important;margin:0 0 8px!important;gap:0}
  #app>.w[data-mobile-view="carnet"]>#moreActions{order:2!important;margin:0 0 20px!important;border:0}
  #app>.w[data-mobile-view="carnet"]>#filterAnchor{order:3!important;margin:0!important}
