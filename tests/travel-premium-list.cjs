@@ -55,6 +55,9 @@ assert.equal(LIST.search(index,"bassam")[0].stop.country,"Côte d’Ivoire");
 assert.deepEqual(lookup("2026"),["c","island"]);
 assert.deepEqual(lookup("senegal"),["island","next"]);
 assert.deepEqual(lookup("juillet 2027"),["next"]);
+for(const term of ["dec. 2025","31 déc. 2025","Kassa 01/01/2026","2025-12-30","2 janvier 2026"])
+ assert.deepEqual(lookup(term),["island"],term);
+for(const term of ["3 janv. 2026","28/12/2025","32 déc. 2025","2027-07-05"])assert.deepEqual(lookup(term),[]);
 for(const q of ["décembre 2026","janvier 2025","PRIVATE","2024","kassa Paris"])assert.deepEqual(lookup(q),[]);
 assert.doesNotMatch(JSON.stringify(index),/PRIVATE|removed/);
 assert.equal(JSON.stringify(carnet),previous);

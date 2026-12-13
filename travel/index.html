@@ -680,7 +680,7 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h18"/></svg>
   </button>
   <div class="finderField">
-   <input type="search" id="finderQuery" aria-label="Ville, pays, étape, titre, mois ou année" placeholder="Ville, pays, titre, année…" aria-controls="finderResults" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="none" enterkeyhint="search" maxlength="100">
+   <input type="search" id="finderQuery" aria-label="Ville, pays, étape, titre, date ou année" placeholder="Ville, pays, titre, date…" aria-controls="finderResults" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="none" enterkeyhint="search" maxlength="100">
    <button type="button" id="finderClear" aria-label="Effacer la recherche" hidden>
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
    </button>
@@ -1316,9 +1316,24 @@ function render(){
 // Search covers the whole notebook independently of list filters, map or exports.
 // Opening a result is the only action here that enters the existing album loader.
 const FINDER_PAGE=24;
+// On phones the keyboard can shrink just the visual viewport. Keep the last
+// row scrollable above it without changing the layout of other screens.
+function fitFinder(){
+ const dialog=$("#tripFinder"),viewport=window.visualViewport;
+ if(!dialog.open)return;
+ const compact=viewport&&viewport.scale===1&&innerHeight-viewport.height>90;
+ dialog.classList.toggle("finderCompact",!!compact);
+ if(compact){
+  dialog.style.setProperty("--finder-visible",viewport.height+"px");
+  dialog.style.setProperty("--finder-top",viewport.offsetTop+"px");
+ }
+}
 function resetFinder(){
  finderSession=null;finderReturn=null;
  const dialog=$("#tripFinder");
+ window.visualViewport?.removeEventListener("resize",fitFinder);
+ window.visualViewport?.removeEventListener("scroll",fitFinder);
+ dialog.classList.remove("finderCompact");
  if(dialog.open)dialog.close();
  $("#finderQuery").value="";$("#finderStatus").textContent="";
  $("#finderResults").replaceChildren();
@@ -1365,6 +1380,9 @@ function openFinder(saved=null){
  finderSession={owner:user.id,limit:saved?.limit||FINDER_PAGE};
  field.value=saved?.query||"";
  dialog.showModal();
+ window.visualViewport?.addEventListener("resize",fitFinder);
+ window.visualViewport?.addEventListener("scroll",fitFinder);
+ fitFinder();
  if(!saved)field.focus({preventScroll:true});
  refreshFinder();
  if(saved){

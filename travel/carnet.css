@@ -778,6 +778,10 @@ html:has(#tripFinder[open]){overflow:hidden}
  font:400 var(--jy-text-md)/1.4 var(--jy-font-text)
 }
 #tripFinder[open]{display:flex;flex-direction:column}
+#tripFinder.finderCompact{
+ top:var(--finder-top);bottom:auto;height:var(--finder-visible);margin-block:0;border-radius:0
+}
+#tripFinder.finderCompact #finderStatus{padding-block:var(--jy-s2);font-size:16px}
 #tripFinder::backdrop{background:rgba(var(--jy-color-primary-rgb),.5)}
 #tripFinder [hidden]{display:none!important}
 #tripFinder button{

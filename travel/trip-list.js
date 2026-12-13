@@ -34,7 +34,27 @@
   return String(text||"").toLowerCase().normalize("NFD").replace(/\p{M}/gu,"")
    .replace(/œ/g,"oe").replace(/æ/g,"ae").replace(/[^\p{L}\p{N}]+/gu," ").trim();
  }
- const months="janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre".split(" ");
+ const months=[
+  ["janvier","janv","jan"],["fevrier","fevr","fev"],["mars"],["avril","avr"],["mai"],["juin"],
+  ["juillet","juil","juill"],["aout"],["septembre","sept","sep"],["octobre","oct"],["novembre","nov"],["decembre","dec"]
+ ];
+ const monthOf=text=>months.findIndex(names=>names.includes(text));
+ // Accept the exact date printed on a card, a French numeric date or an ISO date.
+ function extractDate(terms){
+  const year=/^\d{4}$/,number=/^\d{1,2}$/;
+  for(let i=0;i+2<terms.length;i++){
+   const [a,b,c]=terms.slice(i,i+3);
+   const [d,y]=year.test(a)?[c,a]:[a,c];
+   if(!number.test(d)||!year.test(y))continue;
+   const m=number.test(b)?Number(b):monthOf(b)+1;
+   if(!m)continue;
+   const iso=y+"-"+String(m).padStart(2,"0")+"-"+d.padStart(2,"0");
+   const date=new Date(iso+"T00:00:00Z");
+   terms.splice(i,3);
+   return Number.isFinite(+date)&&date.toISOString().startsWith(iso)?iso:null;
+  }
+  return "";
+ }
  function place(row,countryName){
   const country=countryName(row.country_code)||"";
   const cities=Array.isArray(row.cities)?row.cities.filter(s=>typeof s==="string"&&s.trim()):[];
@@ -58,9 +78,12 @@
  }
  function search(index,query){
   const terms=fold(query).split(" ").filter(Boolean),matches=[];
+  const date=extractDate(terms);
+  if(date===null)return [];
   const year=terms.find(word=>/^\d{4}$/.test(word));
-  const words=terms.filter(word=>word!==year).map(text=>({text,month:months.indexOf(text)}));
+  const words=terms.filter(word=>word!==year).map(text=>({text,month:monthOf(text)}));
   for(const trip of index){
+   if(date&&(date<trip.entry_date||date>trip.exit_date))continue;
    // A January search must also find a trip that started in December.
    const first=year?Math.max(trip.first,Number(year)*12):trip.first;
    const last=year?Math.min(trip.last,Number(year)*12+11):trip.last;

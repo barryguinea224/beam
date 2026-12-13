@@ -28,6 +28,12 @@ async function exerciseFinder(page,width){
  assert.equal(await rows.count(),3);
  assert.match(await rows.last().innerText(),/À venir/);
  await shot("recherche");
+ await field.fill("6 déc. 2026");
+ assert.equal(await rows.count(),1);
+ assert.match(await rows.first().innerText(),/Kassa/);
+ await field.fill("Paris 12/11/2026");
+ assert.equal(await rows.count(),1);
+ assert.match(await rows.first().innerText(),/France/);
  await field.fill("PRIVATEQUERY");
  assert.equal(await rows.count(),0);
  assert.equal(await get("#finderHint").isVisible(),true);
@@ -56,12 +62,30 @@ async function exerciseFinder(page,width){
  });
  await trigger.click();
  await field.fill("Kassa");
+ if(width<900){
+  // Model the remaining viewport above Android's virtual keyboard.
+  await page.evaluate(()=>{
+   Object.defineProperty(visualViewport,"height",{value:322,configurable:true});
+   visualViewport.dispatchEvent(new Event("resize"));
+  });
+  assert.ok(await get("#tripFinder").evaluate(d=>d.getBoundingClientRect().bottom<=323));
+  await shot("clavier");
+ }
  assert.equal(await rows.count(),24);
  assert.equal(await get("#finderResults b").count(),0);
  assert.ok(await get("#finderList").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
  await get("#finderMore").click();
  assert.equal(await rows.count(),29);
  assert.ok(await get("#finderMore").isHidden());
+ if(width<900){
+  await rows.last().scrollIntoViewIfNeeded();
+  assert.ok(await rows.last().evaluate(row=>row.getBoundingClientRect().bottom<=323));
+  await page.evaluate(()=>{
+   delete visualViewport.height;
+   visualViewport.dispatchEvent(new Event("resize"));
+  });
+  assert.ok(await get("#tripFinder").evaluate(d=>d.getBoundingClientRect().height>600));
+ }
  await rows.last().click();
  await get("#detailClose").click();
  assert.equal(await rows.count(),29);
