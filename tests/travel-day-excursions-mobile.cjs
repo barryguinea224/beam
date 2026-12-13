@@ -35,7 +35,7 @@ function fictionalSupabase(){
   entry_date:"2027-04-12",exit_date:"2027-04-16",duration_days:5,
   purpose:"tourisme",is_domestic:false,deleting:false,note:"Voyage prévu fictif"};
  const rows=[original,upcoming],stops=[];
- const store=window.__excursionFixture={rows,stops,tripInserts:[],stopInserts:[],activityInserts:[],force23P01:false};
+ const store=window.__excursionFixture={rows,stops,uploadTypes:[],tripInserts:[],stopInserts:[],activityInserts:[],force23P01:false};
  const profile={display_name:"Voyageuse Fictive",country_of_residence:"GN",
   access_until:"2099-12-31",deleting:false,avatar_id:null};
  function result(table,method,payload,q){
@@ -82,7 +82,10 @@ function fictionalSupabase(){
    async getUser(){return {data:{user:{id:uid,email:"fiction@example.invalid"}}}},
    onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}}}
   },
-  storage:{from(){return{createSignedUrl:async()=>({data:null,error:{message:"no fake photo"}})}}},
+  storage:{from(){return{
+   createSignedUrl:async()=>({data:null,error:{message:"no fake photo"}}),
+   async upload(path,blob){store.uploadTypes.push(blob.type);return {error:null}}
+  }}},
   from(table){
    const q={where:[]};let method="select",payload=null;
    const api={
@@ -130,6 +133,7 @@ async function start(){
     }
     async function openDay(country,city,date){
      await page.locator("#add").click();
+    await page.locator("#tripCalendar > summary").click();
      assert.equal(await page.locator('[data-trip-mode="multi"]').getAttribute("aria-pressed"),"true");
      await page.locator('[data-trip-mode="day"]').click();
      assert.equal(await page.locator("#tripEntryLabel").textContent(),"Date");
@@ -170,6 +174,7 @@ async function start(){
     // An entirely contained multi-day foreign period becomes a full stop,
     // never a one-day approximation.
     await page.locator("#add").click();
+    await page.locator("#tripCalendar > summary").click();
     assert.equal(await page.locator('[data-trip-mode="multi"]').getAttribute("aria-pressed"),"true");
     await page.locator("#tripCountrySelect").selectOption("BE");
     await page.locator('#tripForm input[name="cities"]').fill("Bruxelles");
@@ -211,6 +216,8 @@ async function start(){
     assert.equal(saved.entry_date,"2026-12-12");
     assert.equal(saved.exit_date,saved.entry_date);
     await page.locator("#modal.open").waitFor({state:"hidden"});
+    await page.locator("#tripDetailModal.open").waitFor();
+    await page.locator("#detailClose").click();
     const dayCard=page.locator("#trips .journeyTrip").filter({hasText:"Excursion · 1 jour"});
     await dayCard.waitFor({state:"visible"});
     assert.match(await dayCard.innerText(),/12 déc\. 2026/);

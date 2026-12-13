@@ -92,6 +92,7 @@ async function main(){
    await page.locator("#tripDatePicker .drp-month").selectOption(String(Number(value.slice(5,7))-1));
    await page.locator('#tripDatePicker button[data-date="'+value+'"]').click();
   }
+  await page.locator("#tripCalendar > summary").click();
   await chooseDate("2026-07-01");
   await chooseDate("2026-07-06");
   assert.equal(await page.locator('#tripForm [name="entry_date"]').inputValue(),"2026-07-01");
@@ -105,6 +106,8 @@ async function main(){
     profile:window.__fixture.profile,rows:window.__fixture.trips.length}));
    throw new Error("First journey card missing: "+JSON.stringify(details)+"; "+error.message);
   });
+  await page.locator("#tripDetailModal.open").waitFor();
+  await page.locator("#detailClose").click();
   await page.locator("#welcomeCard").waitFor({state:"hidden"});
   assert.equal(await page.locator("#travelMapPanel").isVisible(),true);
   assert.equal(await page.locator("#pdf").isVisible(),true);

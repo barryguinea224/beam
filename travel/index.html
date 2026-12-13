@@ -347,6 +347,7 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
 .detailMomentActions .btn,#detailAddMoment{min-height:44px;white-space:normal}
 @media(max-width:390px){.upcomingTripsSection{padding:10px}.detailMomentActions>*{flex:1 1 100%;max-width:100%}}
 </style><link rel="stylesheet" href="./trip-premium.css"><link rel="stylesheet" href="./trip-album.css"><link rel="stylesheet" href="./photo-sheet.css"><link rel="stylesheet" href="./loyalty.css"><link rel="stylesheet" href="./account-settings.css"><link rel="stylesheet" href="./activity-duration.css"><link rel="stylesheet" href="./trip-stops.css"><link rel="stylesheet" href="./day-excursions.css"><link rel="stylesheet" href="./date-range-picker.css"><link rel="stylesheet" href="./flight-connections.css"><link rel="stylesheet" href="./visual-cards.css"><link rel="stylesheet" href="./dashboard-filters.css"><link rel="stylesheet" href="./home-simple.css"><link rel="stylesheet" href="./profile-cover.css"><link rel="stylesheet" href="./offline-readonly.css"><link rel="stylesheet" href="./trip-list.css"><link rel="stylesheet" href="./passport-home.css"><link rel="stylesheet" href="./carnet.css">
+<link rel="stylesheet" href="./quick-trip.css">
 <script src="/travel/offline-bootstrap.js"></script></head><body>
 <section id="offline" role="status" aria-live="polite"><div class="ey">J&#39;y étais</div><h1>Connexion nécessaire pour consulter votre carnet</h1><p>Vos voyages et photos sont privés et indisponibles hors ligne. Reconnectez-vous à Internet pour continuer.</p></section>
 <section id="auth" class="auth hidden"><img class="jyBrandLogo jyAuthLogo" src="./assets/brand/jyetais-logo.svg" alt="J&#39;y étais"><p class="jyAuthSignature">J&#39;y étais by BEAM</p><h1>Gardez vos voyages.<br>Retrouvez votre histoire.</h1><p class="sub">Un espace personnel pour vos destinations, dates, activités, souvenirs et photos.</p><form id="login"><div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" required></div><button class="btn">Recevoir un code</button></form><div id="otpBox" class="hidden"><p class="sub">Si cette adresse est autorisée, vous recevrez un code à 6 chiffres par e-mail.</p><form id="otpForm"><div class="field"><label for="otp">Code à 6 chiffres</label><input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" aria-describedby="otpHelp" required><small id="otpHelp">Pas de code après 2 minutes ? Vérifiez vos spams, ou <a href="https://wa.me/224622095630" target="_blank" rel="noopener noreferrer">écrivez-nous sur WhatsApp</a>.</small></div><button class="btn">Continuer avec le code</button></form><div class="actions"><button id="resend" type="button" class="btn ghost" disabled>Renvoyer un code · 60 s</button></div></div><p id="loginMsg" class="notice hidden" role="status" aria-live="polite"></p><p class="sub" id="accessHelp">Ce carnet est réservé aux clients BEAM. <a href="https://wa.me/224622095630" target="_blank" rel="noopener noreferrer">Contactez-nous sur WhatsApp</a>.</p><div class="beamInstall" data-beam-install-area><button class="beamInstallButton" type="button" data-beam-install-action hidden>Installer J'y étais</button><details class="beamInstallHelp" data-beam-install-help><summary>Comment installer J'y étais</summary><p data-beam-install-steps>Depuis le menu de votre navigateur, cherchez « Installer l’application » ou « Ajouter à l’écran d’accueil », si cette option est proposée.</p></details><p class="beamInstallStatus" role="status" aria-live="polite" data-beam-install-status></p></div><aside class="authContact" aria-label="Contact"><strong>Contact</strong><p>WhatsApp : <a href="https://wa.me/224622095630" target="_blank" rel="noopener noreferrer">+224 622 09 56 30</a></p></aside><nav class="legalLinks legalLinksAuth" aria-label="Informations légales"><a href="./confidentialite.html">Confidentialité</a><span aria-hidden="true">·</span><a href="./conditions.html">Conditions d’utilisation</a></nav></section>
@@ -508,9 +509,44 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
  <button type="button" id="mobileNavProfile" data-mobile-view="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Profil</span></button>
 </nav><footer class="jyAppFooter">J&#39;y étais by BEAM</footer></main>
 <button id="addFloating" type="button" hidden aria-label="Ajouter un voyage" title="Ajouter un voyage">+</button>
-<div id="modal" class="modal"><form id="tripForm" class="sheet"><div class="top"><h2 id="tripTitle">Ajouter un voyage</h2><button type="button" id="close" class="btn ghost">Fermer</button></div><div class="two"><div class="field"><label>Pays</label><label for="tripCountrySearch">Rechercher un pays ou territoire</label><input id="tripCountrySearch" type="search" autocomplete="off" placeholder="Ex. ara, etats, congo…" aria-controls="tripCountrySelect"><select id="tripCountrySelect" name="country_code" aria-label="Pays sélectionné" required><option value="">Choisir un pays</option></select></div><div class="field"><label>Ville(s)</label><input name="cities" required placeholder="Ex. Labé, Kankan"></div></div><div id="tripDurationChoices" class="dayModeChoices" role="group" aria-label="Durée du voyage"><button type="button" data-trip-mode="day" aria-pressed="false">Une journée</button><button type="button" data-trip-mode="multi" aria-pressed="true">Plusieurs jours</button></div><div id="tripDateFields"><span id="tripEntryLabel" class="drp-sr">Arrivée dans le pays</span><input id="tripEntryDate" name="entry_date" type="hidden"><span id="tripExitField" class="drp-sr">Départ du pays</span><input id="tripExitDate" name="exit_date" type="hidden"><div id="tripDatePicker" aria-label="Calendrier du voyage"></div></div><div class="field"><label>Voyage intérieur ?</label><select name="is_domestic" id="isDomestic"><option value="false">Non</option><option value="true">Oui</option></select><small id="domesticHint">Vous pouvez corriger cette proposition.</small></div><div class="field"><label>Motif</label><select name="purpose"><option value="tourisme">Tourisme</option><option value="affaires">Affaires</option><option value="etudes">Études</option><option value="famille">Famille</option><option value="sante">Santé</option><option value="transit">Transit</option><option value="autre">Autre</option></select></div><div class="two" id="stayDetails"><div class="field"><label for="tripAirline">Compagnie aérienne (facultatif)</label><input id="tripAirline" name="airline" type="text" maxlength="160" autocomplete="off" placeholder="Ex. Air France"><small>Nom uniquement, sans billet ni numéro de réservation.</small></div><div class="field"><label for="tripHotel">Hôtel / hébergement (facultatif)</label><input id="tripHotel" name="hotel" type="text" maxlength="160" autocomplete="off" placeholder="Ex. Hôtel Bellevue"><small>Nom uniquement, sans justificatif ni numéro de réservation.</small></div></div>
+<div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="tripTitle"><form id="tripForm" class="sheet"><div class="top"><h2 id="tripTitle">Ajouter un voyage</h2><button type="button" id="close" class="btn ghost">Fermer</button></div>
+<button type="button" id="tripOngoing" class="tripLink" hidden></button>
+<div id="photoField" class="field">
+ <label for="photos" class="tripPhotoPick">
+  <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m3 17 5-4 3 2 5-6 5 6"/></svg>
+  <span id="tripPhotoLabel">Choisir mes photos</span>
+  <input id="photos" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple aria-describedby="photoInfo photoUsage photoLoadStatus">
+ </label>
+ <p id="photoInfo" class="photoHelp">Photos privées · 15 maximum · 8 Mo par photo<span class="drp-sr">. JPEG, PNG ou WebP uniquement. Les images sont converties en WebP sans données GPS avant l'envoi.</span></p>
+ <p id="photoLoadStatus" class="photoHelp hidden" role="status" aria-live="polite"><span class="photoSpinner" aria-hidden="true"></span>Chargement de vos photos…</p><p id="photoUsage" class="photoHelp" role="status" aria-live="polite">0 / 15 photos enregistrées</p><div id="photoGallery" class="photoGrid" aria-label="Photos enregistrées et en attente"></div><p id="photoMessage" class="notice hidden" role="alert"></p><button id="photoRetry" type="button" class="btn ghost hidden">Réessayer</button></div>
+<button type="button" id="tripSkipPhoto" class="tripLink">Commencer sans photo</button>
+<div class="tripLocation">
+ <div class="field"><label for="tripCities">Lieu ou ville</label><input name="cities" id="tripCities" required placeholder="Ex. Kassa, Labé ou Dakar"></div>
+ <div class="field">
+  <div class="tripFieldHeading"><label for="tripCountrySelect">Pays</label>
+   <button type="button" class="tripLink" id="tripSearchToggle" aria-controls="tripCountrySearch" aria-expanded="true">Rechercher</button>
+  </div>
+  <input id="tripCountrySearch" type="search" autocomplete="off" placeholder="Nom du pays ou territoire" aria-label="Rechercher un pays ou territoire" aria-controls="tripCountrySelect">
+  <select id="tripCountrySelect" name="country_code" aria-label="Pays sélectionné" required><option value="">Choisir un pays</option></select>
+ </div>
+</div>
+<div class="tripFieldHeading"><span id="tripWhen">Dates</span><button id="tripToday" class="tripLink" type="button">Aujourd’hui</button></div>
+<button type="button" id="tripPhotoDates" class="tripLink" hidden></button>
+<details id="tripCalendar" open>
+ <summary aria-labelledby="tripWhen tripDateSummary"><span id="tripDateSummary">Choisir les dates</span></summary>
+ <div id="tripDurationChoices" class="dayModeChoices" role="group" aria-label="Durée du voyage"><button type="button" data-trip-mode="day" aria-pressed="false">Une journée</button><button type="button" data-trip-mode="multi" aria-pressed="true">Plusieurs jours</button></div><div id="tripDateFields"><span id="tripEntryLabel" class="drp-sr">Arrivée dans le pays</span><input id="tripEntryDate" name="entry_date" type="hidden"><span id="tripExitField" class="drp-sr">Départ du pays</span><input id="tripExitDate" name="exit_date" type="hidden"><div id="tripDatePicker" aria-label="Calendrier du voyage"></div></div>
+</details>
+<div class="field" id="tripTitleField"><label for="tripPersonalTitle" id="tripTitleLabel">Titre personnel (facultatif, 60 caractères)</label><input id="tripPersonalTitle" name="title" maxlength="60" type="text" autocomplete="off" placeholder="Ex. Le Japon, enfin."></div>
+<details id="tripExtras" open>
+ <summary><span>Plus de détails<small id="tripDefaults"></small></span></summary>
+ <div class="two"><div class="field"><label for="isDomestic">Voyage intérieur ?</label><select name="is_domestic" id="isDomestic"><option value="false">Non</option><option value="true">Oui</option></select><small id="domesticHint">Vous pouvez corriger cette proposition.</small></div><div class="field"><label for="tripPurpose">Motif</label><select name="purpose" id="tripPurpose"><option value="tourisme">Tourisme</option><option value="affaires">Affaires</option><option value="etudes">Études</option><option value="famille">Famille</option><option value="sante">Santé</option><option value="transit">Transit</option><option value="autre">Autre</option></select></div></div>
+ <div class="two" id="stayDetails"><div class="field"><label for="tripAirline">Compagnie aérienne (facultatif)</label><input id="tripAirline" name="airline" type="text" maxlength="160" autocomplete="off" placeholder="Ex. Air France"><small>Nom uniquement, sans billet ni numéro de réservation.</small></div><div class="field"><label for="tripHotel">Hôtel / hébergement (facultatif)</label><input id="tripHotel" name="hotel" type="text" maxlength="160" autocomplete="off" placeholder="Ex. Hôtel Bellevue"><small>Nom uniquement, sans justificatif ni numéro de réservation.</small></div></div>
 <div class="field"><label for="tripCompanions">Voyagé avec (facultatif)</label><input id="tripCompanions" name="companions" type="text" maxlength="200" autocomplete="off" placeholder="Ex. Maman, Aïssatou, mon frère Ibrahima"><small>Prénoms ou liens seulement, sans nom complet ni numéro de téléphone.</small></div>
-<div id="photoField" class="field"><label for="photos">Photos privées</label><p id="photoInfo" class="photoHelp">15 photos maximum par voyage · 8 Mo maximum par photo. JPEG, PNG ou WebP uniquement. Les images sont converties en WebP sans données GPS avant l'envoi.</p><input id="photos" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple aria-describedby="photoInfo photoUsage photoLoadStatus"><p id="photoLoadStatus" class="photoHelp hidden" role="status" aria-live="polite"><span class="photoSpinner" aria-hidden="true"></span>Chargement de vos photos…</p><p id="photoUsage" class="photoHelp" role="status" aria-live="polite">0 / 15 photos enregistrées</p><div id="photoGallery" class="photoGrid" aria-label="Photos enregistrées et en attente"></div><p id="photoMessage" class="notice hidden" role="alert"></p><button id="photoRetry" type="button" class="btn ghost hidden">Réessayer</button></div><div class="field"><label for="tripPersonalTitle">Titre personnel (facultatif, 60 caractères)</label><input id="tripPersonalTitle" name="title" maxlength="60" type="text" autocomplete="off" placeholder="Ex. Le Japon, enfin."></div><div class="field"><label>Souvenir / note privée</label><textarea name="note"></textarea></div><p id="tripMsg" class="notice hidden"></p><section id="tripOverlapOffer" class="tripOverlapOffer hidden" role="status" aria-live="polite" aria-label="Excursion pendant un voyage"><p id="tripOverlapText"></p><div class="tripOverlapActions"><button id="tripOverlapStop" type="button" class="btn">L'ajouter comme excursion à ce voyage</button><button id="tripOverlapActivity" type="button" class="btn">L'ajouter comme activité</button><button id="tripOverlapEditDates" type="button" class="btn ghost">Modifier les dates</button></div><p id="tripOverlapFeedback" class="tripOverlapFeedback" aria-live="polite"></p></section><button id="saveTrip" class="btn">Enregistrer</button></form></div>
+<div class="field"><label for="tripNote">Souvenir / note privée</label><textarea name="note" id="tripNote"></textarea></div>
+</details>
+<p role="alert" id="tripMsg" class="notice hidden"></p><section id="tripOverlapOffer" class="tripOverlapOffer hidden" role="status" aria-live="polite" aria-label="Excursion pendant un voyage"><p id="tripOverlapText"></p><div class="tripOverlapActions"><button id="tripOverlapStop" type="button" class="btn">L'ajouter comme excursion à ce voyage</button><button id="tripOverlapActivity" type="button" class="btn">L'ajouter comme activité</button><button id="tripOverlapEditDates" type="button" class="btn ghost">Modifier les dates</button></div><p id="tripOverlapFeedback" class="tripOverlapFeedback" aria-live="polite"></p></section>
+<div class="tripSubmit"><button id="saveTrip" class="btn" type="submit">Créer mon souvenir</button></div>
+</form></div>
 <div id="tripDetailModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle" aria-describedby="detailIntro">
   <div id="detailSheet" class="sheet detailSheet" tabindex="-1">
     <div id="detailScrollHeader" hidden><button id="detailScrollBack" type="button" aria-label="Retour au carnet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><span id="detailScrollTitle"></span></div>
@@ -660,7 +696,7 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
   <p id="photoActionStatus" role="status" aria-live="polite"></p>
  </section>
 </div>
-<script src="./vendor/supabase.umd.js"></script><script src="./config.js"></script><script src="./pwa.js"></script><script src="./access.js"></script><script src="./fr-accords.js"></script><script src="./photo-utils.js"></script><script src="./photo-upload.js"></script><script src="./avatar.js"></script><script src="./activity-durations.js"></script><script src="./trip-detail.js"></script><script src="./trip-album.js"></script><script src="./trip-share.js"></script><script src="./loyalty-programs.js"></script><script src="./loyalty-ui.js"></script><script src="./visa-guide.js"></script><script src="./countries.js"></script><script src="./trip-stops.js"></script><script src="./day-excursions.js"></script><script src="./date-range-picker.js"></script><script src="./country-picker.js"></script><script src="./factual-pdf.js"></script><script src="./factual-pdf-file.js"></script><script src="./trip-lifecycle.js"></script><script src="./continents.js"></script><script src="./trip-slideshow.js"></script><script src="./journal-stats.js"></script><script src="./dashboard-filters.js"></script><script src="./visual-cards.js"></script><script src="./trip-list.js"></script><script src="./profile-cover.js"></script><script src="./profile-cover-ui.js"></script><script src="./offline-store.js"></script><script src="./flight-connections.js"></script><script src="./printable-journal.js"></script><script src="./direct-book.js"></script><script src="./family-booklet.js"></script><script>
+<script src="./vendor/supabase.umd.js"></script><script src="./config.js"></script><script src="./pwa.js"></script><script src="./access.js"></script><script src="./fr-accords.js"></script><script src="./photo-utils.js"></script><script src="./photo-upload.js"></script><script src="./avatar.js"></script><script src="./activity-durations.js"></script><script src="./trip-detail.js"></script><script src="./trip-album.js"></script><script src="./trip-share.js"></script><script src="./loyalty-programs.js"></script><script src="./loyalty-ui.js"></script><script src="./visa-guide.js"></script><script src="./countries.js"></script><script src="./trip-stops.js"></script><script src="./day-excursions.js"></script><script src="./date-range-picker.js"></script><script src="./country-picker.js"></script><script src="./factual-pdf.js"></script><script src="./factual-pdf-file.js"></script><script src="./trip-lifecycle.js"></script><script src="./quick-trip.js"></script><script src="./continents.js"></script><script src="./trip-slideshow.js"></script><script src="./journal-stats.js"></script><script src="./dashboard-filters.js"></script><script src="./visual-cards.js"></script><script src="./trip-list.js"></script><script src="./profile-cover.js"></script><script src="./profile-cover-ui.js"></script><script src="./offline-store.js"></script><script src="./flight-connections.js"></script><script src="./printable-journal.js"></script><script src="./direct-book.js"></script><script src="./family-booklet.js"></script><script>
 const C=window.BEAM_TRAVEL_CONFIG||{},ok=C.supabaseUrl&&!C.supabaseUrl.includes("YOUR_")&&C.supabaseAnonKey&&!C.supabaseAnonKey.includes("YOUR_"),S=ok&&typeof supabase!=="undefined"?supabase.createClient(C.supabaseUrl,C.supabaseAnonKey):null,$=s=>document.querySelector(s);let user,trips=[],accountState="loading";
 const LOYALTY=window.BEAM_LOYALTY_UI?.init({supabase:S,user:()=>user,isActive:()=>accountState==="active",canWrite:()=>canWrite(),onChange:()=>renderLoyaltyHint()});
 function view(id){$("#auth").classList.add("hidden");$("#app").classList.add("hidden");$(id).classList.remove("hidden");if(id==="#auth")showMobileTravelView("home",false);document.title="J'y étais"}
@@ -1635,7 +1671,73 @@ $("#stopDurationChoices").onclick=event=>{
  const button=event.target.closest("button[data-stop-mode]");
  if(button)setStopMode(button.dataset.stopMode);
 };
-function proposeDomestic(code){if(!profile.country_of_residence||!code)return false;return code===profile.country_of_residence}function setDomesticProposal(code){$("#isDomestic").value=String(proposeDomestic(code));$("#domesticHint").textContent=profile.country_of_residence?"Proposition selon votre résidence actuelle. Vous pouvez la corriger.":"Aucune résidence enregistrée : vérifiez ce choix."}function openNewTrip(){if(accountState!=="active"||!canWrite())return;editingTripId=null;editingOriginalCountry=null;const city=$("#tripForm").elements.namedItem("cities");delete city.dataset.autoProposed;delete city.dataset.manualCorrection;$("#tripForm").reset();tripPicker.clear();setTripMode("multi");tripPicker.setExisting(trips);countrySelectors.trip.reset("");setDomesticProposal("");$("#tripTitle").textContent="Ajouter un voyage";$("#saveTrip").textContent="Enregistrer";resetPhotoUI(null);$("#tripMsg").classList.add("hidden");$("#modal").classList.add("open")}function openEditTrip(id){if(accountState!=="active"||!canWrite())return;const city=$("#tripForm").elements.namedItem("cities");delete city.dataset.autoProposed;delete city.dataset.manualCorrection;let x=trips.find(t=>t.id===id);if(!x)return;editingTripId=id;editingOriginalCountry=x.country_code;let f=$("#tripForm");countrySelectors.trip.reset(x.country_code);f.country_code.value=x.country_code;f.cities.value=x.cities.join(", ");tripPicker.setMode("multi");f.entry_date.value=x.entry_date;f.exit_date.value=x.exit_date;tripPicker.sync();setTripMode(DAY.modeFor(x));tripPicker.setExisting(trips,id);f.purpose.value=x.purpose;f.airline.value=x.airline||"";f.hotel.value=x.hotel||"";f.companions.value=x.companions||"";f.elements.namedItem("title").value=x.title||"";f.note.value=x.note||"";f.is_domestic.value=String(!!x.is_domestic);$("#domesticHint").textContent="Classification enregistrée pour ce voyage. Elle reste stable tant que le pays ne change pas.";$("#tripTitle").textContent="Modifier le voyage";$("#saveTrip").textContent="Enregistrer les modifications";resetPhotoUI(id);$("#tripMsg").classList.add("hidden");$("#modal").classList.add("open");refreshMedia(id).catch(()=>showPhotoMessage("Impossible de charger les photos. Réessayez en rouvrant le voyage."))}$("#tripForm").country_code.onchange=e=>{let code=e.target.value;if(!editingTripId||code!==editingOriginalCountry)setDomesticProposal(code)};$("#add").onclick=openNewTrip;
+function proposeDomestic(code){return !!code&&code===profile.country_of_residence}
+function setDomesticProposal(code){
+ $("#isDomestic").value=String(proposeDomestic(code));
+ $("#domesticHint").textContent=profile.country_of_residence?
+  "Proposition selon votre résidence actuelle. Vous pouvez la corriger.":
+  "Aucune résidence enregistrée. Vérifiez ce choix.";
+}
+$("#tripForm").country_code.onchange=e=>{
+ const code=e.target.value;
+ if(!editingTripId||code!==editingOriginalCountry)setDomesticProposal(code);
+};
+const quickTrip=window.BEAM_QUICK_TRIP.mount({
+ form:$("#tripForm"),picker:tripPicker,setMode:setTripMode,
+ setCountry(code,propose){
+  countrySelectors.trip.reset(code);
+  if(propose)setDomesticProposal(code);
+ },
+ resume(id){
+  const trip=trips.find(t=>t.id===id);
+  if(!trip||!canWrite()||offlineMode||LIFE.state(trip)!=="ongoing"||savingTrip||mediaBusy||photoSelecting||pendingPhotos.length)return;
+  closeEditorForExcursion();
+  openTripDetail(id);
+  if(detailTripId===id)$("#detailAddMoment").click();
+ }
+});
+function resetCityProposal(){
+ const city=$("#tripForm").elements.namedItem("cities");
+ delete city.dataset.autoProposed;
+ delete city.dataset.manualCorrection;
+}
+function openNewTrip(){
+ if(accountState!=="active"||!canWrite()||savingTrip)return;
+ editingTripId=null;editingOriginalCountry=null;
+ resetCityProposal();
+ $("#tripForm").reset();tripPicker.clear();tripPicker.sync();
+ setTripMode("multi");tripPicker.setExisting(trips);
+ countrySelectors.trip.reset("");setDomesticProposal("");
+ $("#tripTitle").textContent="Ajouter un voyage";
+ $("#saveTrip").textContent="Créer mon souvenir";
+ resetPhotoUI(null);
+ $("#tripMsg").classList.add("hidden");
+ $("#modal").classList.add("open");
+ quickTrip.start(true,trips);
+}
+function openEditTrip(id){
+ if(accountState!=="active"||!canWrite()||savingTrip)return;
+ const x=trips.find(t=>t.id===id);if(!x)return;
+ resetCityProposal();
+ editingTripId=id;editingOriginalCountry=x.country_code;
+ const f=$("#tripForm");
+ countrySelectors.trip.reset(x.country_code);f.country_code.value=x.country_code;
+ f.cities.value=x.cities.join(", ");
+ tripPicker.setMode("multi");f.entry_date.value=x.entry_date;f.exit_date.value=x.exit_date;
+ tripPicker.sync();setTripMode(DAY.modeFor(x));tripPicker.setExisting(trips,id);
+ f.purpose.value=x.purpose;f.airline.value=x.airline||"";f.hotel.value=x.hotel||"";
+ f.companions.value=x.companions||"";f.elements.namedItem("title").value=x.title||"";
+ f.note.value=x.note||"";f.is_domestic.value=String(!!x.is_domestic);
+ $("#domesticHint").textContent="Classification enregistrée pour ce voyage. Elle reste stable tant que le pays ne change pas.";
+ $("#tripTitle").textContent="Modifier le voyage";
+ $("#saveTrip").textContent="Enregistrer les modifications";
+ resetPhotoUI(id);
+ $("#tripMsg").classList.add("hidden");
+ $("#modal").classList.add("open");
+ quickTrip.start(false);
+ refreshMedia(id).catch(()=>showPhotoMessage("Impossible de charger les photos. Réessayez en rouvrant le voyage."));
+}
+$("#add").onclick=openNewTrip;
 const floatingAdd=$("#addFloating");
 let largeAddIsPast=false;
 function overlayBlocksFloatingAdd(){
@@ -2193,6 +2295,10 @@ async function refreshOwnedTripStops(uid){
  if(detail)renderTripStops(detail);
 }
 function showTripOverlap(payload,match,allowConvert=true){
+ // The excursion writer cannot carry photo attachments. Keep the originals
+ // in the queue until the traveller explicitly chooses how to proceed.
+ const hasPhotos=allowConvert&&pendingPhotos.length>0;
+ if(hasPhotos)allowConvert=false;
  overlapPending={payload,match,allowConvert};
  $("#tripMsg").classList.add("hidden");
  $("#tripOverlapText").textContent=DAY.message(match);
@@ -2204,11 +2310,13 @@ function showTripOverlap(payload,match,allowConvert=true){
  $("#tripOverlapFeedback").textContent=!match.fullyContained&&
   payload.entry_date!==payload.exit_date&&allowConvert
   ?"Seule la date du "+DAY.short(match.date)+" sera enregistrée comme excursion ou activité.":"";
+ if(hasPhotos)$("#tripOverlapFeedback").textContent="Vos photos sont toujours en attente. Modifiez les dates ou retirez les photos avant de créer une étape ou une activité.";
  $("#tripOverlapOffer").classList.remove("hidden");
  $("#tripOverlapOffer").scrollIntoView({block:"nearest",behavior:"smooth"});
 }
 $("#tripOverlapEditDates").onclick=()=>{
  clearTripOverlap();
+ $("#tripCalendar").open=true;
  tripPicker.focus();
 };
 function closeEditorForExcursion(){
@@ -2640,6 +2748,10 @@ function removePendingPhoto(id){
  if(i<0)return false;
  const [entry]=pendingPhotos.splice(i,1);
  URL.revokeObjectURL(entry.url);
+ if($("#tripForm").dataset?.mode==="create"&&!editingTripId){
+  quickTrip.photos(pendingPhotos);
+  if(overlapPending)showTripOverlap(overlapPending.payload,overlapPending.match);
+ }
  renderPhotoGallery();updatePhotoUsage();
  return true;
 }
@@ -2706,8 +2818,10 @@ $("#photos").onchange=async()=>{
        await PHOTO.validateFile(file);
        const copy=await PHOTO.snapshot(file);
        await PHOTO.validateFile(copy);
+       const takenOn=$("#tripForm").dataset?.mode==="create"&&!editingTripId?
+        await window.BEAM_QUICK_TRIP.readDate(copy):"";
        const url=URL.createObjectURL(copy);
-       added.push({id:String(++pendingPhotoId),file:copy,url});
+       added.push({id:String(++pendingPhotoId),file:copy,url,takenOn});
      }catch(error){
        if(error?.code==="PHOTO_INACCESSIBLE"||error?.name==="NotFoundError"||error?.name==="NotReadableError")
          rejected.push({name:String(file?.name||"Photo")});
@@ -2719,6 +2833,7 @@ $("#photos").onchange=async()=>{
      return;
    }
    pendingPhotos.push(...added);
+   if($("#tripForm").dataset?.mode==="create"&&!editingTripId)quickTrip.photos(pendingPhotos);
    failedPhotoSelections.push(...rejected);
    renderPhotoGallery();
    if(rejected.length)showPhotoMessage(FR.count(rejected.length,"photo")+" "+FR.word(rejected.length,"inaccessible","inaccessibles")+". "+PHOTO.INACCESSIBLE);
@@ -2761,7 +2876,14 @@ $("#tripForm").onsubmit=async e=>{
  e.preventDefault();
  if(accountState!=="active"||!canWrite()||savingTrip||mediaBusy||photoSelecting)return;
  const form=e.currentTarget,btn=$("#saveTrip"),msg=$("#tripMsg"),wasEditing=!!editingTripId;
+ const creating=form.dataset?.mode==="create"||form.dataset?.mode==="retry",owner=user?.id;
+ if(!$("#tripEntryDate").value){
+  $("#tripCalendar").open=true;
+  tripPicker.focus();
+  return;
+ }
  if(tripMode==="multi"&&$("#tripEntryDate").value&&!$("#tripExitDate").value){
+  $("#tripCalendar").open=true;
   msg.textContent="Choisissez la date de départ du pays.";
   msg.classList.remove("hidden");return;
  }
@@ -2787,6 +2909,9 @@ $("#tripForm").onsubmit=async e=>{
      purpose:f.get("purpose"),airline:airline||null,hotel:hotel||null,companions:companions||null,
      title:personalTitle||null,note:f.get("note")||null,is_domestic:f.get("is_domestic")==="true"
    };
+   if(!p.cities.length){
+     msg.textContent="Indiquez un lieu ou une ville.";msg.classList.remove("hidden");$("#tripCities").focus();return;
+   }
    if(!window.BEAM_COUNTRIES.valid(p.country_code)){
      msg.textContent="Choisissez un pays reconnu dans la liste.";
      msg.classList.remove("hidden");return;
@@ -2829,6 +2954,7 @@ $("#tripForm").onsubmit=async e=>{
    if(selected.length){
      const failures=await uploadPhotos(data.id,selected);
      if(failures.length){
+       if(creating){form.dataset.mode="retry";quickTrip.photos(pendingPhotos)}
        $("#tripTitle").textContent="Modifier le voyage";
        $("#saveTrip").textContent="Enregistrer les modifications";
        msg.textContent="Voyage enregistré. "+FR.count(selected.length-failures.length,"photo")+" "+FR.word(selected.length-failures.length,"envoyée","envoyées")+", "+
@@ -2846,13 +2972,17 @@ $("#tripForm").onsubmit=async e=>{
    $("#appMsg").textContent=wasEditing?"Voyage modifié"+(selected.length?" avec ses photos.":"."):"Voyage ajouté"+(selected.length?" avec ses photos.":".");
    $("#appMsg").classList.remove("hidden");editingTripId=null;
    try{await load()}catch{}
+   if(creating&&owner===user?.id&&accountState==="active"&&!offlineMode&&
+      !document.querySelector(".modal.open, .accountOpen, dialog[open]")){
+     openTripDetail(data.id);
+   }
    setTimeout(()=>$("#appMsg").classList.add("hidden"),5000);
  }catch(err){
    msg.textContent=PHOTO.message(err);
    msg.classList.remove("hidden");
  }finally{
    savingTrip=false;btn.disabled=false;
-   btn.textContent=editingTripId?"Enregistrer les modifications":"Enregistrer";
+   btn.textContent=editingTripId?"Enregistrer les modifications":"Créer mon souvenir";
    updatePhotoUsage();
  }
 };

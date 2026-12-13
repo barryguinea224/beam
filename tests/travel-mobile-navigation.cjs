@@ -4,7 +4,9 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs/promises");
 const {chromium}=require("playwright");
 const {serve,fictionalSupabase}=require("./travel-day-excursions-mobile.cjs");
+const {exerciseQuickTrip}=require("./helpers/quick-trip-mobile.cjs");
 async function main(){
+ await require("./travel-quick-trip.cjs").check();
  const server=serve();await new Promise(ok=>server.listen(0,"127.0.0.1",ok));
  const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
  await fs.mkdir("test-artifacts/mobile-navigation",{recursive:true});
@@ -88,6 +90,7 @@ async function main(){
     await nav.locator('[data-mobile-view="home"]').click();
     assert.equal(await vis("#travelHero"),false);
     assert.equal(await vis("#mobileHomeHeading"),true);
+    await exerciseQuickTrip(page,width);
     assert.deepEqual(errors,[]);
     console.log("PASS mobile destinations "+width);
    }finally{await ctx.close()}
