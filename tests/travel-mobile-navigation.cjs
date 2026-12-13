@@ -25,6 +25,8 @@ async function main(){
     await page.goto("http://127.0.0.1:"+server.address().port+"/travel/");
     await page.waitForFunction(()=>document.querySelector("#dashboardTitle")?.textContent==="Voyageuse Fictive"&&document.querySelector("#trips .journeyTrip"));
     const vis=sel=>page.locator(sel).isVisible();
+    const waitCovers=()=>page.locator("#trips .completedTripsList img:is(.journeyBackdrop,.journeyFlag)").evaluateAll(
+      images=>Promise.all(images.map(img=>img.decode())));
     const nav=page.locator("#mobileTravelNav");
     if(width>=900){
      assert.equal(await nav.isVisible(),false);
@@ -51,6 +53,7 @@ async function main(){
     assert.equal(ratio,"4 / 5");
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
     assert.ok(overflow<=1,"Horizontal overflow "+width);
+    await waitCovers();
     await page.screenshot({path:"test-artifacts/mobile-navigation/home-"+width+".png"});
     await page.locator("#mobileAllTrips").click();
     assert.equal(await vis("#mobileCarnetHeading"),true);
@@ -63,6 +66,8 @@ async function main(){
     await page.locator("#map svg").waitFor({state:"visible"});
     assert.equal(await vis("#homeCountries"),true);
     assert.equal(await vis("#mobileMapStats"),true);
+    assert.equal(await page.locator("#mobileMapContinents + span").innerText(),"Continent");
+    assert.equal(await page.locator("#mobileMapDays + span").innerText(),"Jours de voyage");
     assert.equal(await vis("#countryListToggle"),false);
     assert.equal(await page.locator("#countryList .countryChip[hidden]").count(),0);
     assert.equal(await vis("#travelPanels"),false);
@@ -122,13 +127,39 @@ async function main(){
     const [first,second]=await cards.evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().toJSON()));
     assert.ok(first.right<second.left&&first.top===second.top);
     assert.equal(await cards.first().locator(".journeyFooter").isVisible(),true);
+    await waitCovers();
     await page.screenshot({path:"test-artifacts/mobile-navigation/souvenirs-"+width+".png"});
     await cards.first().locator(".tripOpen").click();
     assert.equal(await vis("#detailNoteSection"),false);
     assert.equal(await page.locator("#detailCountryTitle").innerText(),"Un dimanche à Kassa");
     await page.locator("#detailClose").click();
     await page.evaluate(()=>{trips.pop();render()});
+    await page.evaluate(()=>{trips=[];render()});
+    assert.equal(await vis("#addFirstTrip"),true);
+    await page.locator("#mobileNavProfile").click();
+    await page.locator("#mobileProfileBack").click();
+    assert.equal(await vis("#addFirstTrip"),true);
+    await page.evaluate(()=>{trips=window.__excursionFixture.rows.filter(t=>t.country_code==="MA");render()});
+    await page.locator("#mobileFutureLink").click();
+    assert.equal(await vis("#trips .upcomingTripsSection"),true);
+    await page.evaluate(()=>{trips=window.__excursionFixture.rows.slice();render()});
+    await page.locator("#mobileMemories").click();
     await exerciseQuickTrip(page,width);
+    await page.evaluate(()=>showOfflineCopy({
+      ownerId:user.id,updatedAt:Date.now(),profile:{display_name:"Voyageuse Fictive",country_of_residence:"GN"},
+      trips:[{...window.__excursionFixture.rows[0],note:null}],activities:[]
+    }));
+    assert.equal(await vis("#offlineBanner"),true);
+    assert.equal(await page.locator("#mobileNavAdd").isDisabled(),true);
+    await page.locator("#trips .completedTripsList .tripOpen").first().click();
+    assert.equal(await page.locator("#detailCountryTitle").innerText(),"Paris");
+    assert.equal(await vis("#detailNoteSection"),false);
+    assert.equal(await page.locator("#detailShare").isDisabled(),true);
+    await page.locator("#detailClose").click();
+    await page.locator("#mobileAllTrips").click();
+    assert.equal(await page.locator("#pdf").isDisabled(),true);
+    assert.equal(await page.locator("#printJournal").isDisabled(),true);
+    console.log("PASS empty, upcoming only and offline notebook "+width);
     assert.deepEqual(errors,[]);
     console.log("PASS mobile destinations "+width);
    }finally{await ctx.close()}

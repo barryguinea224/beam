@@ -1211,10 +1211,15 @@ function render(){
  $("#mobileProfileStats").textContent=[FR.count(stats.trips,"voyage"),FR.count(stats.countries,"pays","pays"),FR.count(stats.days,"jour")].join(" · ");
  const continentTotal=CONTINENTS.count(trips,asOf),continentBadge=$("#continentCount");
  const begun=trips.filter(t=>!t.deleting&&LIFE.started(t,asOf));
- $("#mobileMapCountries").textContent=new Set(begun.flatMap(t=>LIFE.visitedCodes(t,asOf))).size;
- $("#mobileMapContinents").textContent=continentTotal;
- $("#mobileMapTrips").textContent=begun.length;
- $("#mobileMapDays").textContent=begun.reduce((sum,t)=>sum+LIFE.elapsedDays(t,asOf),0);
+ const mapStat=(selector,value,singular,plural)=>{
+  const number=$(selector);
+  number.textContent=value;
+  number.nextElementSibling.textContent=FR.word(value,singular,plural);
+ };
+ mapStat("#mobileMapCountries",new Set(begun.flatMap(t=>LIFE.visitedCodes(t,asOf))).size,"Pays visité","Pays visités");
+ mapStat("#mobileMapContinents",continentTotal,"Continent","Continents");
+ mapStat("#mobileMapTrips",begun.length,"Voyage commencé","Voyages commencés");
+ mapStat("#mobileMapDays",begun.reduce((sum,t)=>sum+LIFE.elapsedDays(t,asOf),0),"Jour de voyage","Jours de voyage");
  continentBadge.textContent=continentTotal?FR.count(continentTotal,"continent"):"";
  continentBadge.hidden=continentTotal===0;
 
