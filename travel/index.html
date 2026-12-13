@@ -361,6 +361,9 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
 <section id="welcomeCard" class="hidden" aria-labelledby="welcomeTitle"><h2 id="welcomeTitle">Votre carnet</h2><div class="welcomeSteps"><button id="welcomeName" class="welcomeStep" type="button"><span class="check" aria-hidden="true"></span><span>Ajouter mon nom</span></button><button id="welcomeTrip" class="welcomeStep" type="button"><span class="check" aria-hidden="true"></span><span>Ajouter un voyage</span></button><button id="welcomePdf" class="welcomeStep" type="button"><span class="check" aria-hidden="true"></span><span>PDF ambassade</span></button></div><p id="welcomeHint" role="status" aria-live="polite"></p></section>
 <div id="mobileHomeBrand">
  <img src="./assets/brand/jyetais-logo.svg" alt="J’y étais">
+ <button type="button" id="mobileFindTrip" aria-label="Rechercher un voyage" aria-haspopup="dialog" aria-controls="tripFinder">
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg>
+ </button>
  <button type="button" id="mobileNavProfile" aria-controls="mobileProfileMenu">Profil <span id="mobileProfileAvatar" aria-hidden="true">V</span></button>
 </div>
 <div class="mobileCarnetBar" id="mobileMemoriesBar">
@@ -428,6 +431,7 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
  <h2 id="tripListTitle">Mes voyages</h2>
  <p id="tripListSummary" aria-live="polite">0 voyage · 0 pays</p>
  <div class="tripListTools" role="group" aria-label="Navigation des voyages">
+  <button type="button" id="listFindTrip" class="tripTool" aria-haspopup="dialog" aria-controls="tripFinder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg><span>Rechercher</span></button>
   <button type="button" id="tripListMap" class="tripTool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg><span>Carte</span></button>
   <button type="button" id="tripListFilter" class="tripTool" aria-expanded="false" aria-controls="filterPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Filtrer</span></button>
   <div class="tripSortWrap"><button type="button" id="tripListSort" class="tripTool" aria-expanded="false" aria-controls="tripSortMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h12m-12 5h9m-9 5h6m6-7 3-3 3 3m-3-3v11"/></svg><span>Trier</span></button>
@@ -670,6 +674,25 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
   <span id="slideStatus" aria-live="polite"></span>
  </div>
 </div>
+<dialog id="tripFinder" aria-label="Rechercher dans tout le carnet">
+ <div class="finderTop" role="search">
+  <button type="button" id="finderBack" aria-label="Fermer la recherche">
+   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h18"/></svg>
+  </button>
+  <div class="finderField">
+   <input type="search" id="finderQuery" aria-label="Ville, pays, étape, titre, date ou année" placeholder="Ville, pays, titre, date…" aria-controls="finderResults" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="none" enterkeyhint="search" maxlength="100">
+   <button type="button" id="finderClear" aria-label="Effacer la recherche" hidden>
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+   </button>
+  </div>
+ </div>
+ <h2 id="finderStatus" role="status" aria-live="polite" aria-atomic="true"></h2>
+ <div id="finderList">
+  <div id="finderResults"></div>
+  <button type="button" id="finderMore" hidden>Voir la suite</button>
+  <p id="finderHint" hidden>Essayez une autre ville, le titre du voyage ou une année.</p>
+ </div>
+</dialog>
 <dialog id="detailShareDialog" aria-labelledby="detailShareTitle">
  <header><h2 id="detailShareTitle">Partager un souvenir</h2>
   <button id="detailShareClose" type="button" aria-label="Fermer l’aperçu" autofocus>×</button>
@@ -722,7 +745,7 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
 <script src="./vendor/supabase.umd.js"></script><script src="./config.js"></script><script src="./pwa.js"></script><script src="./access.js"></script><script src="./fr-accords.js"></script><script src="./photo-utils.js"></script><script src="./photo-upload.js"></script><script src="./avatar.js"></script><script src="./activity-durations.js"></script><script src="./trip-detail.js"></script><script src="./trip-album.js"></script><script src="./trip-share.js"></script><script src="./loyalty-programs.js"></script><script src="./loyalty-ui.js"></script><script src="./visa-guide.js"></script><script src="./countries.js"></script><script src="./trip-stops.js"></script><script src="./day-excursions.js"></script><script src="./date-range-picker.js"></script><script src="./country-picker.js"></script><script src="./factual-pdf.js"></script><script src="./factual-pdf-file.js"></script><script src="./trip-lifecycle.js"></script><script src="./quick-trip.js"></script><script src="./continents.js"></script><script src="./trip-slideshow.js"></script><script src="./journal-stats.js"></script><script src="./dashboard-filters.js"></script><script src="./visual-cards.js"></script><script src="./trip-list.js"></script><script src="./profile-cover.js"></script><script src="./profile-cover-ui.js"></script><script src="./offline-store.js"></script><script src="./flight-connections.js"></script><script src="./printable-journal.js"></script><script src="./direct-book.js"></script><script src="./family-booklet.js"></script><script>
 const C=window.BEAM_TRAVEL_CONFIG||{},ok=C.supabaseUrl&&!C.supabaseUrl.includes("YOUR_")&&C.supabaseAnonKey&&!C.supabaseAnonKey.includes("YOUR_"),S=ok&&typeof supabase!=="undefined"?supabase.createClient(C.supabaseUrl,C.supabaseAnonKey):null,$=s=>document.querySelector(s);let user,trips=[],accountState="loading";
 const LOYALTY=window.BEAM_LOYALTY_UI?.init({supabase:S,user:()=>user,isActive:()=>accountState==="active",canWrite:()=>canWrite(),onChange:()=>renderLoyaltyHint()});
-function view(id){$("#auth").classList.add("hidden");$("#app").classList.add("hidden");$(id).classList.remove("hidden");if(id==="#auth")showMobileTravelView("home",false);document.title="J'y étais"}
+function view(id){$("#auth").classList.add("hidden");$("#app").classList.add("hidden");$(id).classList.remove("hidden");if(id==="#auth"){resetFinder();showMobileTravelView("home",false)}document.title="J'y étais"}
 let profile={country_of_residence:null,display_name:null,access_until:null,avatar_id:null,cover_media_id:null};
 const FR=window.BEAM_FR_ACCORDS;
 const AVATAR=window.BEAM_TRAVEL_AVATAR;
@@ -749,6 +772,7 @@ function syncOfflineActions(){
 }
 function showOfflineCopy(snapshot){
  if(!snapshot||!snapshot.ownerId)return false;
+ resetFinder();
  // A page that loses connectivity may still contain transient signed photos,
  // private notes, contacts and an open editing sheet. Revoke them in DOM first.
  if($("#tripDetailModal").classList.contains("open"))closeTripDetail();
@@ -872,6 +896,7 @@ async function loadOptionalContacts(){
 }
 let dashboardFilters=window.BEAM_DASHBOARD_FILTERS.normalize(window.BEAM_DASHBOARD_FILTERS.EMPTY);
 const LIST=window.BEAM_TRIP_LIST;
+let finderSession=null;
 function sortStorage(){try{return window.localStorage}catch{return null}}
 let tripSortMode=LIST.read(sortStorage());
 const COUNTRY_NAMES=window.BEAM_COUNTRIES.NAMES;
@@ -1285,8 +1310,120 @@ function render(){
      (other.length?'<div class="completedTripsList">'+groupedCards+'</div>':"")
     :(trips.length?"<p>Aucun voyage ne correspond aux filtres.</p>":'<div class="emptyTrips"><p>Aucun voyage pour le moment.</p><button type="button" id="addFirstTrip" class="btn">+ Ajouter mon premier voyage</button></div>');
   renderFilterChips();applyMapState();scheduleMap();scheduleCoverImages();syncOfflineActions();
+  if(finderSession&&$("#tripFinder").open)refreshFinder();
   if(typeof updateFloatingAdd==="function")try{updateFloatingAdd()}catch{}
 }
+// Search covers the whole notebook independently of list filters, map or exports.
+// Opening a result is the only action here that enters the existing album loader.
+const FINDER_PAGE=24;
+// On phones the keyboard can shrink just the visual viewport. Keep the last
+// row scrollable above it without changing the layout of other screens.
+function fitFinder(){
+ const dialog=$("#tripFinder"),viewport=window.visualViewport;
+ if(!dialog.open)return;
+ const compact=viewport&&viewport.scale===1&&innerHeight-viewport.height>90;
+ dialog.classList.toggle("finderCompact",!!compact);
+ if(compact){
+  dialog.style.setProperty("--finder-visible",viewport.height+"px");
+  dialog.style.setProperty("--finder-top",viewport.offsetTop+"px");
+ }
+}
+function resetFinder(){
+ finderSession=null;finderReturn=null;
+ const dialog=$("#tripFinder");
+ window.visualViewport?.removeEventListener("resize",fitFinder);
+ window.visualViewport?.removeEventListener("scroll",fitFinder);
+ dialog.classList.remove("finderCompact");
+ if(dialog.open)dialog.close();
+ $("#finderQuery").value="";$("#finderStatus").textContent="";
+ $("#finderResults").replaceChildren();
+ $("#finderClear").hidden=$("#finderHint").hidden=$("#finderMore").hidden=true;
+}
+function finderRow({trip,stop}){
+ const {heading,subtitle,country}=ALBUM.coverHeading(trip,trip.country);
+ const extra=stop?[...stop.cities,stop.country].filter(Boolean).join(", "):"";
+ const where=extra?"Étape · "+extra:[subtitle,country].filter(Boolean).join(", ");
+ const when=tripCardDates(trip.entry_date,trip.exit_date);
+ const status=LIFE.label(trip);
+ return '<button type="button" class="finderRow" data-find-id="'+esc(trip.id)+'">'+
+  countryFlagMarkup(trip.country_code)+'<span class="finderText">'+
+  '<strong>'+esc(heading)+'</strong>'+
+  (where?'<span class="finderPlace">'+esc(where)+'</span>':"")+
+  '<span class="finderWhen">'+esc(when)+(status?' · <em>'+esc(status)+'</em>':"")+'</span></span></button>';
+}
+function showFinderMatches(append=false){
+ const state=finderSession;
+ if(!state||state.owner!==user?.id||accountState!=="active"){resetFinder();return}
+ const field=$("#finderQuery"),results=$("#finderResults");
+ const offset=append?results.childElementCount:0;
+ if(!append){
+  state.matches=LIST.search(state.index,field.value);
+  results.replaceChildren();$("#finderList").scrollTop=0;
+ }
+ const n=state.matches.length;
+ $("#finderClear").hidden=!field.value;
+ $("#finderStatus").textContent=!n?"Aucun voyage trouvé":field.value.trim()?FR.count(n,"résultat"):"Tout le carnet";
+ $("#finderHint").hidden=!!n;
+ results.insertAdjacentHTML("beforeend",state.matches.slice(offset,state.limit).map(finderRow).join(""));
+ $("#finderMore").hidden=n<=state.limit;
+ if(append)results.children[offset]?.focus({preventScroll:true});
+}
+function refreshFinder(){
+ finderSession.index=LIST.searchIndex(trips,countryName,LIFE.today());
+ showFinderMatches();
+}
+function openFinder(saved=null){
+ const dialog=$("#tripFinder"),field=$("#finderQuery");
+ if(accountState!=="active"||!user?.id||dialog.open||!trips.length)return;
+ if(saved&&saved.owner!==user.id)return;
+ setSortOpen(false);
+ finderSession={owner:user.id,limit:saved?.limit||FINDER_PAGE};
+ field.value=saved?.query||"";
+ dialog.showModal();
+ window.visualViewport?.addEventListener("resize",fitFinder);
+ window.visualViewport?.addEventListener("scroll",fitFinder);
+ fitFinder();
+ if(!saved)field.focus({preventScroll:true});
+ refreshFinder();
+ if(saved){
+  const row=[...$("#finderResults").children].find(button=>button.dataset.findId===saved.id);
+  $("#finderList").scrollTop=saved.top;
+  (row||field).focus({preventScroll:true});
+  row?.scrollIntoView({block:"nearest"});
+ }
+}
+function chooseFinderResult(id){
+ if(!finderSession||finderSession.owner!==user?.id||accountState!=="active"||
+  !trips.some(t=>t.id===id&&!t.deleting))return;
+ const saved={id,owner:user.id,query:$("#finderQuery").value,top:$("#finderList").scrollTop,limit:finderSession.limit};
+ resetFinder();
+ openTripDetail(id);
+ if(detailTripId===id)finderReturn=()=>openFinder(saved);
+}
+$("#mobileFindTrip").onclick=$("#listFindTrip").onclick=()=>openFinder();
+$("#finderBack").onclick=resetFinder;
+$("#tripFinder").onclose=()=>{if(!$("#tripFinder").open&&finderSession)resetFinder()};
+$("#finderQuery").oninput=()=>{
+ if(!finderSession)return;
+ finderSession.limit=FINDER_PAGE;showFinderMatches();
+};
+$("#finderQuery").onkeydown=e=>{
+ if(e.isComposing||!finderSession||!["Enter","ArrowDown"].includes(e.key))return;
+ e.preventDefault();
+ if(e.key==="Enter"&&finderSession.matches.length===1)chooseFinderResult(finderSession.matches[0].trip.id);
+ else $("#finderResults").firstElementChild?.focus();
+};
+$("#finderClear").onclick=()=>{
+ const field=$("#finderQuery");field.value="";field.oninput();field.focus();
+};
+$("#finderMore").onclick=()=>{
+ if(!finderSession)return;
+ finderSession.limit+=FINDER_PAGE;showFinderMatches(true);
+};
+$("#finderResults").onclick=e=>{
+ const row=e.target.closest("[data-find-id]");
+ if(row)chooseFinderResult(row.dataset.findId);
+};
 function positionHeaderActions(){
  // Actions stay below the map.
 }
@@ -1495,6 +1632,7 @@ document.addEventListener("keydown",e=>{
 function setAccountState(state){
  accountState=state;
  const active=state==="active";
+ if(!active)resetFinder();
  $("#mobileTravelNav").hidden=!active;
  if(state==="deleting"||state==="unavailable")showMobileTravelView("home",false);
  for(const id of ["#travelHero","#filterAnchor","#travelMapPanel","#homeActions","#homeCountries","#moreActions","#travelPanels","#openAccount","#residencePanel","#myAccount"]){
@@ -1627,6 +1765,7 @@ $("#resend").onclick=async()=>{
   await sendAccess(email);
 };
 async function clearPwaSession(){
+ resetFinder();
  await OFFLINE.clear().catch(()=>{});offlineMode=false;offlineSnapshot=null;offlineActivities=[];
  document.documentElement.classList.remove("travelOfflinePreview");
  $("#offlineBanner").hidden=true;setSkeleton(false);
@@ -1899,6 +2038,7 @@ $("#trips").onclick=e=>{const first=e.target.closest("#addFirstTrip");if(first){
 // Private image URLs are signed afresh on every opening and never cached.
 const DETAIL=window.BEAM_TRIP_DETAIL,ALBUM=window.BEAM_TRIP_ALBUM;
 let detailTripId=null,detailRequest=0,detailActivityBusy=false,detailMediaBusy=false,detailMediaIds=[],detailPhotoRows=[],detailActivitiesRows=[],detailReturnFocus=null;
+let finderReturn=null;
 const SHARE=window.BEAM_TRIP_SHARE;
 let detailGalleryIndex=0,detailGalleryLoads=new Map(),detailLightboxRow=null,detailShareFile=null,detailShareObjectUrl=null,detailShareSession=null,detailEditing=false,detailAlbumObserver=null,detailAlbumScrollUnlocked=false,detailCentroidsPromise=null;
 const SLIDESHOW=window.BEAM_TRIP_SLIDESHOW.init({
@@ -1997,7 +2137,7 @@ function detailAlbumObserve(){
  for(const node of document.querySelectorAll("#detailFeatured [data-album-photo-id],#detailPellicule [data-album-photo-id]"))
   detailAlbumObserver.observe(node);
 }
-$("#detailScrollBack").onclick=()=>closeTripDetail();
+$("#detailScrollBack").onclick=()=>closeTripDetail(true);
 $("#detailSheet")?.addEventListener?.("scroll",()=>{
  const sheet=$("#detailSheet"),hero=sheet.querySelector(".detailHero");
  const header=$("#detailScrollHeader"),threshold=hero?.offsetHeight||340;
@@ -2281,7 +2421,8 @@ function detailActivityMessage(message){
  const box=$("#detailActivityMessage");
  box.textContent=message;box.classList.remove("hidden");
 }
-function closeTripDetail(){
+function closeTripDetail(returnToResults=false){
+ const resume=finderReturn;finderReturn=null;
  detailEditing=false;
  SLIDESHOW.close();detailLightboxClose();detailShareReset();detailGalleryLoads.clear();
  if(typeof photoSheetState!=="undefined"&&photoSheetState?.context==="detail")closePhotoActions();
@@ -2292,6 +2433,7 @@ function closeTripDetail(){
  $("#detailPhotos").replaceChildren();$("#detailFeatured")?.replaceChildren();$("#detailPellicule")?.replaceChildren();$("#detailActivities").replaceChildren();
  $("#detailActivityForm").reset();
  const back=detailReturnFocus;detailReturnFocus=null;
+ if(returnToResults===true&&resume){resume();return}
  if(back?.isConnected)back.focus();
 }
 function renderLoyaltyHint(trip=null){
@@ -2663,7 +2805,7 @@ async function albumPhotoTap(event){
 }
 $("#detailFeatured").addEventListener("click",e=>{void albumPhotoTap(e)});
 $("#detailPellicule").addEventListener("click",e=>{void albumPhotoTap(e)});
-$("#detailClose").onclick=closeTripDetail;
+$("#detailClose").onclick=()=>closeTripDetail(true);
 $("#detailModeToggle").onclick=()=>{
  if(!detailTripId||offlineMode||!canWrite())return;
  const trip=trips.find(t=>t.id===detailTripId);
@@ -2713,7 +2855,7 @@ $("#detailMomentPhoto").onclick=()=>{
  openEditTrip(id);
 };
 $("#tripDetailModal").onkeydown=e=>{
- if(e.key==="Escape"){e.preventDefault();closeTripDetail();return}
+ if(e.key==="Escape"){e.preventDefault();closeTripDetail(true);return}
  if(e.key!=="Tab")return;
  const elements=[...$("#detailSheet").querySelectorAll('button:not(:disabled),input:not(:disabled)')];
  if(!elements.length)return;

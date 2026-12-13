@@ -761,3 +761,77 @@ html.travelOfflinePreview #secondaryActions>#printJournal,html.travelOfflinePrev
 @media(max-width:359px){
  #app>.w[data-mobile-view="carnet"] #trips .journeyMedia{--carnet-thumb:68px;min-height:92px}
 }
+
+/* A single search across the whole notebook. Keep the original view in place. */
+#mobileFindTrip{
+ display:grid;place-items:center;flex:none;width:var(--jy-touch);height:var(--jy-touch);margin:0 8px 0 auto;
+ border:0;background:none;color:var(--jy-color-primary);padding:0;cursor:pointer
+}
+#mobileFindTrip:focus-visible,#tripFinder button:focus-visible{outline:var(--jy-focus);outline-offset:-2px}
+#app>.w.emptyTravel #mobileFindTrip{display:none}
+@media(max-width:899px){#tripListToolbar .tripListTools #listFindTrip{display:none}}
+html:has(#tripFinder[open]){overflow:hidden}
+#tripFinder{
+ box-sizing:border-box;width:min(560px,94vw);height:min(670px,86vh);height:min(670px,86dvh);
+ max-height:none;max-width:none;inset:0;margin:auto;padding:0;border:0;border-radius:var(--jy-r-card);
+ background:var(--jy-color-on-dark);color:var(--jy-color-text);overflow:hidden;overscroll-behavior:contain;
+ font:400 var(--jy-text-md)/1.4 var(--jy-font-text)
+}
+#tripFinder[open]{display:flex;flex-direction:column}
+#tripFinder.finderCompact{
+ top:var(--finder-top);bottom:auto;height:var(--finder-visible);margin-block:0;border-radius:0
+}
+#tripFinder.finderCompact #finderStatus{padding-block:var(--jy-s2);font-size:16px}
+#tripFinder::backdrop{background:rgba(var(--jy-color-primary-rgb),.5)}
+#tripFinder [hidden]{display:none!important}
+#tripFinder button{
+ min-height:var(--jy-touch);min-width:var(--jy-touch);border:0;background:transparent;color:var(--jy-color-primary);
+ padding:0;display:grid;place-items:center;font:inherit;cursor:pointer
+}
+#tripFinder .finderTop{
+ display:flex;flex-shrink:0;align-items:center;gap:var(--jy-s1);
+ padding:var(--jy-s4) var(--jy-s4) 0 var(--jy-s1)
+}
+#tripFinder .finderField{
+ display:flex;align-items:center;min-width:0;flex:1;min-height:var(--jy-touch);
+ background:#f2f5f2;border-radius:var(--jy-r2);box-shadow:inset 0 0 0 1px var(--jy-color-line)
+}
+#tripFinder .finderField:focus-within{box-shadow:inset 0 0 0 1.5px var(--jy-color-primary)}
+#tripFinder #finderQuery{
+ min-width:0;flex:1;width:100%;min-height:var(--jy-touch);margin:0;border:0;outline:none;padding:0 var(--jy-s3);
+ appearance:none;background:transparent;color:var(--jy-color-text);font:400 16px/1.3 var(--jy-font-text)
+}
+#finderQuery::placeholder{color:var(--jy-color-text-muted);opacity:1}
+#finderQuery::-webkit-search-cancel-button{display:none}
+#tripFinder #finderStatus{
+ flex-shrink:0;margin:0;padding:var(--jy-s5) var(--jy-s4) var(--jy-s3);border-bottom:1px solid var(--jy-color-line);
+ font:600 18px/1.35 var(--jy-font-title);letter-spacing:-.02em;color:var(--jy-color-text)
+}
+#finderList{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:env(safe-area-inset-bottom,0px)}
+#tripFinder .finderRow{
+ width:100%;grid-template-columns:28px minmax(0,1fr) 14px;gap:var(--jy-s3);text-align:left;
+ padding:14px var(--jy-s4);border-radius:0;border-bottom:1px solid #eceeeb;color:var(--jy-color-text)
+}
+#tripFinder .finderRow::after{
+ content:"";width:8px;height:8px;transform:rotate(45deg);border:solid var(--jy-color-text-muted);border-width:1.5px 1.5px 0 0
+}
+#tripFinder .finderRow .countryFlag{
+ align-self:start;margin-top:2px;width:26px;height:19px;object-fit:contain;
+ border-radius:2px;box-shadow:0 0 0 1px #d5d9d5
+}
+#tripFinder .finderText{justify-self:stretch;display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+#tripFinder .finderText strong{font:600 16px/1.35 var(--jy-font-title);letter-spacing:-.015em}
+#tripFinder .finderPlace{font-size:14px}
+#tripFinder .finderWhen{font-size:13px;color:var(--jy-color-text-muted)}
+#tripFinder .finderWhen em{color:var(--jy-color-primary);font:600 13px/1.4 var(--jy-font-text)}
+#tripFinder #finderMore{width:100%;font-size:14px;font-weight:600}
+#tripFinder #finderHint{margin:var(--jy-s4);font-size:15px;color:var(--jy-color-text-muted)}
+@media(hover:hover){#tripFinder .finderRow:hover,#tripFinder #finderMore:hover{background:var(--jy-color-bg)}}
+@media(max-width:600px){
+ #tripFinder{width:100%;height:100%;height:100dvh;border-radius:0}
+ #tripFinder .finderTop{padding-top:calc(12px + env(safe-area-inset-top,0px))}
+}
+@media(max-height:480px){
+ #tripFinder .finderTop{padding-top:max(4px,env(safe-area-inset-top,0px))}
+ #tripFinder #finderStatus{padding-block:var(--jy-s2);font-size:16px}
+}
