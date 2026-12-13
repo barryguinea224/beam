@@ -69,6 +69,76 @@ const colorSvg=(i)=>{
  '<circle cx="630" cy="115" r="58" fill="#f8e9c6"/></svg>';
 };
 
+async function checkPreview(page,dir,width,fromSlide){
+ const el=selector=>page.locator(selector);
+ const preview=el("#detailSharePreview");
+ const waitPNG=async height=>{
+  await page.waitForFunction(h=>{
+   const img=document.querySelector("#detailSharePreview");
+   return !img.hidden&&img.complete&&img.naturalWidth===1080&&img.naturalHeight===h&&
+    !document.querySelector("#detailShareSave").disabled;
+  },height,{timeout:7000});
+  const dimensions=await el("#detailShareDialog").evaluate(d=>{
+   const r=d.querySelector(".shareActions").getBoundingClientRect();
+   return [d.scrollWidth-d.clientWidth,r.bottom-innerHeight,d.scrollHeight-d.clientHeight];
+  });
+  assert.ok(dimensions.every(x=>x<=1),JSON.stringify({width,height,dimensions}));
+ };
+ // Fake the native sheet. Files never leave this browser.
+ await page.evaluate(()=>{
+  window.sharedFixture=[];
+  Object.defineProperty(navigator,"canShare",{configurable:true,value:x=>x.files?.length===1});
+  Object.defineProperty(navigator,"share",{configurable:true,value:x=>{
+   const file=x.files[0];
+   window.sharedFixture.push([file.type,file.name,file.size,navigator.userActivation.isActive]);
+   return Promise.resolve();
+  }});
+ });
+ const starter=fromSlide?"#slideShare":"#detailShare",initial=fromSlide?1920:1350;
+ await el(starter).click();
+ await waitPNG(initial);
+ assert.equal(await el("#shareDates").isChecked(),false);
+ assert.equal(await el(fromSlide?"#shareStory":"#shareCard").getAttribute("aria-pressed"),"true");
+ assert.equal(await page.evaluate(()=>window.sharedFixture.length),0);
+ assert.match(await el("#detailShareStatus").innerText(),fromSlide?/^1 photo /:/^3 photos /);
+ const label=fromSlide?"statut":"carte";
+ await page.screenshot({path:dir+"/"+label+"-"+width+".png",animations:"disabled"});
+ await el("#detailShareSend").click();
+ const sent=await page.evaluate(()=>window.sharedFixture);
+ assert.equal(sent.length,1);assert.equal(sent[0][0],"image/png");assert.ok(sent[0][2]>1000&&sent[0][3]);
+ if(width===390){
+  const event=page.waitForEvent("download");
+  await el("#detailShareSave").click();
+  const file=await event;
+  assert.equal(file.suggestedFilename(),fromSlide?"jyetais-statut.png":"jyetais-voyage.png");
+  await file.saveAs(dir+"/export-"+label+".png");
+  const png=await fs.readFile(dir+"/export-"+label+".png");
+  assert.equal(png.toString("hex",0,8),"89504e470d0a1a0a");
+  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1080,initial]);
+ }
+ const before=await preview.getAttribute("src");
+ const signatures=await page.evaluate(()=>window.__premiumFixture.signs.length);
+ await el("#shareDates").check();
+ await waitPNG(initial);
+ assert.notEqual(await preview.getAttribute("src"),before);
+ await el(fromSlide?"#shareCard":"#shareStory").click();
+ await waitPNG(fromSlide?1350:1920);
+ assert.equal(await el("#shareDates").isChecked(),true);
+ await page.evaluate(()=>{
+  for(const id of ["shareCard","shareStory","shareCard"])document.getElementById(id).click();
+ });
+ await waitPNG(1350);
+ assert.equal(await el("#shareCard").getAttribute("aria-pressed"),"true");
+ assert.equal(await page.evaluate(()=>window.__premiumFixture.signs.length),signatures);
+ if(fromSlide)await page.keyboard.press("Escape");else await el("#detailShareClose").click();
+ await el("#detailShareDialog").waitFor({state:"hidden"});
+ await page.waitForFunction(()=>!document.querySelector("#detailSharePreview").hasAttribute("src"));
+ assert.equal(await el("#tripDetailModal").isVisible(),true);
+ assert.equal(await el("#detailSlideshow").isVisible(),fromSlide);
+ if(fromSlide)assert.equal(await el("#slideStatus").innerText(),"En pause");
+ assert.equal(await page.evaluate(()=>window.sharedFixture.length),1);
+ console.log("PASS private share preview, native gesture, date switch, cleanup",label,width);
+}
 async function main(){
  const dir="test-artifacts/editorial-album";await fs.mkdir(dir,{recursive:true});
  const server=serve();await new Promise(ok=>server.listen(0,"127.0.0.1",ok));
@@ -80,7 +150,10 @@ async function main(){
    await page.route("**/*",route=>{
     const url=new URL(route.request().url());
     if(url.hostname==="127.0.0.1"&&url.pathname==="/travel/vendor/supabase.umd.js")return route.fulfill({status:200,contentType:"application/javascript",body:"("+fictionalSupabase.toString()+")();("+seeded.toString()+")();"});
-    if(url.hostname==="fixture.invalid")return route.fulfill({status:200,contentType:"image/svg+xml",body:colorSvg(0)});
+    if(url.hostname==="fixture.invalid")return route.fulfill({
+     status:200,headers:{"Access-Control-Allow-Origin":"*"},contentType:"image/svg+xml",
+     body:colorSvg(Number(url.pathname.match(/photo-(\d+)/)?.[1]||0))
+    });
     if(url.hostname==="127.0.0.1")return route.continue();
     return route.abort();
    });
@@ -118,10 +191,19 @@ async function main(){
     assert.equal(await page.locator("#slideStatus").innerText(),"En pause");
     await page.locator("#slideNext").click();
     await page.waitForFunction(()=>document.querySelector("#slideCounter").textContent==="2/4");
+    await page.locator("#slideShare:enabled").waitFor();
+    assert.match(await page.locator("#slideContext").innerText(),/Musée imaginaire/);
+    assert.match(await page.locator("#slideCaption").innerText(),/Légende fictive 1/);
+    await checkPreview(page,dir,width,true);
     await page.locator("#slidePrevious").click();
     await page.waitForFunction(()=>document.querySelector("#slideCounter").textContent==="1/4");
-    await page.screenshot({path:dir+"/revivre-"+width+".png"});
+    await page.locator("#slideShare:enabled").waitFor();
+    assert.match(await page.locator("#slideContext").innerText(),/Centre-ville/);
+    assert.equal(await page.locator("#slideImageBox img").evaluate(i=>getComputedStyle(i).objectFit),"contain");
+    await page.screenshot({path:dir+"/revivre-"+width+".png",animations:"disabled"});
     await page.locator("#detailSlideshowClose").click();
+    assert.equal(await page.locator("#slideImageBox > *").count(),0);
+    await checkPreview(page,dir,width,false);
     await page.locator("#detailPellicule").scrollIntoViewIfNeeded();
     for(const tile of await page.locator("#detailPellicule .albumTile").all()){
      await tile.scrollIntoViewIfNeeded();

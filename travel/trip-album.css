@@ -177,24 +177,34 @@
  background:#fff;color:#202c26;font:600 13px/1.4 system-ui,sans-serif;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
  box-shadow:0 2px 10px #17231f15
 }
-/* Revivre: fit every photo, explicit playback, per-photo progress. */
-#detailSlideshow.open{background:#080808}
-#slideProgress{position:absolute;inset:max(12px,env(safe-area-inset-top,0px)) 16px auto;display:flex;gap:3px;z-index:4}
-#slideProgress span{flex:1;height:3px;border-radius:3px;background:#ffffff45}
-#slideProgress span.is-seen,#slideProgress span.is-current{background:#fff}
-#slideTripHeading{position:absolute;top:calc(max(12px,env(safe-area-inset-top,0px)) + 20px);left:16px;right:72px;
- color:#fff;font:600 15px/1.4 system-ui,sans-serif;overflow-wrap:anywhere;z-index:2}
-#detailSlideshowClose{top:calc(max(12px,env(safe-area-inset-top,0px)) + 12px)}
-#slideStage{padding-top:64px}
-#slideControls{display:flex;align-items:center;justify-content:center;gap:24px}
+/* Revivre — the active segment follows the photo, including pause and resume. */
+#slideProgress{position:absolute;inset:max(12px,env(safe-area-inset-top,0px)) 16px auto;display:flex;gap:4px;z-index:4}
+#slideProgress span{flex:1;height:3px;border-radius:3px;background:#ffffff40;overflow:hidden}
+#slideProgress .is-seen{background:#fff}
+#slideProgress .is-current::before{content:"";display:block;height:100%;background:#ecc984;transform-origin:left;transform:scaleX(0)}
+#detailSlideshow[data-ready="true"] .is-current::before{animation:readPhoto var(--slide-time) linear both}
+#detailSlideshow[data-paused="true"] #slideProgress .is-current::before{animation-play-state:paused}
+@keyframes readPhoto{to{transform:scaleX(1)}}
+#slideTripHeading{position:absolute;top:calc(max(12px,env(safe-area-inset-top,0px)) + 23px);left:18px;right:76px;
+ color:#fff;font:600 17px/1.35 Poppins,system-ui,sans-serif;letter-spacing:-.015em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;z-index:2}
+#slideControls{display:flex;align-items:center;justify-content:center;gap:clamp(2px,3vw,20px)}
 #slideControls button{width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;background:none;color:#fff;cursor:pointer}
 #slideControls button svg{width:23px;height:23px}
-#slideControls #slideToggle{width:52px;height:52px;border:1px solid #ffffff66}
+#slideControls #slideToggle{width:48px;height:48px;border:1px solid #ffffff66;background:#ffffff17}
 #slideToggle .slidePlayShape{display:none}
 #slideToggle[data-paused="true"] .slidePlayShape{display:block}
 #slideToggle[data-paused="true"] .slidePauseShape{display:none}
-#slideFoot{gap:10px;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
-@media(prefers-reduced-motion:reduce){#slideImageBox img{animation:none!important}}
+#slideShare{display:grid;justify-items:center;align-content:center;gap:4px;border:0;min-height:48px;min-width:44px;padding:0;justify-self:end;
+ color:#fff;background:none;font:500 12px/1.2 system-ui,sans-serif;cursor:pointer}
+#slideShare svg{width:21px;height:21px}
+#slideShare:disabled{opacity:.4}
+#slideStory{grid-column:1/-1;max-height:min(19dvh,150px);overflow:auto;overscroll-behavior:contain}
+#slideStory:has(#slideContext[hidden] + #slideCaption[hidden]){display:none}
+#slideContext{margin:0;color:#edd3a0;letter-spacing:.01em;font:500 13px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+#slideContext:not([hidden])+#slideCaption{margin-top:5px}
+@media(prefers-reduced-motion:reduce){
+ #detailSlideshow[data-ready="true"] .is-current::before{transform:none;animation:none}
+}
 
 /* P5 — a real opaque sticky toolbar, instead of two floating pills. */
 #detailScrollHeader{height:54px;min-height:54px;padding:5px 12px;gap:10px;background:#fff;border-bottom:1px solid #eceeeb;box-shadow:none}

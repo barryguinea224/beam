@@ -661,16 +661,29 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
  <button id="detailSlideshowClose" type="button" aria-label="Fermer les souvenirs">×</button>
  <div id="slideStage" role="button" tabindex="0" aria-label="Mettre en pause les souvenirs"><div id="slideImageBox"></div></div>
  <div id="slideProgress" aria-hidden="true"></div><div id="slideTripHeading"></div>
- <div id="slideFoot"><p id="slideCaption" hidden></p><span id="slideCounter" aria-live="polite"></span><div id="slideControls"><button id="slidePrevious" type="button" aria-label="Photo précédente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><button id="slideToggle" type="button" aria-label="Mettre en pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="slidePauseShape" d="M8 5h3v14H8zm5 0h3v14h-3z"/><path class="slidePlayShape" d="m9 5 12 7-12 7z"/></svg></button><button id="slideNext" type="button" aria-label="Photo suivante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div><span id="slideStatus" aria-live="polite"></span></div>
+ <div id="slideFoot">
+  <div id="slideStory"><p id="slideContext" hidden></p><p id="slideCaption" hidden></p></div>
+  <span id="slideCounter" aria-live="polite"></span><div id="slideControls"><button id="slidePrevious" type="button" aria-label="Photo précédente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><button id="slideToggle" type="button" aria-label="Mettre en pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="slidePauseShape" d="M8 5h3v14H8zm5 0h3v14h-3z"/><path class="slidePlayShape" d="m9 5 12 7-12 7z"/></svg></button><button id="slideNext" type="button" aria-label="Photo suivante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div><button id="slideShare" type="button" disabled aria-label="Partager cette photo">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M5 11H3v9a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-9h-2"/></svg>
+   Partager
+  </button>
+  <span id="slideStatus" aria-live="polite"></span>
+ </div>
 </div>
 <dialog id="detailShareDialog" aria-labelledby="detailShareTitle">
- <h2 id="detailShareTitle">Partager ce voyage</h2>
- <img id="detailSharePreview" alt="Aperçu privé de l'image à partager">
+ <header><h2 id="detailShareTitle">Partager un souvenir</h2>
+  <button id="detailShareClose" type="button" aria-label="Fermer l’aperçu" autofocus>×</button>
+ </header>
+ <div id="shareFormats" role="group" aria-label="Format de l’image">
+  <button type="button" id="shareCard" aria-pressed="true"><span aria-hidden="true"></span>Carte</button>
+  <button type="button" id="shareStory" aria-pressed="false"><span aria-hidden="true"></span>Statut WhatsApp</button>
+ </div>
+ <div class="shareFrame"><img id="detailSharePreview" alt="Aperçu de l’image à partager" hidden></div>
  <p id="detailShareStatus" role="status" aria-live="polite"></p>
+ <label class="shareDateChoice"><input id="shareDates" type="checkbox" autocomplete="off">Afficher les dates</label>
  <div class="shareActions">
-  <button id="detailShareSend" type="button" hidden>Envoyer (WhatsApp, statut…)</button>
-  <button id="detailShareSave" type="button">Enregistrer l'image</button>
-  <button id="detailShareClose" type="button">Fermer</button>
+  <button id="detailShareSave" type="button">Enregistrer</button>
+  <button id="detailShareSend" type="button" hidden>Partager</button>
  </div>
 </dialog>
 <div id="photoActionOverlay" aria-hidden="true">
@@ -1887,11 +1900,18 @@ $("#trips").onclick=e=>{const first=e.target.closest("#addFirstTrip");if(first){
 const DETAIL=window.BEAM_TRIP_DETAIL,ALBUM=window.BEAM_TRIP_ALBUM;
 let detailTripId=null,detailRequest=0,detailActivityBusy=false,detailMediaBusy=false,detailMediaIds=[],detailPhotoRows=[],detailActivitiesRows=[],detailReturnFocus=null;
 const SHARE=window.BEAM_TRIP_SHARE;
-let detailGalleryIndex=0,detailGalleryLoads=new Map(),detailLightboxRow=null,detailShareFile=null,detailShareObjectUrl=null,detailShareBusy=false,detailEditing=false,detailAlbumObserver=null,detailAlbumScrollUnlocked=false,detailCentroidsPromise=null;
+let detailGalleryIndex=0,detailGalleryLoads=new Map(),detailLightboxRow=null,detailShareFile=null,detailShareObjectUrl=null,detailShareSession=null,detailEditing=false,detailAlbumObserver=null,detailAlbumScrollUnlocked=false,detailCentroidsPromise=null;
 const SLIDESHOW=window.BEAM_TRIP_SLIDESHOW.init({
  overlay:$("#detailSlideshow"),stage:$("#slideStage"),closeButton:$("#detailSlideshowClose"),
  imageBox:$("#slideImageBox"),caption:$("#slideCaption"),counter:$("#slideCounter"),status:$("#slideStatus"),
  progress:$("#slideProgress"),previousButton:$("#slidePrevious"),nextButton:$("#slideNext"),toggleButton:$("#slideToggle"),
+ context:$("#slideContext"),shareButton:$("#slideShare"),onShare:index=>detailSharePrepare(index),
+ getContext:row=>{
+  const moment=detailActivitiesRows.find(a=>a.id&&a.id===row.activity_id);
+  const date=moment?.happened_on?DETAIL.dateFR(moment.happened_on):$("#detailIntro").textContent;
+  const labels=[moment?.title,moment?.place,date].filter(Boolean);
+  return [...new Set(labels)].filter(t=>t!==row.caption&&t!==$("#detailCountryTitle").textContent).join(" · ");
+ },
  getRows:()=>detailPhotoRows,sign:index=>detailSignPhoto(index),
  available:()=>!offlineMode&&navigator.onLine&&accountState==="active"&&detailPhotoRows.length>=2
 });
@@ -2079,11 +2099,19 @@ $("#detailNoteToggle").onclick=()=>{
  toggle.setAttribute("aria-expanded",String(expanded));
  if(!expanded)detailMeasureSouvenir();
 };
-function detailShareReset(){
- if($("#detailShareDialog").open)$("#detailShareDialog").close();
- $("#detailSharePreview").removeAttribute("src");
+function clearShareImage(){
+ const preview=$("#detailSharePreview");
+ preview.hidden=true;preview.removeAttribute("src");
  if(detailShareObjectUrl)URL.revokeObjectURL(detailShareObjectUrl);
- detailShareObjectUrl=null;detailShareFile=null;detailShareBusy=false;
+ detailShareObjectUrl=null;detailShareFile=null;
+ $("#detailShareSave").disabled=true;$("#detailShareSend").disabled=true;
+}
+function detailShareReset(){
+ detailShareSession=null;
+ if($("#detailShareDialog").open)$("#detailShareDialog").close();
+ clearShareImage();
+ $("#detailShareStatus").textContent="";
+ $("#shareDates").checked=false;
 }
 function detailLightboxClose(){
  $("#detailLightbox").classList.remove("open");$("#detailLightbox").setAttribute("aria-hidden","true");
@@ -2157,53 +2185,89 @@ $("#detailLightboxActions").onclick=()=>{
  detailLightboxClose();
  if(row&&id&&detailCanEdit())openPhotoActions("detail",row,id,$("#detailPhotos").querySelector('.photoTap[data-id="'+row.id+'"]'));
 };
-async function detailSharePrepare(){
- if(detailShareBusy||!detailTripId||offlineMode||!navigator.onLine||!SHARE)return;
- const trip=trips.find(t=>t.id===detailTripId);
- if(!trip)return;
- detailShareBusy=true;$("#detailShare").disabled=true;
- $("#detailShareHelp").textContent="Préparation de l'image sur votre téléphone…";
+// Keep private decoded assets only while this preview is open. Format and date
+// changes reuse the same images and cannot publish an earlier render.
+function shareCurrent(session){
+ return !!session&&detailShareSession===session&&$("#detailShareDialog").open&&
+  !offlineMode&&session.owner===user?.id&&detailActive(session.id,session.token);
+}
+async function updateSharePreview(format){
+ const session=detailShareSession;
+ if(!shareCurrent(session))return;
+ const rev=++session.rev;
+ session.format=format;
+ const valid=()=>shareCurrent(session)&&rev===session.rev;
+ const preview=$("#detailSharePreview"),status=$("#detailShareStatus");
+ clearShareImage();
+ $("#shareCard").setAttribute("aria-pressed",String(format==="card"));
+ $("#shareStory").setAttribute("aria-pressed",String(format==="status"));
+ status.textContent="Préparation de l’image…";
  try{
-  const urls=[];
-  for(let i=0;i<Math.min(3,detailPhotoRows.length);i++)urls.push(await detailSignPhoto(i));
-  const art=window.BEAM_VISUAL_CARDS.countryArt(trip.country_code);
-  const flag=window.BEAM_VISUAL_CARDS.flag(trip.country_code);
-  // Strict data allowlist. Profile, companions, notes, contacts, miles and
-  // embassy PDF fields never pass into the renderer.
-  const fields=SHARE.safeTrip(trip,countryName(trip.country_code),tripCardDates(trip.entry_date,trip.exit_date));
-  const image=await SHARE.create({fields,coverUrl:urls[0]||art,photoUrls:urls.filter(Boolean),flagUrl:flag});
-  const file=SHARE.makeFile(image.blob);
-  if(detailTripId!==trip.id||offlineMode)return;
-  detailShareReset();detailShareFile=file;
-  detailShareObjectUrl=URL.createObjectURL(image.blob);
-  $("#detailSharePreview").src=detailShareObjectUrl;
+  const assets=await session.assets;
+  if(!valid())return;
+  const image=await SHARE.render(assets,{format,showDates:$("#shareDates").checked});
+  if(!valid())return;
+  const file=SHARE.makeFile(image.blob,format);
+  detailShareObjectUrl=URL.createObjectURL(image.blob);preview.src=detailShareObjectUrl;
+  if(preview.decode)await preview.decode();
+  if(!valid())return;
+  preview.hidden=false;detailShareFile=file;
   let supported=false;
   try{supported=!!navigator.share&&!!navigator.canShare&&navigator.canShare({files:[file]})}catch{}
   $("#detailShareSend").hidden=!supported;
-  $("#detailShareStatus").textContent="Image privée · 1080 × 1350 · aucune publication automatique.";
-  $("#detailShareDialog").showModal();
+  $("#detailShareSend").disabled=false;$("#detailShareSave").disabled=false;
+  const label=assets.illustration?"Illustration":format==="status"?"1 photo":FR.count(assets.photos.length,"photo");
+  status.textContent=label+" · "+image.width+" × "+image.height+" px";
  }catch{
-  $("#detailShareHelp").textContent="Impossible de préparer l'image. Réessayez avec une connexion.";
- }finally{
-  detailShareBusy=false;$("#detailShare").disabled=offlineMode;
-  if(!$("#detailShareDialog").open&&!offlineMode&&$("#detailShareHelp").textContent.startsWith("Préparation"))$("#detailShareHelp").textContent="";
+  if(!valid())return;
+  clearShareImage();status.textContent="Image indisponible. Fermez l’aperçu et réessayez.";
  }
 }
-$("#detailShare").onclick=()=>{void detailSharePrepare()};
+function detailSharePrepare(selected=null){
+ if(detailShareSession||!detailTripId||offlineMode||!navigator.onLine||!SHARE)return;
+ const id=detailTripId,token=detailRequest,trip=trips.find(t=>t.id===id);
+ const single=Number.isInteger(selected);
+ if(!trip||!detailActive(id,token)||(single&&!detailPhotoRows[selected]))return;
+ const session={id,token,owner:user.id,rev:0,assets:null};
+ detailShareSession=session;
+ $("#shareDates").checked=false;
+ $("#detailShareSend").hidden=true;
+ $("#detailShareDialog").showModal();
+ session.assets=(async()=>{
+  const indexes=single?[selected]:Array.from({length:Math.min(3,detailPhotoRows.length)},(_,i)=>i);
+  const photoUrls=(await Promise.all(indexes.map(i=>detailSignPhoto(i,id,token)))).filter(Boolean);
+  if(!shareCurrent(session))return null;
+  if(indexes.length&&!photoUrls.length)throw new Error("Photo indisponible.");
+  // Never render the private title, note, captions, people or exact contact details.
+  const fields=SHARE.safeTrip(trip,countryName(trip.country_code),tripCardDates(trip.entry_date,trip.exit_date));
+  return SHARE.prepare({fields,photoUrls,artUrl:window.BEAM_VISUAL_CARDS.countryArt(trip.country_code),
+   flagUrl:window.BEAM_VISUAL_CARDS.flag(trip.country_code),logoUrl:"./assets/brand/jyetais-logo.svg"});
+ })();
+ void updateSharePreview(single?"status":"card");
+}
+$("#detailShare").onclick=()=>detailSharePrepare();
+$("#shareCard").onclick=()=>{void updateSharePreview("card")};
+$("#shareStory").onclick=()=>{void updateSharePreview("status")};
+$("#shareDates").onchange=()=>{if(detailShareSession)void updateSharePreview(detailShareSession.format)};
 $("#detailShareClose").onclick=detailShareReset;
-$("#detailShareDialog").addEventListener?.("close",detailShareReset);
+$("#detailShareDialog").addEventListener?.("close",()=>{if(!$("#detailShareDialog").open)detailShareReset()});
 $("#detailShareSend").onclick=()=>{
- if(!detailShareFile||!navigator.share)return;
- // The PNG file exists BEFORE this click: share starts synchronously
- // in the trusted user gesture. No async canvas call precedes navigator.share.
- const pending=navigator.share({files:[detailShareFile],title:"J'y étais"});
- Promise.resolve(pending).catch(()=>{$("#detailShareStatus").textContent="Partage annulé ou indisponible. Vous pouvez enregistrer l'image."});
+ const session=detailShareSession,file=detailShareFile;
+ if(!shareCurrent(session)||!file||!navigator.share)return;
+ const failed=error=>{
+  if(shareCurrent(session)&&file===detailShareFile&&error?.name!=="AbortError")
+   $("#detailShareStatus").textContent="Partage indisponible. Enregistrez l’image pour la partager.";
+ };
+ // Call the native file sheet synchronously inside this explicit user gesture.
+ try{
+  const pending=navigator.share({files:[detailShareFile],title:"J'y étais"});
+  Promise.resolve(pending).catch(failed);
+ }catch(error){failed(error)}
 };
 $("#detailShareSave").onclick=()=>{
- if(!detailShareFile)return;
- const url=URL.createObjectURL(detailShareFile),a=document.createElement("a");
- a.href=url;a.download="jyetais-voyage.png";document.body.append(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
+ if(!detailShareFile||!shareCurrent(detailShareSession))return;
+ const a=document.createElement("a");
+ a.href=detailShareObjectUrl;a.download=detailShareFile.name;document.body.append(a);a.click();a.remove();
 };
 function detailActive(id,token){
  return accountState==="active"&&!!user&&detailTripId===id&&token===detailRequest&&
@@ -2449,7 +2513,7 @@ function openTripDetail(id){
  if(!trip)return;
  detailEditing=false;
  if(!$("#tripDetailModal").classList.contains("open"))detailReturnFocus=document.activeElement;
- SLIDESHOW.close();detailAlbumScrollUnlocked=false;detailTripId=id;detailRequest++;detailPhotoRows=[];detailMediaIds=[];detailGalleryIndex=0;detailGalleryLoads.clear();detailSyncSlideshow();
+ SLIDESHOW.close();detailShareReset();detailAlbumScrollUnlocked=false;detailTripId=id;detailRequest++;detailPhotoRows=[];detailMediaIds=[];detailGalleryIndex=0;detailGalleryLoads.clear();detailSyncSlideshow();
  const country=countryName(trip.country_code),city=(trip.cities||[]).join(", ").trim();
  const cover=ALBUM?.coverHeading?.(trip,country)||{heading:country,subtitle:city,country:""};
  $("#detailCountryTitle").textContent=cover.heading;

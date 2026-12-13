@@ -84,6 +84,7 @@ function box(){
 const ids=['#modal','#tripDetailModal','#detailTitle','#detailCountryTitle','#detailCountryBadge',
  '#detailIntro','#detailFacts','#detailNote','#detailNoteToggle','#detailNoteDate','#detailNoteSection','#detailActivitiesSection','#detailStopsSection',
  '#detailScrollBack','#detailScrollHeader','#detailScrollTitle','#detailPhotoTotal','#detailHero','#detailGalleryCount','#detailShare','#detailShareHelp','#detailShareDialog','#detailShareSend',
+ '#slideContext','#slideShare','#shareCard','#shareStory','#shareDates',
  '#slideTripHeading','#slideProgress','#slidePrevious','#slideNext','#slideToggle',
  '#detailSlideshow','#detailSlideshowOpen','#detailSlideshowClose','#slideStage','#slideImageBox','#slideCaption','#slideCounter','#slideStatus',
  '#detailShareClose','#detailShareSave','#detailSharePreview','#detailShareStatus',

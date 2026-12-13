@@ -66,15 +66,45 @@ html.travelAccessReadOnly #tripDetailModal .detailBottomActions,html.beamOffline
 #detailLightbox img{width:100%;max-height:70dvh;object-fit:contain}
 #detailLightbox p{font:400 13px/1.55 system-ui,sans-serif;color:#e2ede4;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere}
 #detailLightbox button{min-height:44px;align-self:flex-end;border:1px solid #cadbd0;border-radius:99px;background:#f6fbf7;color:#174d3a;padding:10px 17px}
-#detailShareDialog{box-sizing:border-box;max-height:92dvh;max-width:min(460px,calc(100vw - 24px));border:1px solid #cfddd3;border-radius:17px;padding:15px;background:#f7f5ef;color:#183c2d}
-#detailShareDialog::backdrop{background:#0a2118bc}
-#detailShareDialog h2{font:700 19px/1.4 Poppins,system-ui,sans-serif;margin:4px 0 12px}
-#detailSharePreview{display:block;margin:auto;max-height:58dvh;max-width:100%;width:auto;height:auto;border-radius:9px}
-#detailShareDialog .shareActions{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
-#detailShareDialog button{min-height:44px;flex:1 1 125px;border:1px solid #9fbbac;border-radius:10px;background:#fff;color:#174d3a;padding:10px;font:650 13px/1.3 system-ui,sans-serif}
-#detailShareSend{background:#174d3a!important;color:white!important}
-#detailShareSend[hidden]{display:none!important}
-#detailShareStatus{font:500 12px/1.4 system-ui,sans-serif;color:#42644c;margin:5px 0 0}
+/* The exported image is the exact preview. Leave the native share sheet to the device. */
+#detailShareDialog{
+ box-sizing:border-box;border:0;border-radius:20px;width:min(420px,calc(100vw - 24px));max-width:none;
+ max-height:94vh;max-height:94dvh;margin:auto;overflow-y:auto;overscroll-behavior:contain;
+ background:#fff;color:#202c26;padding:12px 16px 16px;box-shadow:0 15px 70px #0d211b30;
+}
+#detailShareDialog::backdrop{background:#0a1915c7}
+#detailShareDialog header{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+#detailShareDialog h2{font:600 clamp(16px,4.9vw,20px)/1.3 Poppins,system-ui,sans-serif;letter-spacing:-.03em;margin:0}
+#detailShareDialog button{
+ min-height:46px;border:0;border-radius:10px;background:none;color:#174d3a;
+ padding:0 8px;font:600 14px/1.25 system-ui,sans-serif;cursor:pointer
+}
+#detailShareDialog button:focus-visible,#detailShareDialog input:focus-visible{outline:3px solid #a66c13;outline-offset:1px}
+#detailShareDialog #detailShareClose{flex:0 0 44px;margin-right:-8px;color:#223c33;font:400 27px/1 system-ui,sans-serif}
+#shareFormats{display:grid;grid-template-columns:.8fr 1.35fr;background:#edf1ee;padding:3px;border-radius:12px}
+#shareFormats button{display:flex;align-items:center;justify-content:center;gap:7px;padding:0 3px;min-height:44px;font-size:13px;color:#50625a}
+#shareFormats button[aria-pressed="true"]{background:#fff;box-shadow:0 1px 4px #163c2a22;color:#174d3a}
+#shareFormats button span{height:18px;width:15px;border:1.6px solid;border-radius:3px;flex:none}
+#shareFormats #shareStory span{height:20px;width:12px}
+#detailShareDialog .shareFrame{
+ margin:14px 0 9px;display:grid;place-items:center;background:#f1f2ef;border-radius:12px;
+ height:min(50vh,478px);height:clamp(120px,min(53dvh,100dvh - 304px),478px);overflow:hidden;
+}
+#detailSharePreview{display:block;width:100%;height:100%;min-height:0;min-width:0;object-fit:contain}
+#detailSharePreview[hidden],#detailShareSend[hidden]{display:none!important}
+#detailShareStatus{text-align:center;font:500 12px/1.45 system-ui,sans-serif;color:#53655d;margin:0}
+#detailShareDialog .shareDateChoice{display:flex;min-height:46px;align-items:center;gap:9px;cursor:pointer;font:500 14px/1.4 system-ui,sans-serif;color:#30463c;margin:0 0 6px}
+#detailShareDialog #shareDates{flex:none;width:20px;height:20px;margin:0;padding:0;accent-color:#174d3a;cursor:pointer}
+#detailShareDialog .shareActions{display:flex;gap:10px}
+#detailShareDialog .shareActions button{flex:1;border:1px solid #97afa3;min-width:0}
+#detailShareDialog .shareActions #detailShareSend,#detailShareDialog .shareActions button:only-of-type,
+#detailShareDialog .shareActions:has(#detailShareSend[hidden]) #detailShareSave{background:#174d3a;color:white;border-color:#174d3a}
+#detailShareDialog button:disabled{opacity:.5;cursor:wait}
+@media(max-width:355px){
+ #detailShareDialog{padding:8px 12px 12px}
+ #shareFormats button{font-size:12px;gap:5px}
+ #detailShareDialog .shareActions button{font-size:13px}
+}
 @media(max-width:390px){#tripDetailModal .detailHeading{padding:19px 15px 13px}#tripDetailModal .detailSection,#tripDetailModal #detailStopsSection{padding:20px 15px}#tripDetailModal .detailBottomActions{padding-left:15px;padding-right:15px}#tripDetailModal #detailFacts.detailFacts{gap:6px}#tripDetailModal #detailFacts .detailFact{padding:9px 5px}}
 @media print{#detailLightbox,#detailShareDialog{display:none!important}}
 
