@@ -17,7 +17,9 @@ function coverHeading(trip,country){
  const fallback=places.length===1&&subtitle.length<=60?subtitle:country;
  const heading=title(trip?.title,fallback);
  const same=(a,b)=>a.localeCompare(b,"fr",{sensitivity:"base"})===0;
- return {heading,subtitle:same(subtitle,heading)||same(subtitle,country)?"":subtitle,
+ // Quick titles such as “Un dimanche à Kassa” already name the destination.
+ const named=places.length===1&&heading.toLocaleLowerCase("fr-FR").endsWith(" à "+subtitle.toLocaleLowerCase("fr-FR"));
+ return {heading,subtitle:named||same(subtitle,heading)||same(subtitle,country)?"":subtitle,
   country:same(heading,country)?"":country};
 }
 function featured(activities,photos){

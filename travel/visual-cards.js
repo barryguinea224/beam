@@ -27,18 +27,18 @@
     const code=codeOf(raw);
     return FLAG_SET.has(code)?"./assets/flags/"+code.toLowerCase()+".svg":"";
   }
-  function markup(trip,countryLabel,purposeLabel,dateLabel){
+  function markup(trip,countryLabel,purposeLabel,dateLabel,cover=null){
     const code=codeOf(trip.country_code),art=countryArt(code),flagUrl=flag(code);
     const id=typeof trip.id==="string"&&UUID.test(trip.id)?trip.id:"";
     const country=String(countryLabel||COUNTRIES.NAMES[code]||code||"Voyage");
     const personal=typeof trip.title==="string"?trip.title.trim():"";
-    const heading=personal&&personal.length<=60?personal:country;
-    const cities=Array.isArray(trip.cities)?trip.cities.filter(Boolean).join(", "):"";
+    const heading=cover?.heading||(personal&&personal.length<=60?personal:country);
+    const cities=cover?cover.subtitle:(Array.isArray(trip.cities)?trip.cities.filter(Boolean).join(", "):"");
     const status=LIFE?.label(trip)||"",state=LIFE?.state(trip)||"ended";
     const days=Number(trip.duration_days);
     const duration=trip.entry_date===trip.exit_date?"Excursion · "+FR.count(1,"jour"):
       Number.isInteger(days)&&days>=0?FR.count(days,"jour"):"—";
-    const dateAndDuration=[dateLabel,duration].filter(Boolean).map(esc).join(" · ");
+    const dateAndDuration=[dateLabel,cover?"":duration].filter(Boolean).map(esc).join(" · ");
     // One accessible button for the entire card. Media is signed on intersection.
     return '<article class="trip journeyTrip" data-id="'+esc(id)+'" data-title-is-country="'+String(heading.localeCompare(country,"fr",{sensitivity:"base"})===0)+'">'+
       '<button type="button" class="tripOpen journeyLink" data-id="'+esc(id)+
