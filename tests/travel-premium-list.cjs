@@ -38,3 +38,24 @@ assert.ok(html.includes('scrollIntoView({behavior:"smooth",block:"start"})'));
 assert.ok(sw.includes("./trip-list.js")&&sw.includes("./trip-list.css"));
 assertCacheName(sw);
 console.log("PASS premium list: three sort modes, local storage, toolbar and cache");
+
+// A real stop can be the only part of a trip the traveller remembers.
+const stay={id:"island",entry_date:"2025-12-29",exit_date:"2026-01-02",title:"Un jour sur l’île",
+ country_code:"GN",cities:["Kassa"],note:"PRIVATENOTE",companions:"PRIVATEPERSON",hotel:"PRIVATEHOTEL",
+ stops:[{country_code:"CI",cities:["Grand-Bassam"]},{country_code:"SN",cities:["Dakar"]}]};
+const carnet=[{...stay,deleting:true,id:"removed"},stay,{...rows[2],cities:["Paris"]},
+ {id:"next",entry_date:"2027-06-30",exit_date:"2027-07-04",country_code:"SN",cities:["Dakar"]}];
+const previous=JSON.stringify(carnet);
+const index=LIST.searchIndex(carnet,code=>names(code)||"Côte d’Ivoire","2026-12-13");
+const lookup=q=>LIST.search(index,q).map(r=>r.trip.id);
+assert.deepEqual(lookup(""),["c","island","next"]);
+for(const q of ["guinee  KASSA","Île","grand bass","cote d'ivoire","Dakar Kassa","janvier 2026","décembre 2025"])
+ assert.deepEqual(lookup(q),["island"],q);
+assert.equal(LIST.search(index,"bassam")[0].stop.country,"Côte d’Ivoire");
+assert.deepEqual(lookup("2026"),["c","island"]);
+assert.deepEqual(lookup("senegal"),["island","next"]);
+assert.deepEqual(lookup("juillet 2027"),["next"]);
+for(const q of ["décembre 2026","janvier 2025","PRIVATE","2024","kassa Paris"])assert.deepEqual(lookup(q),[]);
+assert.doesNotMatch(JSON.stringify(index),/PRIVATE|removed/);
+assert.equal(JSON.stringify(carnet),previous);
+console.log("PASS local notebook search, mixed terms, accents, stops, date boundaries, exclusions");

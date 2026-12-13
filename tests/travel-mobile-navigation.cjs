@@ -5,6 +5,74 @@ const fs=require("node:fs/promises");
 const {chromium}=require("playwright");
 const {serve,fictionalSupabase}=require("./travel-day-excursions-mobile.cjs");
 const {exerciseQuickTrip}=require("./helpers/quick-trip-mobile.cjs");
+async function exerciseFinder(page,width){
+ const shot=label=>page.screenshot({path:"test-artifacts/mobile-navigation/"+label+"-"+width+".png"});
+ const get=s=>page.locator(s),field=get("#finderQuery"),rows=get("#finderResults .finderRow");
+ const trigger=get(width<900?"#mobileFindTrip":"#listFindTrip");
+ const storage=()=>page.evaluate(()=>[location.href,JSON.stringify(localStorage),JSON.stringify(sessionStorage)]);
+ await page.evaluate(()=>{
+  window.finderTestTrips=trips;
+  const extra={...trips[0],id:"99999999-5555-4111-8777-888888888881",country_code:"GN",
+   cities:["Kassa"],title:"Un dimanche à Kassa",entry_date:"2026-12-06",exit_date:"2026-12-06",
+   duration_days:1,is_domestic:true,note:"PRIVATEQUERY",stops:[]};
+  trips=[extra,...trips.map(t=>t.country_code==="FR"?{...t,stops:[
+   {country_code:"DE",cities:["Berlin"],entry_date:"2026-11-09",exit_date:"2026-11-10",position:1}
+  ]}:t)];
+  render();
+ });
+ const before=await storage();
+ assert.ok(await trigger.isVisible());
+ assert.ok(await trigger.evaluate(b=>b.clientHeight>=44&&b.clientWidth>=44));
+ await trigger.click();
+ assert.equal(await page.evaluate(()=>document.activeElement.id),"finderQuery");
+ assert.equal(await rows.count(),3);
+ assert.match(await rows.last().innerText(),/À venir/);
+ await shot("recherche");
+ await field.fill("PRIVATEQUERY");
+ assert.equal(await rows.count(),0);
+ assert.equal(await get("#finderHint").isVisible(),true);
+ await field.fill("guinee 2026");
+ assert.equal(await rows.count(),1);assert.match(await rows.first().innerText(),/Kassa/);
+ assert.deepEqual(await storage(),before);
+ await get("#finderClear").click();
+ assert.equal(await field.inputValue(),"");assert.equal(await rows.count(),3);
+ await field.fill("berlin 2026");
+ assert.equal(await rows.count(),1);
+ assert.match(await rows.first().innerText(),/Paris/);
+ assert.match(await rows.first().innerText(),/Étape · Berlin, Allemagne/);
+ await shot("etape");
+ await field.press("Enter");
+ assert.equal(await get("#tripDetailModal").isVisible(),true);
+ assert.equal(await get("#detailCountryTitle").innerText(),"Paris");
+ await get("#detailClose").click();
+ assert.equal(await field.inputValue(),"berlin 2026");
+ assert.equal(await rows.first().evaluate(b=>document.activeElement===b),true);
+ await get("#finderBack").click();
+ assert.equal(await field.inputValue(),"");assert.equal(await rows.count(),0);
+ await page.evaluate(()=>{
+  trips.push(...Array.from({length:28},(_,i)=>({...trips[0],id:"fictif-"+i,
+   title:i===0?'<b>Récit</b> '+"x".repeat(40):"Kassa au matin "+i})));
+  render();
+ });
+ await trigger.click();
+ await field.fill("Kassa");
+ assert.equal(await rows.count(),24);
+ assert.equal(await get("#finderResults b").count(),0);
+ assert.ok(await get("#finderList").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+ await get("#finderMore").click();
+ assert.equal(await rows.count(),29);
+ assert.ok(await get("#finderMore").isHidden());
+ await rows.last().click();
+ await get("#detailClose").click();
+ assert.equal(await rows.count(),29);
+ assert.ok(await get("#finderList").evaluate(el=>el.scrollTop>0));
+ assert.equal(await rows.last().evaluate(b=>document.activeElement===b),true);
+ await page.keyboard.press("Escape");
+ await page.waitForFunction(()=>!document.querySelector("#tripFinder").open&&!document.querySelector("#finderQuery").value);
+ assert.equal(await rows.count(),0);
+ await page.evaluate(()=>{trips=window.finderTestTrips;delete window.finderTestTrips;render();window.scrollTo(0,0)});
+ console.log("PASS notebook search, planned stays, stops, keyboard, return and long list",width);
+}
 async function main(){
  await require("./travel-quick-trip.cjs").check();
  const server=serve();await new Promise(ok=>server.listen(0,"127.0.0.1",ok));
@@ -28,6 +96,7 @@ async function main(){
     const waitCovers=()=>page.locator("#trips .completedTripsList img:is(.journeyBackdrop,.journeyFlag)").evaluateAll(
       images=>Promise.all(images.map(img=>img.decode())));
     const nav=page.locator("#mobileTravelNav");
+    await exerciseFinder(page,width);
     if(width>=900){
      assert.equal(await nav.isVisible(),false);
      for(const sel of ["#mobileAllTrips","#mobileNavProfile","#mobileMemories","#mobileProfileBack"])assert.equal(await vis(sel),false);
@@ -82,6 +151,12 @@ async function main(){
     const listTop=await page.locator("#travelTripsPanel").evaluate(el=>el.getBoundingClientRect().top);
     assert.ok(exportTop<listTop,"Exports precede travel index");
     await page.screenshot({path:"test-artifacts/mobile-navigation/carnet-"+width+".png"});
+    await page.locator("#mobileFindTrip").click();
+    await page.locator("#finderQuery").fill("Rabat");
+    assert.match(await page.locator("#finderResults").innerText(),/Rabat/);
+    await page.locator("#finderBack").click();
+    assert.equal(await page.locator("#trips .journeyTrip").count(),1,"Preserve original country filter");
+    assert.equal(await vis("#activeFilterChips button"),true);
     await nav.locator("#mobileNavAdd").click();
     await page.locator("#modal").waitFor({state:"visible"});
     await page.locator("#close").click();
@@ -135,6 +210,7 @@ async function main(){
     await page.locator("#detailClose").click();
     await page.evaluate(()=>{trips.pop();render()});
     await page.evaluate(()=>{trips=[];render()});
+    assert.equal(await vis("#mobileFindTrip"),false);
     assert.equal(await vis("#addFirstTrip"),true);
     await page.locator("#mobileNavProfile").click();
     await page.locator("#mobileProfileBack").click();
@@ -150,6 +226,13 @@ async function main(){
       trips:[{...window.__excursionFixture.rows[0],note:null}],activities:[]
     }));
     assert.equal(await vis("#offlineBanner"),true);
+    await page.locator("#mobileFindTrip").click();
+    await page.locator("#finderQuery").fill("ParIs");
+    await page.locator("#finderResults .finderRow").click();
+    assert.equal(await page.locator("#detailShare").isDisabled(),true);
+    await page.locator("#detailClose").click();
+    assert.equal(await page.locator("#finderQuery").inputValue(),"ParIs");
+    await page.locator("#finderBack").click();
     assert.equal(await page.locator("#mobileNavAdd").isDisabled(),true);
     await page.locator("#trips .completedTripsList .tripOpen").first().click();
     assert.equal(await page.locator("#detailCountryTitle").innerText(),"Paris");
@@ -159,6 +242,12 @@ async function main(){
     await page.locator("#mobileAllTrips").click();
     assert.equal(await page.locator("#pdf").isDisabled(),true);
     assert.equal(await page.locator("#printJournal").isDisabled(),true);
+    await page.locator("#mobileFindTrip").click();
+    await page.locator("#finderQuery").fill("Paris");
+    await page.evaluate(()=>setAccountState("unavailable"));
+    assert.equal(await vis("#tripFinder"),false);
+    assert.equal(await page.locator("#finderQuery").inputValue(),"");
+    assert.equal(await page.locator("#finderResults").innerText(),"");
     console.log("PASS empty, upcoming only and offline notebook "+width);
     assert.deepEqual(errors,[]);
     console.log("PASS mobile destinations "+width);
