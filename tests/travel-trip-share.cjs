@@ -19,6 +19,7 @@ const rendered=[];
 const ctx={
  fillStyle:"",strokeStyle:"",font:"",textAlign:"",
  fillRect(){},drawImage(){},beginPath(){},roundRect(){},save(){},clip(){},restore(){},moveTo(){},lineTo(){},stroke(){},
+ arc(){},fill(){},bezierCurveTo(){},
  fillText(...args){rendered.push(args[0])},measureText(t){return {width:String(t).length*22}}
 };
 const canvas={width:0,height:0,getContext(){return ctx}};
@@ -28,9 +29,11 @@ assert.equal(canvas.height,1350);
 assert.ok(rendered.includes("France"));
 assert.ok(rendered.some(x=>x.includes("Paris")));
 assert.ok(rendered.some(x=>x.includes("J'y étais")));
+assert.doesNotMatch(rendered.join(" "),/2026|oct\./);
 const photos=[{width:1200,height:600},{width:800,height:1000},{width:900,height:900}];
 const drawn=[];ctx.drawImage=(image,...args)=>drawn.push([image,...args]);
-SHARE.draw(canvas,{...fields,cover:photos[0],photos});
+SHARE.draw(canvas,{...fields,cover:photos[0],photos,showDates:true});
+assert.ok(rendered.some(x=>x.includes(fields.dates)));
 assert.equal(drawn.length,3,"The cover appears only once in the postcard");
 assert.deepEqual(drawn.map(d=>d[0]),photos);
 const oldCount=rendered.length;

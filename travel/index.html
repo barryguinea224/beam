@@ -2531,7 +2531,7 @@ function openTripDetail(id){
  badge.textContent=label;badge.className="detailLifecycle"+(label?" detailLifecycle-"+lifecycle:" hidden");
  $("#detailAddMoment").setAttribute("aria-expanded","false");
  $("#detailMomentActions").classList.add("hidden");
- $("#detailShare").disabled=offlineMode;
+ $("#detailShare").disabled=true;
  $("#detailShareHelp").textContent=offlineMode?"Photos disponibles avec une connexion.":"";
  const fact=(label,value)=>'<div class="detailFact"><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>';
  const stayFact=(label,value,role)=>'<div class="detailFact detailStay"><dt aria-label="'+esc(label)+'">'+detailIcon(role==="airline"?"plane":"bed")+esc(role==="airline"?"Compagnie":"Hôtel")+'</dt><dd>'+
@@ -2591,6 +2591,8 @@ function openTripDetail(id){
 async function refreshTripDetail(id){
  const token=++detailRequest;
  if(offlineMode)return;
+ // A pending photo list is not an album without photos.
+ $("#detailShare").disabled=true;
  const [photos,activities]=await Promise.all([
   S.from("media").select("id,storage_path,caption,activity_id,width,height").eq("user_id",user.id).eq("trip_id",id).order("created_at",{ascending:true}),
   S.from("activities").select("id,title,place,happened_on,duration_days").eq("user_id",user.id).eq("trip_id",id).order("created_at",{ascending:true})
@@ -2619,6 +2621,7 @@ async function refreshTripDetail(id){
  detailMediaIds=ordered.map(row=>row.id);
  detailPhotoRows=ordered.map(row=>({id:row.id,storage_path:row.storage_path,caption:row.caption||"",activity_id:row.activity_id||null,width:row.width,height:row.height,url:""}));
  detailGalleryLoads.clear();
+ $("#detailShare").disabled=offlineMode;
  if(!detailPhotoRows.length){detailNoPhoto(trip);return}
  // Strict two-signature budget at open. Remaining photos only on swipe/share.
  await Promise.all(detailPhotoRows.slice(0,2).map((row,i)=>detailSignPhoto(i,id,token)));

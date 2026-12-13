@@ -50,7 +50,6 @@
  function landscape(ctx,h){
   // An abstract paper landscape when this country has no bundled illustration.
   ctx.fillStyle="#bbd6d0";ctx.fillRect(0,0,WIDTH,h);
-  if(!ctx.arc)return;
   ctx.fillStyle="#ffe1a4";ctx.beginPath();ctx.arc(786,h*.34,98,0,2*Math.PI);ctx.fill();
   for(const [y,left,right,color] of [[.52,.09,.73,"#6b9a85"],[.62,.94,.36,"#376d5d"],[.87,.54,1,"#194d40"]]){
    ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(0,h*y);
@@ -86,7 +85,7 @@
   photos.slice(1,3).forEach((img,i)=>crop(ctx,img,lead+gap,i*(gap+tile),side,tile));
  }
  // Only allowlisted strings and selected images enter the export.
- function draw(canvas,{country,cities,dates,days,cover=null,photos=[],flag=null,logo=null,format="card",showDates=true,illustration=false}){
+ function draw(canvas,{country,cities,dates,days,cover=null,photos=[],flag=null,logo=null,format="card",showDates=false,illustration=false}){
   const vertical=format==="status",height=vertical?STATUS_HEIGHT:HEIGHT;
   canvas.width=WIDTH;canvas.height=height;
   const ctx=canvas.getContext("2d");
@@ -156,7 +155,7 @@
   const cover=photos[0]||(artUrl?await loader(artUrl):null);
   return {...fields,cover,flag,logo,photos,illustration:!photos.length};
  }
- async function render(assets,{format="card",showDates=true,canvas=null}={}){
+ async function render(assets,{format="card",showDates=false,canvas=null}={}){
   const surface=canvas||root?.document?.createElement("canvas");
   if(!surface)throw new Error("Canvas indisponible.");
   const height=format==="status"?STATUS_HEIGHT:HEIGHT;

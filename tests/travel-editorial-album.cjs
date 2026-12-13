@@ -41,7 +41,10 @@ function seeded(){
    if(table!=="media"&&table!=="activities")return original(table);
    const filters=[];
    const q={select(){return q},eq(key,value){filters.push([key,value]);return q},
-    order(){return Promise.resolve({data:fetchRows(),error:null})},
+    async order(){
+     if(table==="media")await window.__premiumFixture.holdMedia;
+     return {data:fetchRows(),error:null};
+    },
     then(ok,fail){return Promise.resolve({data:fetchRows(),error:null}).then(ok,fail)}
    };
    function fetchRows(){
@@ -97,6 +100,7 @@ async function checkPreview(page,dir,width,fromSlide){
  const starter=fromSlide?"#slideShare":"#detailShare",initial=fromSlide?1920:1350;
  await el(starter).click();
  await waitPNG(initial);
+ if(fromSlide)assert.equal(await el("#slideStatus").innerText(),"En pause");
  assert.equal(await el("#shareDates").isChecked(),false);
  assert.equal(await el(fromSlide?"#shareStory":"#shareCard").getAttribute("aria-pressed"),"true");
  assert.equal(await page.evaluate(()=>window.sharedFixture.length),0);
@@ -194,6 +198,8 @@ async function main(){
     await page.locator("#slideShare:enabled").waitFor();
     assert.match(await page.locator("#slideContext").innerText(),/Musée imaginaire/);
     assert.match(await page.locator("#slideCaption").innerText(),/Légende fictive 1/);
+    await page.locator("#slideToggle").click();
+    assert.equal(await page.locator("#slideStatus").innerText(),"Lecture");
     await checkPreview(page,dir,width,true);
     await page.locator("#slidePrevious").click();
     await page.waitForFunction(()=>document.querySelector("#slideCounter").textContent==="1/4");
@@ -217,6 +223,33 @@ async function main(){
     await page.screenshot({path:dir+"/gallery-"+width+".png"});
     await page.locator("#detailScrollBack").click();
     assert.equal(await page.locator("#tripDetailModal").isVisible(),false);
+    // Small screen without native file sharing and a slow, empty photo list.
+    await page.setViewportSize({width,height:568});
+    await page.evaluate(()=>{
+     const mock=window.__premiumFixture;
+     mock.photos.length=0;
+     mock.holdMedia=new Promise(resolve=>{mock.releaseMedia=resolve});
+     Object.defineProperty(navigator,"canShare",{configurable:true,value:()=>false});
+    });
+    await journey.locator(".tripOpen").click();
+    assert.equal(await page.locator("#detailShare").isDisabled(),true);
+    await page.evaluate(()=>window.__premiumFixture.releaseMedia());
+    await page.locator("#detailShare").click();
+    await page.locator("#detailSharePreview").waitFor({state:"visible"});
+    assert.equal(await page.locator("#shareDates").isChecked(),false);
+    assert.match(await page.locator("#detailShareStatus").innerText(),/^Illustration/);
+    assert.equal(await page.locator("#detailShareSend").isVisible(),false);
+    assert.equal(await page.locator("#detailShareSave").isEnabled(),true);
+    assert.ok(await page.locator("#detailShareDialog").evaluate(d=>
+     d.scrollHeight<=d.clientHeight+1&&d.scrollWidth<=d.clientWidth+1&&
+     d.querySelector("#detailShareSave").getBoundingClientRect().bottom<=innerHeight));
+    await page.screenshot({path:dir+"/illustration-"+width+".png"});
+    const save=page.waitForEvent("download");
+    await page.locator("#detailShareSave").click();
+    assert.equal((await save).suggestedFilename(),"jyetais-voyage.png");
+    assert.equal(await page.evaluate(()=>window.sharedFixture.length),1);
+    await page.locator("#detailShareClose").click();
+    console.log("PASS slow album, illustrated fallback, download only",width,"x 568");
     assert.deepEqual(errors,[]);
     console.log("PASS editorial album "+width+"px");
    }finally{await context.close()}
