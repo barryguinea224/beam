@@ -10,6 +10,16 @@ const title=(value,country)=>{
  const v=typeof value==="string"?value.trim():"";
  return v&&v.length<=60?v:String(country||"Voyage");
 };
+// A personal title wins. For an untitled single destination, lead with the place.
+function coverHeading(trip,country){
+ const places=(Array.isArray(trip?.cities)?trip.cities:[]).map(s=>String(s||"").trim()).filter(Boolean);
+ const subtitle=places.join(", ");
+ const fallback=places.length===1&&subtitle.length<=60?subtitle:country;
+ const heading=title(trip?.title,fallback);
+ const same=(a,b)=>a.localeCompare(b,"fr",{sensitivity:"base"})===0;
+ return {heading,subtitle:same(subtitle,heading)||same(subtitle,country)?"":subtitle,
+  country:same(heading,country)?"":country};
+}
 function featured(activities,photos){
  const byActivity=new Map();
  for(const photo of Array.isArray(photos)?photos:[]){
@@ -76,7 +86,7 @@ function statsHTML(trip,photoCount,offline=false){
  '<span aria-hidden="true">·</span><span>'+esc(FR.count(cities,"ville"))+'</span>'+
  '<span aria-hidden="true">·</span><span>'+esc(photos)+'</span>';
 }
-const api=Object.freeze({title,featured,featuredHTML,orientation,mosaicHTML,statsHTML});
+const api=Object.freeze({title,coverHeading,featured,featuredHTML,orientation,mosaicHTML,statsHTML});
 if(root)root.BEAM_TRIP_ALBUM=api;
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:undefined);

@@ -359,9 +359,22 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
 </section><div class="w"><header class="top" aria-label="Actions du carnet"><div id="headerActions" class="headerActions"></div></header>
 <section id="accessBanner" class="hidden" role="status" aria-live="polite" aria-label="Durée d'accès"></section>
 <section id="welcomeCard" class="hidden" aria-labelledby="welcomeTitle"><h2 id="welcomeTitle">Votre carnet</h2><div class="welcomeSteps"><button id="welcomeName" class="welcomeStep" type="button"><span class="check" aria-hidden="true"></span><span>Ajouter mon nom</span></button><button id="welcomeTrip" class="welcomeStep" type="button"><span class="check" aria-hidden="true"></span><span>Ajouter un voyage</span></button><button id="welcomePdf" class="welcomeStep" type="button"><span class="check" aria-hidden="true"></span><span>PDF ambassade</span></button></div><p id="welcomeHint" role="status" aria-live="polite"></p></section>
-<div id="mobileHomeBrand"><img src="./assets/brand/jyetais-logo.svg" alt="J’y étais"></div>
-<h1 id="mobileHomeHeading">Mes souvenirs</h1>
-<h1 id="mobileProfileHeading">Profil</h1>
+<div id="mobileHomeBrand">
+ <img src="./assets/brand/jyetais-logo.svg" alt="J’y étais">
+ <button type="button" id="mobileNavProfile" aria-controls="mobileProfileMenu">Profil <span id="mobileProfileAvatar" aria-hidden="true">V</span></button>
+</div>
+<div class="mobileCarnetBar" id="mobileMemoriesBar">
+ <h1 id="mobileHomeHeading" tabindex="-1">Mes souvenirs</h1>
+ <button type="button" id="mobileAllTrips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1"/></svg>Liste et PDF</button>
+</div>
+<div class="mobileCarnetBar" id="mobileListBar">
+ <h1 id="mobileCarnetHeading" tabindex="-1">Liste et PDF</h1>
+ <button type="button" id="mobileMemories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Souvenirs</button>
+</div>
+<div class="mobileCarnetBar" id="mobileProfileBar">
+ <button type="button" id="mobileProfileBack" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5l-7 7 7 7M3 12h18"/></svg></button>
+ <h1 id="mobileProfileHeading" tabindex="-1">Profil</h1>
+</div>
 <section id="travelHero" class="hero" aria-label="Mon profil">
  <div id="profileCover" class="profileCover" role="img" aria-label="Couverture de votre carnet"><img id="profileCoverImage" alt="" referrerpolicy="no-referrer" hidden></div>
  <div class="passportTop"><button type="button" id="openAccount" class="travelerAccountLink accountSettingsIcon" aria-label="Paramètres du compte" title="Paramètres du compte" aria-controls="accountOverlay" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.4 1.2 1.9-.3.8 1.7 1.9.6v2l1.4 1.3-1 1.7 1 1.7-1.4 1.3v2l-1.9.6-.8 1.7-1.9-.3-1.4 1.2-1.4-1.2-1.9.3-.8-1.7-1.9-.6v-2L4.6 13l1-1.7-1-1.7L6 8.3v-2l1.9-.6.8-1.7 1.9.3z"/><circle cx="12" cy="11.3" r="3.1"/></svg></button></div>
@@ -395,7 +408,7 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
 <p id="finishDeletionMessage" class="notice hidden" role="status" aria-live="polite"></p>
 </section>
 <section id="accountStatusUnavailable" class="panel hidden" role="alert"><h2>État du compte indisponible</h2><p>Impossible de vérifier si votre compte est en cours de suppression. Les modifications restent désactivées. Réessayez, ou déconnectez-vous puis reconnectez-vous.</p><button id="retryAccountStatus" type="button" class="btn ghost">Réessayer</button></section>
-<p id="appMsg" class="notice hidden"></p><div id="filterAnchor" class="filterAnchor"><button id="toggleFilters" class="btn ghost" type="button" aria-expanded="false" aria-controls="filterPanel">Filtrer les voyages</button><div id="activeFilterChips" class="activeFilterChips" aria-label="Filtres actifs"></div><section id="filterPanel" class="panel" aria-labelledby="filterTitle" role="dialog" aria-modal="false" aria-hidden="true" tabindex="-1"><div class="top"><h2 id="filterTitle">Filtrer mon carnet</h2><button id="closeFilters" class="btn ghost" type="button" aria-label="Fermer les filtres">✕</button></div><div class="dashboardFilters"><div class="field"><label for="filterCountry">Pays</label><select id="filterCountry"><option value="">Tous les pays</option></select></div><div class="field"><label for="filterYear">Année d’entrée</label><select id="filterYear"><option value="">Toutes les années</option></select></div><div class="field"><label for="filterPurpose">Motif</label><select id="filterPurpose"><option value="">Tous les motifs</option><option value="tourisme">Tourisme</option><option value="affaires">Affaires</option><option value="etudes">Études</option><option value="famille">Famille</option><option value="sante">Santé</option><option value="transit">Transit</option><option value="autre">Autre</option></select></div><div class="field"><label for="filterScope">Type de voyage</label><select id="filterScope"><option value="">Tous les types</option><option value="foreign">Voyages à l’étranger</option><option value="domestic">Séjours nationaux</option></select></div></div><div class="dashboardFiltersActions"><button id="applyFilters" type="button" class="btn">Voir les voyages</button><button id="resetFilters" type="button" class="btn ghost">Tout afficher</button><p id="filterStatus" role="status" aria-live="polite">Tous les voyages sont affichés.</p></div></section></div><section id="travelMapPanel" class="panel" aria-labelledby="travelMapTitle"><div class="passportMapHeading"><div class="mapTitleGroup"><h2 id="travelMapTitle">Ma carte</h2><details id="mapArcNote" class="mapArcNote" hidden><summary aria-label="Signification des arcs sur la carte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></summary><p>Les arcs relient votre pays de résidence à chaque destination. Ce ne sont pas vos trajets réels.</p></details></div><span id="continentCount" hidden></span></div><div class="map" id="map" aria-live="polite">Chargement de la carte…</div><p id="mapInfo" class="mapInfo hidden"></p><span id="plannedLegend" class="travelMapLegend hidden">À venir</span></section>
+<p id="appMsg" class="notice hidden"></p><div id="filterAnchor" class="filterAnchor"><button id="toggleFilters" class="btn ghost" type="button" aria-expanded="false" aria-controls="filterPanel">Filtrer les voyages</button><div id="activeFilterChips" class="activeFilterChips" aria-label="Filtres actifs"></div><section id="filterPanel" class="panel" aria-labelledby="filterTitle" role="dialog" aria-modal="false" aria-hidden="true" tabindex="-1"><div class="top"><h2 id="filterTitle">Filtrer mon carnet</h2><button id="closeFilters" class="btn ghost" type="button" aria-label="Fermer les filtres">✕</button></div><div class="dashboardFilters"><div class="field"><label for="filterCountry">Pays</label><select id="filterCountry"><option value="">Tous les pays</option></select></div><div class="field"><label for="filterYear">Année d’entrée</label><select id="filterYear"><option value="">Toutes les années</option></select></div><div class="field"><label for="filterPurpose">Motif</label><select id="filterPurpose"><option value="">Tous les motifs</option><option value="tourisme">Tourisme</option><option value="affaires">Affaires</option><option value="etudes">Études</option><option value="famille">Famille</option><option value="sante">Santé</option><option value="transit">Transit</option><option value="autre">Autre</option></select></div><div class="field"><label for="filterScope">Type de voyage</label><select id="filterScope"><option value="">Tous les types</option><option value="foreign">Voyages à l’étranger</option><option value="domestic">Séjours nationaux</option></select></div></div><div class="dashboardFiltersActions"><button id="applyFilters" type="button" class="btn">Voir les voyages</button><button id="resetFilters" type="button" class="btn ghost">Tout afficher</button><p id="filterStatus" role="status" aria-live="polite">Tous les voyages sont affichés.</p></div></section></div><section id="travelMapPanel" class="panel" aria-labelledby="travelMapTitle"><div class="passportMapHeading"><div class="mapTitleGroup"><h2 id="travelMapTitle" tabindex="-1">Ma carte</h2><details id="mapArcNote" class="mapArcNote" hidden><summary aria-label="Signification des arcs sur la carte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></summary><p>Les arcs relient votre pays de résidence à chaque destination. Ce ne sont pas vos trajets réels.</p></details></div><span id="continentCount" hidden></span></div><div class="map" id="map" aria-live="polite">Chargement de la carte…</div><p id="mapInfo" class="mapInfo hidden"></p><span id="plannedLegend" class="travelMapLegend hidden">À venir</span></section>
 <section id="mobileMapStats" aria-label="Statistiques de tous vos voyages">
  <div><strong id="mobileMapCountries">0</strong><span>Pays visités</span></div>
  <div><strong id="mobileMapContinents">0</strong><span>Continents</span></div>
@@ -403,7 +416,6 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
  <div><strong id="mobileMapDays">0</strong><span>Jours de voyage</span></div>
 </section>
 <p id="mobileMapEmpty">Votre carte se remplira au fil de vos voyages.</p>
-<h1 id="mobileCarnetHeading">Mon carnet</h1>
 <section id="homeActions" aria-label="Actions"><button id="add" class="btn" type="button">+ Ajouter un voyage</button><div id="secondaryActions">
  <button id="printJournal" type="button"><span class="tileHead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-2-5-2.5-9-2v15c4-.5 7 0 9 2m0-15c2-2 5-2.5 9-2v15c-4-.5-7 0-9 2m0-15v15"/></svg><span class="tileTitle">Mon livre de voyages</span></span><span class="tileSubtitle">PDF numérique ou livret à imprimer</span></button>
  </div><p id="offlineActionNote" role="status" hidden>Disponible avec une connexion</p></section>
@@ -413,7 +425,7 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
 </section>
 <dialog id="pdfDialog" aria-labelledby="pdfDialogTitle"><div class="pdfDialogHeader"><h2 id="pdfDialogTitle">PDF ambassade</h2><button id="pdfDialogClose" type="button" aria-label="Fermer la fenêtre PDF">Fermer</button></div><label class="pdfContactChoice" for="includePdfContacts"><input id="includePdfContacts" type="checkbox" autocomplete="off" disabled> Inclure mes coordonnées dans ce PDF</label><p id="pdfExclusionNote" class="pdfExclusionNote hidden">Les voyages à venir ou en cours n’apparaissent pas dans le PDF.</p><button id="generatePdf" class="btn" type="button">Générer le PDF</button></dialog>
 <div id="travelPanels" class="grid"><section class="panel" id="travelTripsPanel"><div id="tripListToolbar" class="tripListToolbar">
- <h2 id="tripListTitle">Mes voyages</h2><button type="button" id="mobileAllTrips" class="homeLink">Tout voir <span aria-hidden="true">›</span></button>
+ <h2 id="tripListTitle">Mes voyages</h2>
  <p id="tripListSummary" aria-live="polite">0 voyage · 0 pays</p>
  <div class="tripListTools" role="group" aria-label="Navigation des voyages">
   <button type="button" id="tripListMap" class="tripTool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg><span>Carte</span></button>
@@ -502,11 +514,9 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
  <h4 class="loyaltyGroupTitle">Découvrir d’autres programmes</h4>
  <div id="loyaltyAvailable" class="loyaltyAvailable" aria-label="Inscriptions officielles"></div>
 </section><nav class="legalLinks legalLinksAccount" aria-label="Informations légales"><a href="./confidentialite.html">Confidentialité</a><span aria-hidden="true">·</span><a href="./conditions.html">Conditions d’utilisation</a></nav><section id="accountSensitive" class="panel accountCard accountDanger" aria-labelledby="accountSensitiveTitle"><h3 id="accountSensitiveTitle" class="accountSectionTitle">Zone sensible</h3><p id="deleteAccountInfo" class="mapInfo">Vous pouvez supprimer définitivement votre compte et ses données de voyage, y compris les photos privées. Cette action est irréversible.</p><div class="actions"><button id="deleteAccountOpen" type="button" class="btn ghost" aria-describedby="deleteAccountInfo">Supprimer mon compte</button></div><form id="deleteAccountForm" class="hidden" aria-labelledby="deleteAccountConfirmTitle"><h3 id="deleteAccountConfirmTitle">Confirmer la suppression</h3><p>Votre compte, vos voyages, activités, souvenirs et photos seront définitivement supprimés. Ils ne pourront pas être restaurés.</p><div class="field"><label for="deleteAccountConfirm">Saisissez <strong>SUPPRIMER</strong> pour confirmer</label><input id="deleteAccountConfirm" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" pattern="SUPPRIMER" required></div><div class="actions"><button id="deleteAccountSubmit" type="submit" class="btn" style="background:#a8271d" disabled>Supprimer définitivement</button><button id="deleteAccountCancel" type="button" class="btn ghost">Annuler</button></div></form><p id="deleteAccountMessage" class="notice hidden" role="status" aria-live="polite"></p></section><section id="accountSession" class="accountSession"><button id="logout" type="button" class="btn ghost">Se déconnecter</button></section></section></div></div><nav id="mobileTravelNav" aria-label="Navigation principale" hidden>
- <button type="button" data-mobile-view="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Accueil</span></button>
- <button type="button" data-mobile-view="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg><span>Carte</span></button>
+ <button type="button" data-mobile-view="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-2-6-3-10-2v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-4-1-7 0-10 2zm0 0v15"/></svg><span>Carnet</span></button>
  <button type="button" id="mobileNavAdd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Ajouter</span></button>
- <button type="button" data-mobile-view="carnet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-3-2-6-3-10-2v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-4-1-7 0-10 2zm0 0v15"/></svg><span>Carnet</span></button>
- <button type="button" id="mobileNavProfile" data-mobile-view="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Profil</span></button>
+ <button type="button" data-mobile-view="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg><span>Carte</span></button>
 </nav><footer class="jyAppFooter">J&#39;y étais by BEAM</footer></main>
 <button id="addFloating" type="button" hidden aria-label="Ajouter un voyage" title="Ajouter un voyage">+</button>
 <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="tripTitle"><form id="tripForm" class="sheet"><div class="top"><h2 id="tripTitle">Ajouter un voyage</h2><button type="button" id="close" class="btn ghost">Fermer</button></div>
@@ -547,7 +557,7 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
 <p role="alert" id="tripMsg" class="notice hidden"></p><section id="tripOverlapOffer" class="tripOverlapOffer hidden" role="status" aria-live="polite" aria-label="Excursion pendant un voyage"><p id="tripOverlapText"></p><div class="tripOverlapActions"><button id="tripOverlapStop" type="button" class="btn">L'ajouter comme excursion à ce voyage</button><button id="tripOverlapActivity" type="button" class="btn">L'ajouter comme activité</button><button id="tripOverlapEditDates" type="button" class="btn ghost">Modifier les dates</button></div><p id="tripOverlapFeedback" class="tripOverlapFeedback" aria-live="polite"></p></section>
 <div class="tripSubmit"><button id="saveTrip" class="btn" type="submit">Créer mon souvenir</button></div>
 </form></div>
-<div id="tripDetailModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle" aria-describedby="detailIntro">
+<div id="tripDetailModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="detailCountryTitle" aria-describedby="detailIntro">
   <div id="detailSheet" class="sheet detailSheet" tabindex="-1">
     <div id="detailScrollHeader" hidden><button id="detailScrollBack" type="button" aria-label="Retour au carnet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><span id="detailScrollTitle"></span></div>
     <section class="detailHero" aria-label="Couverture du voyage">
@@ -569,6 +579,14 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
       <p id="detailShareHelp" role="status" aria-live="polite"></p>
     </div>
     <div id="detailStats" class="albumStats" aria-label="Chiffres du voyage"></div>
+    <section hidden id="detailNoteSection" class="detailSection" aria-labelledby="detailNoteTitle">
+      <h3 id="detailNoteTitle">Mon souvenir</h3>
+      <div class="detailSouvenirCard">
+        <p id="detailNote" class="detailNote detailSouvenirText is-clamped"></p>
+        <button id="detailNoteToggle" type="button" aria-controls="detailNote" aria-expanded="false" hidden>Lire la suite</button>
+        <p id="detailNoteDate" class="detailSouvenirDate"></p>
+      </div>
+    </section>
     <section id="detailFeaturedSection" class="albumSection" aria-labelledby="detailFeaturedTitle" hidden>
       <h3 id="detailFeaturedTitle">Moments forts</h3>
       <div id="detailFeatured" aria-live="polite"></div>
@@ -619,14 +637,6 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
       </form>
     </section>
     </details>
-<section id="detailNoteSection" class="detailSection" aria-labelledby="detailNoteTitle">
-  <h3 id="detailNoteTitle">Mon souvenir</h3>
-  <div class="detailSouvenirCard">
-    <p id="detailNote" class="detailNote detailSouvenirText is-clamped"></p>
-    <button id="detailNoteToggle" type="button" aria-controls="detailNote" aria-expanded="false" hidden>Lire la suite</button>
-    <p id="detailNoteDate" class="detailSouvenirDate"></p>
-  </div>
-</section>
 <section id="detailPelliculeSection" class="albumSection" aria-labelledby="detailPelliculeTitle" hidden>
   <div class="albumPhotosHeading"><h3 id="detailPelliculeTitle">Mes photos</h3><span id="detailPhotoTotal"></span></div>
   <div id="detailPellicule" class="albumMosaic" aria-live="polite"></div>
@@ -926,7 +936,7 @@ function avatarControls(){
 }
 function renderAvatar(){
  const initials=travelerInitials(profile.display_name);
- for(const id of ["#travelerAvatar","#accountAvatar"]){
+ for(const id of ["#travelerAvatar","#accountAvatar","#mobileProfileAvatar"]){
   const el=$(id);if(!el)continue;
   // A private signed URL must not persist when the account/photo changes.
   el.replaceChildren();
@@ -2430,13 +2440,15 @@ function openTripDetail(id){
  detailEditing=false;
  if(!$("#tripDetailModal").classList.contains("open"))detailReturnFocus=document.activeElement;
  SLIDESHOW.close();detailAlbumScrollUnlocked=false;detailTripId=id;detailRequest++;detailPhotoRows=[];detailMediaIds=[];detailGalleryIndex=0;detailGalleryLoads.clear();detailSyncSlideshow();
- const city=(trip.cities||[]).join(", ");
- $("#detailCountryTitle").textContent=ALBUM?.title(trip.title,countryName(trip.country_code))||countryName(trip.country_code);
- $("#detailTitle").textContent=city||countryName(trip.country_code);
+ const country=countryName(trip.country_code),city=(trip.cities||[]).join(", ").trim();
+ const cover=ALBUM?.coverHeading?.(trip,country)||{heading:country,subtitle:city,country:""};
+ $("#detailCountryTitle").textContent=cover.heading;
+ $("#detailTitle").textContent=cover.subtitle;
+ $("#detailTitle").hidden=!cover.subtitle;
  const code=window.BEAM_VISUAL_CARDS.codeOf(trip.country_code),
        flag=window.BEAM_VISUAL_CARDS.flag(code);
  $("#detailCountryBadge").innerHTML=(flag?'<img src="'+flag+'" alt="" aria-hidden="true">':"")+
-  '<span>'+esc(countryName(trip.country_code))+'</span>';
+  (cover.country?'<span>'+esc(cover.country)+'</span>':"");
  const date=DAY.single(trip)?DAY.short(trip.entry_date):tripCardDates(trip.entry_date,trip.exit_date);
  const duration=DAY.single(trip)?"Excursion · 1 jour":FR.count(trip.duration_days,"jour");
  const purpose=window.BEAM_TRAVEL_PDF.purposeName(trip.purpose);
@@ -3630,12 +3642,17 @@ window.addEventListener("offline",()=>{
 // Mobile destinations share the existing, owner-scoped DOM and business logic.
 // No cloned cards, alternate data source, history/session storage or auth changes.
 function mobileTravelLayout(){return matchMedia("(max-width:899px)").matches}
+let profileReturnView="home",profileReturnTop=0;
 function showMobileTravelView(next,scroll=true){
  if(!["home","map","carnet","profile"].includes(next))return;
  const root=$("#app>.w"),previous=root.dataset.mobileView;
+ if(next==="profile"&&previous!=="profile"){
+  profileReturnView=previous||"home";
+  profileReturnTop=window.scrollY;
+ }
  root.dataset.mobileView=next;
  for(const button of $("#mobileTravelNav").querySelectorAll("[data-mobile-view]")){
-  if(button.dataset.mobileView===next)button.setAttribute("aria-current","page");
+  if(button.dataset.mobileView===(next==="carnet"?"home":next))button.setAttribute("aria-current","page");
   else button.removeAttribute("aria-current");
  }
  if(scroll&&mobileTravelLayout()){
@@ -3644,6 +3661,8 @@ function showMobileTravelView(next,scroll=true){
   if(accountState==="active"&&(next==="home"||next==="map"))dashboardFilters=window.BEAM_DASHBOARD_FILTERS.normalize(window.BEAM_DASHBOARD_FILTERS.EMPTY);
   if(accountState==="active"&&(next!==previous||next==="home"||next==="map"))render();
   window.scrollTo({top:0,behavior:"instant"});
+  const heading={home:"#mobileHomeHeading",carnet:"#mobileCarnetHeading",map:"#travelMapTitle",profile:"#mobileProfileHeading"};
+  $(heading[next]).focus({preventScroll:true});
  }
  if(next==="map"&&accountState==="active")scheduleMap();
 }
@@ -3654,6 +3673,14 @@ $("#mobileTravelNav").addEventListener("click",event=>{
  else if(button.id==="mobileNavAdd")openNewTrip();
 
 });
+$("#mobileNavProfile").onclick=()=>{if(accountState==="active")showMobileTravelView("profile")};
+$("#mobileProfileBack").onclick=()=>{
+ if(accountState!=="active")return;
+ showMobileTravelView(profileReturnView);
+ window.scrollTo({top:profileReturnTop,behavior:"instant"});
+ $("#mobileNavProfile").focus({preventScroll:true});
+};
+$("#mobileMemories").onclick=()=>showMobileTravelView("home");
 $("#mobileAllTrips").onclick=()=>showMobileTravelView("carnet");
 $("#mobileFutureLink").onclick=()=>showMobileTravelView("carnet");
 matchMedia("(max-width:899px)").addEventListener("change",()=>{if(accountState==="active")render()});

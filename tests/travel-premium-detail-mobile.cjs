@@ -116,7 +116,8 @@ async function main(){
     assert.ok(initial-before<=2,"At most two private signatures when opening: "+(initial-before));
     assert.equal((await page.locator("#detailStats").innerText()).replace(/\s+/g," ").trim(),
       "11 jours · 2 villes · 4 photos");
-    assert.equal(await page.locator("#detailCountryTitle").innerText(),"France");
+    assert.equal(await page.locator("#detailCountryTitle").innerText(),"Paris");
+    assert.equal(await page.locator("#detailCountryBadge").innerText(),"France");
     assert.equal(await page.locator("#detailSlideshowOpen").innerText(),"Revivre");
     assert.equal(await page.locator("#detailSlideshowOpen").isVisible(),true,"2+ photos: Revivre visible");
     assert.equal(await page.locator("#detailSlideshowOpen").isEnabled(),true,"2+ photos: Revivre enabled");

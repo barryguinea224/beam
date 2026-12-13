@@ -1,5 +1,7 @@
 name: J'y étais mobile navigation
 on:
+  push:
+    branches: [qa/jyetais-carnet-mobile-86]
   pull_request:
     branches: [main]
     paths:

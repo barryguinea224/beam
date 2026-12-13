@@ -28,10 +28,18 @@ async function main(){
     const nav=page.locator("#mobileTravelNav");
     if(width>=900){
      assert.equal(await nav.isVisible(),false);
+     for(const sel of ["#mobileAllTrips","#mobileNavProfile","#mobileMemories","#mobileProfileBack"])assert.equal(await vis(sel),false);
+     assert.deepEqual(errors,[]);
      assert.equal(await vis("#travelHero"),true);assert.equal(await vis("#travelMapPanel"),true);
      continue;
     }
     assert.equal(await nav.isVisible(),true);
+    assert.deepEqual(await nav.locator("button").allInnerTexts(),["Carnet","Ajouter","Carte"]);
+    assert.equal(await page.locator("#mobileProfileAvatar").innerText(),"VF");
+    for(const sel of ["#mobileNavProfile","#mobileAllTrips","#mobileTravelNav button"]){
+     const boxes=await page.locator(sel).evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().toJSON()));
+     assert.ok(boxes.every(r=>r.width>=44&&r.height>=44&&r.left>=0&&r.right<=width+1),JSON.stringify(boxes));
+    }
     for(const sel of ["#travelMapPanel","#travelHero","#dashboardTitle","#homeStats","#homeActions","#printJournal","#pdf","#homeCountries","#welcomeCard","#filterAnchor","#tripListToolbar","#trips .upcomingTripsSection"]){
      assert.equal(await vis(sel),false,"Home must not show "+sel);
     }
@@ -44,6 +52,13 @@ async function main(){
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
     assert.ok(overflow<=1,"Horizontal overflow "+width);
     await page.screenshot({path:"test-artifacts/mobile-navigation/home-"+width+".png"});
+    await page.locator("#mobileAllTrips").click();
+    assert.equal(await vis("#mobileCarnetHeading"),true);
+    assert.equal(await vis("#trips .upcomingTripsSection"),true);
+    assert.equal(await vis("#printJournal"),true);
+    assert.equal(await vis("#pdf"),true);
+    await page.locator("#mobileMemories").click();
+    assert.equal(await vis("#mobileHomeHeading"),true);
     await nav.locator('[data-mobile-view="map"]').click();
     await page.locator("#map svg").waitFor({state:"visible"});
     assert.equal(await vis("#homeCountries"),true);
@@ -53,7 +68,7 @@ async function main(){
     assert.equal(await vis("#travelPanels"),false);
     await page.screenshot({path:"test-artifacts/mobile-navigation/map-"+width+".png"});
     await page.locator('#countryList .countryChip[data-country="FR"]').click();
-    assert.equal(await nav.locator('[data-mobile-view="carnet"]').getAttribute("aria-current"),"page");
+    assert.equal(await nav.locator('[data-mobile-view="home"]').getAttribute("aria-current"),"page");
     assert.equal(await vis("#travelPanels"),true);
     assert.equal(await vis("#pdf"),true);
     assert.equal(await vis("#printJournal"),true);
@@ -65,7 +80,12 @@ async function main(){
     await nav.locator("#mobileNavAdd").click();
     await page.locator("#modal").waitFor({state:"visible"});
     await page.locator("#close").click();
-    await nav.locator("#mobileNavProfile").click();
+    await page.locator("#mobileNavProfile").click();
+    await page.locator("#mobileProfileBack").click();
+    assert.equal(await vis("#mobileCarnetHeading"),true);
+    assert.equal(await vis("#activeFilterChips button"),true,"Keep country filter on profile return");
+    assert.equal(await page.evaluate(()=>document.activeElement.id),"mobileNavProfile");
+    await page.locator("#mobileNavProfile").click();
     assert.equal(await vis("#mobileProfileHeading"),true);
     assert.equal(await vis("#dashboardTitle"),true);
     assert.equal(await vis("#mobileProfileMenu"),true);
@@ -90,6 +110,24 @@ async function main(){
     await nav.locator('[data-mobile-view="home"]').click();
     assert.equal(await vis("#travelHero"),false);
     assert.equal(await vis("#mobileHomeHeading"),true);
+    // Repeat visits must show distinct dates and keep two columns.
+    await page.evaluate(()=>{
+     trips.push({...trips.find(t=>t.country_code==="FR"),id:"99999999-7777-4555-8666-123456789012",
+      country_code:"GN",title:"Un dimanche à Kassa",cities:["Kassa"],is_domestic:true,
+      entry_date:"2026-12-06",exit_date:"2026-12-06",duration_days:1,note:""});
+     render();
+    });
+    const cards=page.locator("#trips .completedTripsList .journeyTrip");
+    assert.equal(await cards.count(),2);
+    const [first,second]=await cards.evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().toJSON()));
+    assert.ok(first.right<second.left&&first.top===second.top);
+    assert.equal(await cards.first().locator(".journeyFooter").isVisible(),true);
+    await page.screenshot({path:"test-artifacts/mobile-navigation/souvenirs-"+width+".png"});
+    await cards.first().locator(".tripOpen").click();
+    assert.equal(await vis("#detailNoteSection"),false);
+    assert.equal(await page.locator("#detailCountryTitle").innerText(),"Un dimanche à Kassa");
+    await page.locator("#detailClose").click();
+    await page.evaluate(()=>{trips.pop();render()});
     await exerciseQuickTrip(page,width);
     assert.deepEqual(errors,[]);
     console.log("PASS mobile destinations "+width);

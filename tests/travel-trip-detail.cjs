@@ -153,7 +153,8 @@ async function main(){
  vm.runInContext('openTripDetail("trip-1")',context);
  await new Promise(setImmediate);
  assert.equal(els['#tripDetailModal'].classList.contains('open'),true);
- assert.equal(els['#detailTitle'].textContent,'Paris');
+ assert.equal(els['#detailCountryTitle'].textContent,'Paris');
+ assert.equal(els['#detailTitle'].hidden,true);
  assert.match(els['#detailFacts'].innerHTML,/11 jours/);
  assert.equal(els['#detailLoyaltyHint'].textContent,'Pensez à donner votre numéro Flying Blue à la réservation.');
  assert.equal(els['#detailLoyaltyHint'].hidden,false);
@@ -165,7 +166,7 @@ async function main(){
  assert.match(els['#detailFacts'].innerHTML,/stay-airline\.svg/);
  assert.match(els['#detailFacts'].innerHTML,/stay-hotel\.svg/);
  assert.match(els['#detailPhotos'].innerHTML,/signed.invalid/);
- assert.match(els['#detailCountryTitle'].textContent,/France/);
+ assert.match(els['#detailCountryBadge'].innerHTML,/France/);
  assert.match(els['#detailActivities'].innerHTML,/Visite du musée/);
  assert.equal(calls.filter(c=>c[0]==='media'&&c[1]==='filters')[0][2][0][1],'owner');
  assert.equal(calls.filter(c=>c[0]==='activities'&&c[1]==='filters')[0][2][1][1],'trip-1');
