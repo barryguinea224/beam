@@ -1,7 +1,7 @@
 // J'y étais PWA — PRIVATE BY DEFAULT.
 // Cache only audited public assets; the shell itself never contains private data.
 // Never cache Supabase, signed links, personal trips, photos or API responses.
-const CACHE_NAME = "beam-travel-shell-v1-20261207-jyetais-v84-direct-a5";
+const CACHE_NAME = "beam-travel-shell-v1-20261213-jyetais-v85-quick-trip";
 const SCOPE_PATH = "/travel/";
 const PUBLIC_SHELL = [
   "./index.html", "./config.js", "./offline-bootstrap.js", "./pwa.js", "./offline-store.js", "./offline-readonly.css",
@@ -16,7 +16,7 @@ const PUBLIC_SHELL = [
   "./continents.js", "./trip-slideshow.js", "./passport-home.css", "./carnet.css", "./vendor/supabase.umd.js",
   "./loyalty-programs.js", "./loyalty-ui.js", "./loyalty.css", "./account-settings.css",
   "./activity-durations.js", "./activity-duration.css",
-  "./trip-stops.js", "./trip-stops.css", "./day-excursions.js", "./trip-lifecycle.js", "./day-excursions.css", "./date-range-picker.js", "./date-range-picker.css",
+  "./trip-stops.js", "./trip-stops.css", "./day-excursions.js", "./trip-lifecycle.js", "./quick-trip.js", "./quick-trip.css", "./day-excursions.css", "./date-range-picker.js", "./date-range-picker.css",
   "./assets/fonts/Poppins-Regular.woff2", "./assets/fonts/Poppins-Medium.woff2", "./assets/fonts/Poppins-SemiBold.woff2", "./assets/fonts/Poppins-Bold.woff2", "./assets/fonts/OFL.txt",
   "./assets/countries/fr.svg", "./assets/countries/ma.svg", "./assets/countries/gn.svg", "./assets/countries/sa.svg", "./assets/countries/tr.svg", "./assets/countries/sn.svg", "./assets/world-map.svg", "./assets/world-centroids.json", "./assets/stay-airline.svg", "./assets/stay-hotel.svg", "./manifest.webmanifest",
   "./assets/brand/icon-192.png", "./assets/brand/icon-512.png", "./assets/brand/icon-maskable-512.png",

@@ -27,6 +27,7 @@ async function main(){
     await page.goto("http://127.0.0.1:"+server.address().port+"/travel/",{waitUntil:"load"});
     await page.waitForFunction(()=>document.querySelector("#dashboardTitle")?.textContent==="Voyageuse Fictive");
     await page.locator("#add").click();
+    await page.locator("#tripCalendar > summary").click();
     async function choose(prefix,date){
      await page.locator(prefix+" .drp-year").selectOption(date.slice(0,4));
      await page.locator(prefix+" .drp-month").selectOption(String(Number(date.slice(5,7))-1));
@@ -128,6 +129,7 @@ async function main(){
 
     // Supabase insert receives unchanged entry_date and exit_date strings.
     await page.locator("#add").click();
+    await page.locator("#tripCalendar > summary").click();
     await page.locator("#tripCountrySelect").selectOption("SN");
     await page.locator('#tripForm input[name="cities"]').fill("Dakar");
     await choose("#tripDatePicker","2026-12-01");
@@ -137,6 +139,9 @@ async function main(){
     const saved=await page.evaluate(()=>window.__excursionFixture.tripInserts[0]);
     assert.equal(saved.entry_date,"2026-12-01");
     assert.equal(saved.exit_date,"2026-12-03");
+
+    await page.locator("#tripDetailModal.open").waitFor();
+    await page.locator("#detailClose").click();
 
     // Same widget for stages, bounded by the parent trip. Stage writes remain unchanged.
     await france.locator(".tripOpen").click();
@@ -169,6 +174,7 @@ async function main(){
     // Two presses on the same day in "Plusieurs jours" save as a valid excursion.
     await page.locator("#detailClose").click();
     await page.locator("#add").click();
+    await page.locator("#tripCalendar > summary").click();
     await page.locator("#tripCountrySelect").selectOption("SN");
     await page.locator('#tripForm input[name="cities"]').fill("Dakar");
     await choose("#tripDatePicker","2027-09-08");

@@ -48,7 +48,7 @@ assert.match(inline,/companions:companions\|\|null/);
 assert.match(inline,/detailIcon\("people"\).*esc\(trip\.companions\)/s);
 assert.match(inline,/select\("id,title,place,happened_on,duration_days"\)/);
 assert.match(inline,/select\("title,place,happened_on,duration_days"\)/);
-assert.match(inline,/select\("id,country_code,cities,entry_date,exit_date,duration_days,purpose,is_domestic,note,airline,hotel,companions,airline_media_id,hotel_media_id"\)/);
+assert.match(inline,/select\("id,title,cover_media_id,country_code,cities,entry_date,exit_date,duration_days,purpose,is_domestic,note,airline,hotel,companions,airline_media_id,hotel_media_id"\)/);
 for(const p of ["travel/factual-pdf.js","travel/factual-pdf-file.js"]){
  const text=read(p);
  assert.doesNotMatch(text,/companions|activity_duration|activityDurationOther/,"Embassy PDF must be unchanged "+p);
