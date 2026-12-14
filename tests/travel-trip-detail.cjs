@@ -82,7 +82,7 @@ function box(){
  };
 }
 const ids=['#modal','#tripDetailModal','#detailTitle','#detailCountryTitle','#detailCountryBadge','#detailStampYear',
- '#detailIntro','#detailFacts','#detailNote','#detailNoteToggle','#detailNoteDate','#detailNoteSection','#detailActivitiesSection','#detailStopsSection',
+ '#detailIntro','#detailPractical','#detailFacts','#detailNote','#detailNoteToggle','#detailNoteDate','#detailNoteSection','#detailActivitiesSection','#detailStopsSection',
  '#detailScrollBack','#detailScrollHeader','#detailScrollTitle','#detailPhotoTotal','#detailHero','#detailGalleryCount','#detailShare','#detailShareHelp','#detailShareDialog','#detailShareSend',
  '#slideContext','#slideShare','#shareCard','#shareStory','#shareDates',
  '#slideTripHeading','#slideProgress','#slidePrevious','#slideNext','#slideToggle',
@@ -136,7 +136,7 @@ const context=vm.createContext({
  COUNTRY_NAMES:{FR:'France',DE:'Allemagne'},
  Option:class {constructor(label,value){this.text=label;this.value=value}},
  document:{activeElement:null},navigator:{onLine:true},
- S,C:{supabaseUrl:"https://signed.invalid"},DAY,LIFE,FR:require("../travel/fr-accords.js"),
+ S,C:{supabaseUrl:"https://signed.invalid"},DAY,LIFE:{...LIFE,completed:t=>LIFE.completed(t,"2026-07-01")},FR:require("../travel/fr-accords.js"),
  tripCardDates:(a,b)=>a+" → "+b,setStopMode:()=>{},stopPicker:{clear(){},setBounds(){},setMode(){},setExisting(){},sync(){}},user:{id:'owner'},accountState:'active',offlineMode:false,offlineActivities:[],trips:[tripRecord],canWrite:()=>true,
  LOYALTY:{hintFor:airline=>airline==='Compagnie fictive'?"Pensez à donner votre numéro Flying Blue à la réservation.":""},
  $:id=>{assert.ok(els[id], 'Missing DOM stub '+id);return els[id]},
@@ -158,8 +158,18 @@ async function main(){
  assert.equal(els['#detailStampYear'].textContent,'2026');
  assert.equal(els['#detailTitle'].hidden,true);
  assert.match(els['#detailFacts'].innerHTML,/11 jours/);
+ assert.equal(els['#detailPractical'].open,false);
+ assert.equal(els['#detailPractical'].hidden,false);
+ assert.equal(els['#detailLoyaltyHint'].textContent,'');
+ assert.equal(els['#detailLoyaltyHint'].hidden,true);
+ vm.runInContext('renderLoyaltyHint({...trips[0],entry_date:"2026-07-02",exit_date:"2026-07-05"})',context);
  assert.equal(els['#detailLoyaltyHint'].textContent,'Pensez à donner votre numéro Flying Blue à la réservation.');
  assert.equal(els['#detailLoyaltyHint'].hidden,false);
+ vm.runInContext('renderLoyaltyHint({...trips[0],exit_date:"2026-07-01"})',context);
+ assert.equal(els['#detailLoyaltyHint'].hidden,false,"Keep the reminder until the trip has ended");
+ vm.runInContext('renderLoyaltyHint()',context);
+ assert.equal(els['#detailLoyaltyHint'].textContent,'',"Clear the previous booking reminder");
+ assert.equal(els['#detailLoyaltyHint'].hidden,true);
  assert.match(els['#detailFacts'].innerHTML,/Compagnie aérienne/);
  assert.match(els['#detailFacts'].innerHTML,/Compagnie fictive/);
  assert.match(els['#detailFacts'].innerHTML,/Hôtel \/ hébergement/);

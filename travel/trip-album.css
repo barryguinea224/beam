@@ -113,25 +113,41 @@
 #tripDetailModal .albumMomentStory h4{font:600 18px/1.4 Poppins,system-ui,sans-serif;
  color:#173c2c;margin:3px 0 2px;overflow-wrap:anywhere}
 #tripDetailModal .albumMomentStory p{font:400 14px/1.6 system-ui,sans-serif;color:#52695a;margin:0;overflow-wrap:anywhere}
-#tripDetailModal .albumMapFrame{background:#eaf0e9;border-radius:15px;overflow:hidden}
-#tripDetailModal #detailAlbumMap{display:block;width:100%;aspect-ratio:1000/445;height:auto;overflow:hidden}
-#tripDetailModal #detailAlbumMap svg{display:block;width:100%;height:100%}
+#tripDetailModal #detailItineraryTitle{display:flex;align-items:center;gap:9px}
+#tripDetailModal #detailItineraryTitle svg{color:var(--brass)}
+#tripDetailModal .albumMapFrame{background:#eaf1ed;border-radius:10px;overflow:hidden}
+#tripDetailModal #detailAlbumMap{
+ position:relative;width:100%;aspect-ratio:1.65;height:auto;overflow:hidden;
+ font:400 14px/1.5 system-ui,sans-serif;color:var(--muted)
+}
+#tripDetailModal #detailAlbumMap:not(:has(svg)):not(:empty){padding:18px;aspect-ratio:auto}
+#tripDetailModal #detailAlbumMap svg{position:absolute;inset:0;display:block;width:100%;height:100%}
 #tripDetailModal #detailAlbumMap path[data-country]{
  fill:#d7ded9;stroke:#fff;stroke-width:.7;vector-effect:non-scaling-stroke
 }
 #tripDetailModal #detailAlbumMap path[data-country].visited{
  fill:#7fb196;stroke:#fff;stroke-width:.8
 }
+#tripDetailModal .albumMapNames{
+ fill:#133d33;stroke:#fafbf6;stroke-width:.28em;paint-order:stroke fill;
+ stroke-linejoin:round;text-anchor:middle;font-family:system-ui,sans-serif;font-weight:600;
+}
 #tripDetailModal #detailNoteSection .detailSouvenirCard{
  border-left:0;border-radius:12px;background:#f2f7f1
 }
-#tripDetailModal #detailTimelineDisclosure{padding:0;min-width:0;border-top:1px solid #e0e7e0}
-#tripDetailModal #detailTimelineDisclosure>summary{list-style:none;min-height:53px;display:flex;
- align-items:center;justify-content:space-between;cursor:pointer;
- padding:13px 18px;color:#174d3a;font:600 14px/1.45 Poppins,system-ui,sans-serif}
-#tripDetailModal #detailTimelineDisclosure>summary::-webkit-details-marker{display:none}
-#tripDetailModal #detailTimelineDisclosure>summary:after{content:"⌄";font:500 20px/1 system-ui,sans-serif}
-#tripDetailModal #detailTimelineDisclosure[open]>summary:after{content:"⌃"}
+#tripDetailModal :is(#detailTimelineDisclosure,#detailPractical){padding:0;min-width:0;border-top:1px solid var(--rule)}
+#tripDetailModal #detailPractical[hidden]{display:none!important}
+#tripDetailModal :is(#detailTimelineDisclosure,#detailPractical)>summary{
+ list-style:none;min-height:56px;display:flex;align-items:center;gap:10px;cursor:pointer;
+ padding:13px var(--edge);color:var(--ink);font:600 14px/1.45 system-ui,sans-serif
+}
+#tripDetailModal #detailPractical>summary>svg{color:var(--brass);flex:none}
+#tripDetailModal :is(#detailTimelineDisclosure,#detailPractical)>summary::-webkit-details-marker{display:none}
+#tripDetailModal :is(#detailTimelineDisclosure,#detailPractical)>summary::after{
+ content:"";width:8px;height:8px;flex:none;border:solid currentColor;border-width:0 1.6px 1.6px 0;
+ margin:-4px 4px 0 auto;transform:rotate(45deg)
+}
+#tripDetailModal :is(#detailTimelineDisclosure,#detailPractical)[open]>summary::after{transform:rotate(225deg);margin-top:4px}
 #tripDetailModal[data-mode="edit"] #detailTimelineDisclosure>summary{display:none}
 #tripDetailModal #detailTimelineDisclosure #detailActivitiesSection{border-top:0}
 #tripDetailModal #detailPelliculeSection{padding-bottom:23px}
@@ -155,7 +171,7 @@
  margin:16px 16px 20px;padding:0;gap:8px
 }
 #tripDetailModal #detailFacts .detailFact{min-width:0}
-#tripDetailModal :is(.albumMomentPhoto,.albumTilePhoto,.detailPrimaryActions button,#detailTimelineDisclosure>summary):focus-visible{
+#tripDetailModal :is(.albumMomentPhoto,.albumTilePhoto,.detailPrimaryActions button,#detailTimelineDisclosure>summary,#detailPractical>summary):focus-visible{
  outline:3px solid #c2812b;outline-offset:2px}
 @media(max-width:390px){
  #tripDetailModal .albumSection{padding:21px 15px}
@@ -171,6 +187,64 @@
 #tripDetailModal .albumSection,#tripDetailModal .detailSection,#tripDetailModal #detailStopsSection{
  border-color:var(--rule);padding:22px var(--edge)
 }
+/* A stitched line links dated stops. Each vignette sits outside the text
+   column so names can wrap and the edit buttons keep their full width. */
+#tripDetailModal #detailStopsSection{border-top:0;padding-block:6px 24px}
+#tripDetailModal #detailStopsSection h3{margin:0 0 12px}
+#tripDetailModal #detailStops{gap:0}
+#tripDetailModal #detailStops .tripStopRow{column-gap:10px}
+#tripDetailModal #detailStops .tripStopDot{
+ top:16px;left:5px;width:10px;height:10px;border:2px solid var(--paper);
+ background:var(--ink);box-shadow:0 0 0 1px var(--brass)
+}
+#tripDetailModal #detailStops .tripStopRow:not(:last-child) .tripStopMarker::after{
+ top:30px;bottom:-12px;left:9.5px;width:0;border-left:1.5px dashed #b59155;background:none
+}
+#tripDetailModal #detailStops .tripStopCard{
+ background:none;border:0;border-radius:0;padding:11px 0 20px 12px
+}
+#tripDetailModal #detailStops .tripStopRow:last-child .tripStopCard{padding-bottom:2px}
+#tripDetailModal #detailStops .tripStopSummary{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:5px;
+ align-items:start;min-height:72px
+}
+#tripDetailModal #detailStops .tripStopInfo{gap:4px}
+#tripDetailModal .tripStopInfo .tripStopCountry{
+ display:flex;align-items:center;gap:7px;color:var(--ink);font:600 13px/1.45 system-ui,sans-serif
+}
+#tripDetailModal #detailStops .tripStopFlag{
+ width:20px;height:15px;flex:0 0 20px;margin:0;border:none;box-shadow:0 0 0 1px #143c3426;
+ border-radius:2px;object-fit:cover
+}
+#tripDetailModal .tripStopInfo strong,#tripDetailModal .tripStopInfo strong.tripStopCountry{
+ color:var(--ink);font:400 clamp(21px,5.6vw,25px)/1.18 var(--jy-display);letter-spacing:-.015em
+}
+#tripDetailModal .tripStopDates{
+ grid-column:1;font:400 13px/1.45 system-ui,sans-serif;color:var(--muted);text-wrap:pretty;
+ overflow-wrap:anywhere
+}
+#tripDetailModal .tripStopDuration{display:inline-block}
+#tripDetailModal #detailStops .tripStopActions{margin:2px 0 0;gap:8px}
+#tripDetailModal #detailStops .tripStopActions button{min-height:44px}
+#tripDetailModal .tripStopStamp{
+ grid-column:2;grid-row:1/3;position:relative;display:block;width:clamp(55px,16vw,76px);aspect-ratio:1/1.1;
+ align-self:start;margin:1px 4px 0 0;transform:rotate(5deg);padding:6px;background:#e6dbbe;
+ mask:radial-gradient(circle at bottom,transparent 1.6px,#000 1.9px) bottom/6px 3px round no-repeat,
+  radial-gradient(circle at top,transparent 1.6px,#000 1.9px) top/6px 3px round no-repeat,
+  radial-gradient(circle at left,transparent 1.6px,#000 1.9px) left/3px 6px no-repeat round,
+  radial-gradient(circle at right,transparent 1.6px,#000 1.9px) right/3px 6px no-repeat round,
+  linear-gradient(#000 0 0) center/calc(100% - 5px) calc(100% - 5px) no-repeat;
+}
+#tripDetailModal .tripStopRow:nth-child(even) .tripStopStamp{transform:rotate(-4deg)}
+#tripDetailModal .tripStopStamp img,#tripDetailModal .tripStopStamp:empty::before{
+ display:block;width:100%;height:100%;object-fit:cover;outline:3px solid #fffaf0;
+}
+#tripDetailModal .tripStopStamp:empty::before{
+ content:"";background:radial-gradient(ellipse 110% 49% at 15% 104%,#235847 60%,transparent 62%),
+ radial-gradient(ellipse 115% 68% at 86% 103%,#699280 61%,transparent 63%),
+ radial-gradient(circle at 61% 30%,#fff1be 12%,transparent 13%),
+ linear-gradient(#8ebfc2,#f2d7ae 66%)
+}
 #tripDetailModal .albumMomentStory h4{color:var(--ink);font:400 22px/1.2 var(--jy-display);letter-spacing:-.015em}
 #tripDetailModal .albumMomentStory time,#tripDetailModal .albumMomentStory p{color:var(--muted)}
 #tripDetailModal .albumMomentStory time{font-weight:600;letter-spacing:.025em}
@@ -185,13 +259,16 @@
 }
 #tripDetailModal #detailNoteSection .detailSouvenirDate{color:var(--muted);margin-top:11px}
 #tripDetailModal #detailNoteSection #detailNoteToggle{margin:0;font-size:14px}
-#tripDetailModal #detailTimelineDisclosure>summary{color:var(--ink);padding-inline:var(--edge)}
-#tripDetailModal #detailFacts.detailFacts{display:flex;flex-direction:column;gap:0;margin:8px 16px 16px}
+#tripDetailModal #detailFacts.detailFacts{
+ display:flex;flex-direction:column;gap:0;margin:0 var(--edge) 14px;
+ width:auto;max-width:none
+}
 #tripDetailModal #detailFacts .detailFact:is(.detailStay,.detailCompanions){
  display:grid;grid-template-columns:minmax(88px,32%) minmax(0,1fr);align-items:start;gap:12px;
  padding:13px 0;border:0;border-bottom:1px solid #eceeeb;border-radius:0;background:none
 }
-#tripDetailModal #detailFacts .detailFact dt{font:500 13px/1.4 system-ui,sans-serif;color:#66716a}
+#tripDetailModal #detailFacts .detailFact:last-child{border-bottom:0}
+#tripDetailModal #detailFacts .detailFact dt{font:500 13px/1.4 system-ui,sans-serif;color:var(--muted)}
 #tripDetailModal #detailFacts .detailFact dd{font:500 14px/1.5 system-ui,sans-serif;color:#202c26}
 #tripDetailModal .albumPhotosHeading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}
 #tripDetailModal .albumPhotosHeading h3{margin:0}

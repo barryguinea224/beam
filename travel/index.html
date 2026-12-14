@@ -606,18 +606,24 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
         <p id="detailNoteDate" class="detailSouvenirDate"></p>
       </div>
     </section>
+    <section id="detailPelliculeSection" class="albumSection" aria-labelledby="detailPelliculeTitle" hidden>
+      <div class="albumPhotosHeading"><h3 id="detailPelliculeTitle">Mes photos</h3><span id="detailPhotoTotal"></span>
+       <button id="detailAlbumFilm" type="button" hidden aria-label="Lire le film de 20 secondes" aria-describedby="detailPhotoTotal"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13L14 8Z" fill="currentColor"/></svg>Film · 20 s</button>
+      </div>
+      <div id="detailPellicule" class="albumMosaic" aria-live="polite"></div>
+    </section>
     <section id="detailFeaturedSection" class="albumSection" aria-labelledby="detailFeaturedTitle" hidden>
       <h3 id="detailFeaturedTitle">Moments forts</h3>
       <div id="detailFeatured" aria-live="polite"></div>
     </section>
     <section id="detailItinerarySection" class="albumSection" aria-labelledby="detailItineraryTitle">
-      <h3 id="detailItineraryTitle">Itinéraire</h3>
+      <h3 id="detailItineraryTitle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 5 6-2 8 3 6-2v15l-6 2-8-3-6 2zM8 3v15M16 6v15"/></svg>Itinéraire</h3>
       <div class="albumMapFrame"><div id="detailAlbumMap" role="img" aria-label="Carte des pays du voyage"></div></div>
     </section>
-<section id="detailStopsSection" class="tripStopsSection" aria-labelledby="detailStopsTitle">
+    <section id="detailStopsSection" class="tripStopsSection" aria-labelledby="detailStopsTitle">
       <h3 id="detailStopsTitle">Étapes</h3>
       <p class="mapInfo">Ajoutez les autres pays traversés pendant ce même voyage, sans créer de voyages qui se chevauchent.</p>
-      <div id="detailStops" class="tripStopsList" aria-live="polite"></div>
+      <div id="detailStops" class="tripStopsList" role="list" aria-labelledby="detailStopsTitle" aria-live="polite"></div>
       
       <form id="tripStopForm" class="tripStopForm hidden" aria-label="Ajouter ou modifier une étape">
         <h4 id="tripStopFormTitle">Ajouter une étape</h4>
@@ -633,7 +639,10 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
         <div class="actions"><button type="button" id="tripStopDeleteYes" class="btn">Supprimer l’étape</button><button type="button" id="tripStopDeleteNo" class="btn ghost">Annuler</button></div>
       </div>
     </section>
-    <dl id="detailFacts" class="detailFacts" aria-label="Infos pratiques du voyage"></dl>
+    <details id="detailPractical" hidden>
+      <summary><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="13" rx="2.5"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M7 7v13M17 7v13"/></svg>Détails du voyage</summary>
+      <dl id="detailFacts" class="detailFacts" aria-label="Infos pratiques du voyage"></dl>
+    </details>
     <p id="detailVisaGuide" class="detailVisaGuide" hidden></p><p id="detailLoyaltyHint" class="loyaltyTripHint" hidden></p>
     <p id="detailStatus" role="alert" class="notice hidden"></p>
     <details id="detailTimelineDisclosure" class="albumTimeline">
@@ -656,12 +665,6 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
       </form>
     </section>
     </details>
-<section id="detailPelliculeSection" class="albumSection" aria-labelledby="detailPelliculeTitle" hidden>
-  <div class="albumPhotosHeading"><h3 id="detailPelliculeTitle">Mes photos</h3><span id="detailPhotoTotal"></span>
-   <button id="detailAlbumFilm" type="button" hidden aria-label="Lire le film de 20 secondes" aria-describedby="detailPhotoTotal"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13L14 8Z" fill="currentColor"/></svg>Film · 20 s</button>
-  </div>
-  <div id="detailPellicule" class="albumMosaic" aria-live="polite"></div>
-</section>
 <div class="detailBottomActions" id="detailBottomActions">
  <button type="button" id="detailAddMoment" class="btn hidden" aria-expanded="false" aria-controls="detailMomentActions">Ajouter un moment</button>
  <button type="button" id="detailModeToggle" class="btn ghost" aria-pressed="false">Modifier ce voyage</button>
@@ -2261,15 +2264,18 @@ $("#detailSheet")?.addEventListener?.("scroll",()=>{
  detailAlbumScrollUnlocked=true;
  detailAlbumObserve();
 },{passive:true});
+// A route changes with its stops, independently of photo loading or editing.
+let albumMapRevision=0;
 async function detailAlbumMap(trip){
  const holder=$("#detailAlbumMap"),flights=window.BEAM_FLIGHT_CONNECTIONS;
  if(!holder||!flights?.draw||!trip)return;
+ const revision=++albumMapRevision,owner=user?.id;
+ const current=()=>revision===albumMapRevision&&owner===user?.id&&detailActive(trip.id,detailRequest);
  const localOnly=trip.is_domestic===true&&!(trip.stops||[]).length;
  $("#detailItinerarySection").hidden=localOnly;
+ holder.setAttribute("aria-label","Carte des pays du voyage");
  if(localOnly){holder.replaceChildren();return}
- const id=trip.id,token=detailRequest;
- const codes=[trip.country_code,...(Array.isArray(trip.stops)?trip.stops.map(x=>x.country_code):[])]
-  .filter(code=>/^[A-Z]{2}$/.test(code||""));
+ const codes=STOPS.codes(trip),home=profile.country_of_residence;
  try{
   // Reuse the same owner-independent public SVG used on the home map.
   // Embedded <image> has no per-country styling and renders black on Android.
@@ -2278,7 +2284,7 @@ async function detailAlbumMap(trip){
    if(!response.ok)throw Error("Carte indisponible");
    const markup=await response.text();
    if(!markup.includes("<svg")||!markup.includes("data-country"))throw Error("Carte invalide");
-   if(!detailActive(id,token))return;
+   if(!current())return;
    holder.innerHTML=markup;
   }
   const svg=holder.querySelector("svg");
@@ -2293,11 +2299,24 @@ async function detailAlbumMap(trip){
    path.classList.toggle("visited",visited.has(path.dataset.country)));
   if(!detailCentroidsPromise)detailCentroidsPromise=loadWorldCentroids();
   const centroids=await detailCentroidsPromise;
-  if(!detailActive(id,token))return;
-  flights.draw(svg,profile.country_of_residence,codes,centroids,{animate:false});
+  if(!current())return;
+  const routes=flights.routes(home,codes,centroids);
+  const pins=[...new Set(routes.length?[...codes,home]:codes)]
+   .map(code=>({name:countryName(code),point:flights.point(centroids,code)}))
+   .filter(pin=>pin.point);
+  const frame=ALBUM.mapFrame(pins.map(pin=>pin.point),routes);
+  svg.setAttribute("viewBox",frame.join(" "));
+  holder.style.aspectRatio=frame[2]+" / "+frame[3];
+  holder.setAttribute("aria-label","Carte du voyage. "+(routes.length?"Pays de résidence, "+countryName(home)+". ":"")+codes.map(countryName).join(", ")+".");
+  svg.querySelector(".albumMapNames")?.remove();
+  flights.draw(svg,home,codes,centroids,{animate:false,scale:Math.min(1,frame[2]/620)});
+  if(pins.length)ALBUM.labelMap(svg,frame,pins,routes);
  }catch{
   detailCentroidsPromise=null;
-  if(detailActive(id,token))holder.textContent="Carte indisponible. Les étapes du voyage restent consultables.";
+  if(current()){
+   holder.textContent="Carte indisponible. Les étapes du voyage restent consultables.";
+   holder.setAttribute("aria-label",holder.textContent);
+  }
  }
 }
 function detailAlbumRender(trip){
@@ -2319,7 +2338,6 @@ function detailAlbumRender(trip){
  if(noPhoto)noPhoto.classList.toggle("hidden",!canWrite()||offlineMode||detailPhotoRows.length>0);
  for(const photo of detailPhotoRows)detailAlbumPaint(photo);
  detailAlbumObserve();
- void detailAlbumMap(trip);
 }
 function detailNoPhoto(trip){
  const assets=window.BEAM_VISUAL_CARDS;
@@ -2554,6 +2572,10 @@ function closeTripDetail(returnToResults=false){
  $("#tripStopForm").classList.add("hidden");$("#tripStopDeleteConfirm").classList.add("hidden");
  window.BEAM_VISA_GUIDE?.hide($("#detailVisaGuide"));
  $("#tripDetailModal").classList.remove("open");
+ $("#detailPractical").open=false;
+ $("#detailStampYear").textContent="";
+ $("#detailAlbumMap").replaceChildren();
+ $("#detailAlbumMap").setAttribute("aria-label","Carte des pays du voyage");
  $("#detailPhotos").replaceChildren();$("#detailFeatured")?.replaceChildren();$("#detailPellicule")?.replaceChildren();$("#detailActivities").replaceChildren();
  $("#detailActivityForm").reset();
  const back=detailReturnFocus;detailReturnFocus=null;
@@ -2564,7 +2586,7 @@ function renderLoyaltyHint(trip=null){
  const target=$("#detailLoyaltyHint");
  if(!target)return;
  const stay=trip||trips.find(t=>t.id===detailTripId);
- const hint=stay?.airline?LOYALTY?.hintFor(stay.airline)||"":"";
+ const hint=stay?.airline&&!LIFE.completed(stay)?LOYALTY?.hintFor(stay.airline)||"":"";
  target.textContent=hint;target.hidden=!hint;
 }
 
@@ -2642,7 +2664,12 @@ async function refreshOwnedTripStops(uid){
  if(user?.id!==uid||accountState!=="active")return;
  trips=renewed;render();
  const detail=trips.find(t=>t.id===detailTripId);
- if(detail)renderTripStops(detail);
+ if(detail){
+  renderTripStops(detail);
+  detailSections(detail);
+  $("#detailStats").innerHTML=ALBUM.statsHTML(detail,detailPhotoRows.length,offlineMode);
+  void detailAlbumMap(detail);
+ }
 }
 function showTripOverlap(payload,match,allowConvert=true){
  // The excursion writer cannot carry photo attachments. Keep the originals
@@ -2805,6 +2832,9 @@ function openTripDetail(id,memoryLabel=""){
  const stayFact=(label,value,role)=>'<div class="detailFact detailStay"><dt aria-label="'+esc(label)+'">'+detailIcon(role==="airline"?"plane":"bed")+esc(role==="airline"?"Compagnie":"Hôtel")+'</dt><dd>'+
   '<img class="stayThumb" data-stay-role="'+role+'" src="./assets/stay-'+role+'.svg" alt="" aria-hidden="true">'+
   '<span>'+esc(value)+'</span></dd></div>';
+ const practical=$("#detailPractical");
+ practical.open=false;
+ practical.hidden=![trip.airline,trip.hotel,trip.companions].some(value=>value?.trim());
  $("#detailFacts").innerHTML=[
   fact("Pays",countryName(trip.country_code)),
   fact("Ville(s)",city||"Non renseignée"),
@@ -2868,6 +2898,7 @@ function openTripDetail(id,memoryLabel=""){
    detailMessage("Impossible de charger cette fiche. Réessayez en la rouvrant.");
   });
  }
+ void detailAlbumMap(trip);
 }
 async function refreshTripDetail(id){
  const token=++detailRequest;

@@ -11,6 +11,17 @@ const SHARE=fs.readFileSync("travel/trip-share.js","utf8");
 const OFF=fs.readFileSync("travel/offline-store.js","utf8");
 const SW=fs.readFileSync("travel/sw.js","utf8");
 const title=ALBUM.title;
+const flights=require("../travel/flight-connections.js"),centres=require("../travel/assets/world-centroids.json");
+assert.deepEqual(ALBUM.mapFrame([],[]),[0,0,1000,445],"Missing country centres retain the whole map");
+for(const [home,codes] of [["GN",["FR","DE"]],["GN",["SN"]],["FJ",["JP","US"]],["",["DE"]],["GB",["AU","CA","MX","ZA"]]]){
+ const routes=flights.routes(home,codes,centres);
+ const points=[home,...codes].map(code=>flights.point(centres,code)).filter(Boolean);
+ const [x,y,w,h]=ALBUM.mapFrame(points,routes);
+ assert.ok(x>=0&&y>=0&&x+w<=1000.01&&y+h<=445.01);
+ for(const [px,py] of [...points,...routes.map(r=>r.control)])
+  assert.ok(px>=x&&py>=y&&px<=x+w&&py<=y+h,"The frame must contain every route and its markers");
+ if(home==="GN"||!home)assert.ok(w<=300,"Focus on nearby destinations without losing the home country");
+}
 assert.equal(title("  Le Japon, enfin.  ","Japon"),"Le Japon, enfin.");
 assert.equal(title("","Japon"),"Japon");
 assert.equal(title(null,"France"),"France");

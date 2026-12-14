@@ -236,6 +236,53 @@ async function checkFilm(page,dir,width){
  if(width===320)await page.setViewportSize({width,height:800});
  console.log("PASS film editing, photo order, privacy and cleanup",width);
 }
+async function checkRoute(page,dir,width){
+ const at=selector=>page.locator(selector);
+ const scroll=async id=>{
+  await at("#detailSheet").evaluate((sheet,id)=>{
+   sheet.scrollTop+=document.getElementById(id).getBoundingClientRect().top-58;
+  },id);
+ };
+ await scroll("detailItinerarySection");
+ await at("#detailAlbumMap .albumMapNames text").first().waitFor();
+ const frame=await at("#detailAlbumMap").evaluate(holder=>{
+  const svg=holder.querySelector("svg"),box=holder.getBoundingClientRect();
+  const nodes=[...svg.querySelectorAll(".flightResidence,.flightDestination,.albumMapNames text")];
+  const names=[...svg.querySelectorAll("text")].map(n=>n.getBoundingClientRect());
+  const overlap=names.some((a,i)=>names.slice(i+1).some(b=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom));
+  return {width:svg.viewBox.baseVal.width,overlap,inside:nodes.every(n=>{
+   const b=n.getBoundingClientRect();
+   return b.left>=box.left&&b.top>=box.top&&b.right<=box.right&&b.bottom<=box.bottom;
+  })};
+ });
+ assert.ok(frame.width<300&&frame.inside&&!frame.overlap,JSON.stringify(frame));
+ assert.equal(await at("#detailAlbumMap .flightDestination").count(),2);
+ assert.match(await at("#detailStops").innerText(),/12 → 13 nov\. 2026 · 2 jours/);
+ assert.equal(await at("#detailFacts").isVisible(),false);
+ await page.screenshot({path:dir+"/route-"+width+".png"});
+ await at("#detailPractical summary").click();
+ assert.equal(await at("#detailFacts").isVisible(),true);
+ assert.match(await at("#detailFacts").innerText(),/Compagnie fictive/);
+ assert.equal(await at("#detailTimelineDisclosure").evaluate(t=>t.open),false);
+ await scroll("detailItinerarySection");
+ await page.screenshot({path:dir+"/details-"+width+".png"});
+ await at("#detailPractical summary").click();
+ // A stop edited during the trip can have an earlier date than its position.
+ await page.evaluate(()=>{
+  const t=trips.find(trip=>trip.id===detailTripId);
+  const more=[...t.stops,{country_code:"MA",cities:["Marrakech"],position:2,entry_date:"2026-11-09",exit_date:"2026-11-09"},
+   {country_code:"SN",cities:["Saint-Louis","La Langue de Barbarie"],position:3,entry_date:"2026-11-15",exit_date:"2026-11-18"}];
+  renderTripStops({...t,stops:more});
+ });
+ assert.deepEqual(await at("#detailStops .tripStopCountry").allTextContents(),["Maroc","Allemagne","Sénégal"]);
+ assert.match(await at("#detailStops").innerText(),/Excursion · 1 jour/);
+ await scroll("detailStopsSection");
+ for(const img of await at(".tripStopStamp img").all())await img.evaluate(el=>el.decode());
+ assert.ok(await at("#detailSheet").evaluate(s=>s.scrollWidth<=s.clientWidth+1));
+ await page.screenshot({path:dir+"/etapes-"+width+".png"});
+ await page.evaluate(()=>renderTripStops(trips.find(trip=>trip.id===detailTripId)));
+ console.log("PASS route frame, dates, timeline and practical details",width);
+}
 async function main(){
  require("./travel-remember.cjs").check();
  require("./travel-cinema.cjs").check();
@@ -270,7 +317,7 @@ async function main(){
     assert.equal(await page.locator("#detailCountryBadge").innerText(),"France");
     assert.equal(await page.locator("#detailTitle").isVisible(),false);
     assert.equal(await page.locator("#detailNote").innerText(),await page.evaluate(()=>window.__premiumFixture.rows[0].note));
-    assert.equal(await page.locator("#detailStats + #detailNoteSection + #detailFeaturedSection").count(),1);
+    assert.equal(await page.locator("#detailStats + #detailNoteSection + #detailPelliculeSection + #detailFeaturedSection").count(),1);
     assert.equal(await page.locator("#detailNoteToggle").isVisible(),false);
     assert.ok(await page.locator("#detailSheet").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     await page.screenshot({path:dir+"/detail-"+width+".png"});
@@ -316,11 +363,12 @@ async function main(){
     assert.equal(pair[0],pair[1]);
     assert.equal(pair[2],pair[3]);
     assert.equal(await page.locator("#detailPhotoTotal").innerText(),"4 photos");
-    assert.equal(await page.locator("#detailScrollBack").isVisible(),true);
     assert.equal(await page.locator("#detailPellicule .albumPhotoRetry").count(),0);
     await page.locator("#detailPellicule").scrollIntoViewIfNeeded();
     await page.locator("#detailPelliculeSection").scrollIntoViewIfNeeded();
     await page.screenshot({path:dir+"/gallery-"+width+".png"});
+    await checkRoute(page,dir,width);
+    assert.equal(await page.locator("#detailScrollBack").isVisible(),true);
     // Without an encoder the direct player must work, without a new share or file.
     await page.evaluate(()=>{Object.defineProperty(window,"MediaRecorder",{value:undefined,configurable:true})});
     await page.locator("#detailAlbumFilm").click();
@@ -339,10 +387,13 @@ async function main(){
     await page.evaluate(()=>{
      const mock=window.__premiumFixture;
      mock.photos.length=0;
+     const trip=trips.find(t=>t.id===mock.rows[0].id);
+     Object.assign(trip,{airline:"",hotel:null,companions:" "});
      mock.holdMedia=new Promise(resolve=>{mock.releaseMedia=resolve});
      Object.defineProperty(navigator,"canShare",{configurable:true,value:()=>false});
     });
     await journey.locator(".tripOpen").click();
+    assert.equal(await page.locator("#detailPractical").evaluate(el=>!el.open&&el.hidden),true);
     assert.equal(await page.locator("#detailShare").isDisabled(),true);
     await page.evaluate(()=>window.__premiumFixture.releaseMedia());
     await page.locator("#detailShare").click();
