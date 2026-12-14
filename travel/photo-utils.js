@@ -78,8 +78,14 @@
       canvas.height = height;
       const ctx = canvas.getContext("2d");
       if (!ctx) throw new Error("NO_CANVAS");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
       ctx.drawImage(bitmap, 0, 0, width, height);
-      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/webp", 0.82));
+      // Preserve fine detail, especially on small images already compressed
+      // by the camera or a messenger. Always encode from the decoded pixels.
+      const encode = quality => new Promise(resolve => canvas.toBlob(resolve, "image/webp", quality));
+      let blob = await encode(Math.max(width, height) <= 1080 ? 0.92 : 0.88);
+      if (blob?.size > MAX_OUTPUT_BYTES) blob = await encode(0.82);
       if (!blob || blob.type !== "image/webp" || !blob.size || blob.size > MAX_OUTPUT_BYTES) {
         throw new Error("WEBP_UNAVAILABLE");
       }

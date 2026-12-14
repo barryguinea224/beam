@@ -66,7 +66,7 @@
  }
  function photo(ctx,img,x,y,w,h,p,reverse,whole){
   const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
-  if(whole){
+  if(whole||iw<w||ih<h){
    const fit=Math.min(w/iw,h/ih),dw=iw*fit,dh=ih*fit;
    ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
    return;
@@ -95,6 +95,7 @@
   const paper=dark?INK:PAPER,ink=dark?PAPER:INK,accent=dark?GOLD:RUST;
   const motion=film.still ? .5 : (1-Math.cos(p*Math.PI))/2;
   ctx.save();ctx.globalAlpha=1;ctx.textBaseline="alphabetic";ctx.textAlign="start";
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
   ctx.fillStyle=paper;ctx.fillRect(0,0,W,H);
   const pos=String(i+1).padStart(2,"0")+"   /   "+String(n).padStart(2,"0");
   if(first||last){
