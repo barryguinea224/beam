@@ -20,6 +20,8 @@ assert.equal(new Set(modules).size,modules.length,"duplicate script tags may exe
 // Explicit browser-level edges for all current dependent modules. Update this
 // contract when new modules are added. Keep them classic synchronous scripts.
 const edges={
+ "trip-film.js":["trip-cinema.js"],
+ "trip-film-panel.js":["trip-film.js","trip-film-sound.js"],
  "photo-upload.js":["photo-utils.js"],
  "country-picker.js":["countries.js"],
  "date-range-picker.js":[],

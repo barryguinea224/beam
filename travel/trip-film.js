@@ -1,7 +1,8 @@
-// J’y étais · Six vues. A silent, device-only film. Receives decoded pixels,
+// J’y étais · Six vues. A device-only film. Receives decoded pixels,
 // public place names and newly typed lines, never an album record or private URL.
 (function(root){
  "use strict";
+ const Cinema=root?.BEAM_TRIP_CINEMA||(typeof require==="function"?require("./trip-cinema.js"):null);
  const W=720,H=1280,FPS=24,DURATION=20000,MAX=6;
  const INK="#123f35",PAPER="#fcf8ed",GOLD="#f8c875",RUST="#934726";
  const SERIF='Georgia, "Times New Roman", serif', SANS='Poppins, system-ui, sans-serif';
@@ -15,7 +16,7 @@
   ctx.font=(italic?"italic ":"")+(serif?"400 ":"600 ")+size+"px "+(serif?SERIF:SANS);
  }
  // Fit whole words first, then break a single very long word safely.
- function fit(ctx,value,width,maxSize,minSize,maxLines,italic){
+ function fit(ctx,value,width,maxSize,minSize,maxLines,italic,height=Infinity){
   const text=clean(value);
   for(let size=maxSize;size>=minSize;size-=2){
    font(ctx,size,true,italic);
@@ -31,7 +32,7 @@
     }
    }
    if(line)lines.push(line);
-   if(lines.length<=maxLines||size-2<minSize){
+   if((lines.length<=maxLines&&size*((lines.length-1)*1.08+.82)<=height)||size-2<minSize){
     if(lines.length>maxLines){
      const chars=Array.from(lines[maxLines-1]);
      while(chars.length&&ctx.measureText(chars.join("")+"…").width>width)chars.pop();
@@ -63,8 +64,13 @@
   font(ctx,size,true,italic);ctx.fillStyle=color;
   lines.forEach((line,i)=>ctx.fillText(line,x,base-(lines.length-1-i)*size*1.06));
  }
- function photo(ctx,img,x,y,w,h,p,reverse){
+ function photo(ctx,img,x,y,w,h,p,reverse,whole){
   const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
+  if(whole){
+   const fit=Math.min(w/iw,h/ih),dw=iw*fit,dh=ih*fit;
+   ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
+   return;
+  }
   const motion=reverse?1-p:p;
   const scale=Math.max(w/iw,h/ih)*(1+.045*motion);
   const dw=w/scale,dh=h/scale;
@@ -87,7 +93,7 @@
   const ratio=(pic.naturalWidth||pic.width)/(pic.naturalHeight||pic.height);
   const first=i===0,last=i===n-1,dark=first||last||i===3;
   const paper=dark?INK:PAPER,ink=dark?PAPER:INK,accent=dark?GOLD:RUST;
-  const motion=(1-Math.cos(p*Math.PI))/2;
+  const motion=film.still ? .5 : (1-Math.cos(p*Math.PI))/2;
   ctx.save();ctx.globalAlpha=1;ctx.textBaseline="alphabetic";ctx.textAlign="start";
   ctx.fillStyle=paper;ctx.fillRect(0,0,W,H);
   const pos=String(i+1).padStart(2,"0")+"   /   "+String(n).padStart(2,"0");
@@ -100,7 +106,7 @@
     if(first&&line&&place!==country)small(ctx,place,218,Math.min(y-34,122),454,ink,20,2.8);
     if(last&&place!==country)small(ctx,country,218,Math.min(y-34,122),454,ink,20,2.8);
    }
-   photo(ctx,pic,0,y,W,h,motion,last);
+   photo(ctx,pic,0,y,W,h,motion,last,film.whole);
    const label=first?(country||place):place;
    const date=first&&film.showDates?clean(film.dates,55):"";
    if(!first||line||place!==country)small(ctx,label,48,890,518,accent);
@@ -117,7 +123,7 @@
    const inset=i%2===1?44:0,w=W-inset*2;
    const space=line?738:945,h=Math.round(Math.min(space,w/ratio*1.19));
    const y=Math.round(166+(space-h)*(line ? .62 : .5));
-   photo(ctx,pic,inset,y,w,h,motion,i%2===1);
+   photo(ctx,pic,inset,y,w,h,motion,i%2===1,film.whole);
    if(line){
     const base=Math.min(1092,y+h+214);
     title(ctx,line,46,base,628,60,40,3,ink,i%2===0||dark);
@@ -132,6 +138,9 @@
   const n=film.photos.length;
   if(n<2||n>MAX)throw Error("Sélectionnez de 2 à 6 photos.");
   canvas.width=W;canvas.height=H;
+  if(film.style==="cinema"&&Cinema){
+   return Cinema.cinema(canvas,film,makeCanvas,{duration:DURATION,fit,font});
+  }
   const ctx=canvas.getContext("2d",{alpha:false});
   if(!ctx)throw Error("Aperçu indisponible");
   let buffer=null;
@@ -140,24 +149,27 @@
    const t=clamp(ms/DURATION)*DURATION;
    const i=Math.min(n-1,Math.floor(t/length)),elapsed=t-i*length;
    scene(ctx,film,i,elapsed/length);
-   if(i<n-1&&length-elapsed<blend){
+   if(!film.still&&i<n-1&&length-elapsed<blend){
     if(!buffer){buffer=makeCanvas();buffer.width=W;buffer.height=H}
     scene(buffer.getContext("2d",{alpha:false}),film,i+1,0);
     ctx.globalAlpha=.5+.5*Math.cos(Math.PI*(length-elapsed)/blend);
     ctx.drawImage(buffer,0,0);ctx.globalAlpha=1;
    }
   }
-  return {paint,dispose(){if(buffer){buffer.width=buffer.height=0;buffer=null}}};
+  const cues=film.photos.slice(1).map((_,i)=>(i+1)*length);
+  return {paint,cues,dispose(){if(buffer){buffer.width=buffer.height=0;buffer=null}}};
  }
  const codecs=["video/mp4;codecs=avc1.42E01F","video/mp4;codecs=avc1.42001f","video/mp4",
   "video/webm;codecs=vp8","video/webm"];
- function formats(canvas){
+ const soundCodecs=["video/mp4;codecs=avc1.42E01F,mp4a.40.2","video/mp4;codecs=avc1,mp4a.40.2",
+  "video/webm;codecs=vp8,opus","video/webm;codecs=vp9,opus","video/mp4;codecs=avc1.42E01F,opus"];
+ function formats(canvas,audio=false){
   if(!root?.MediaRecorder?.isTypeSupported||!canvas.captureStream)return [];
-  return codecs.filter(m=>{try{return root.MediaRecorder.isTypeSupported(m)}catch{return false}});
+  return (audio?soundCodecs:codecs).filter(m=>{try{return root.MediaRecorder.isTypeSupported(m)}catch{return false}});
  }
- // No microphone, audio track, upload or persistent cache. Stop the stream on
+ // Only the chosen synthesized soundtrack can be added. Stop the stream on
  // every exit path, including cancellation, backgrounding and codec errors.
- function record(canvas,renderer,{signal,onTick}){
+ function record(canvas,renderer,{signal,onTick,sound=null}){
   return new Promise((resolve,reject)=>{
    let stream,recorder,raf=0,timer=0,ended=false,started=0,previous=-100;
    const parts=[];
@@ -169,6 +181,7 @@
      recorder.onstop=recorder.onerror=recorder.ondataavailable=null;
      try{if(recorder.state!=="inactive")recorder.stop()}catch{}
     }
+    sound?.stop();
     stream?.getTracks().forEach(track=>track.stop());
     if(error){reject(error);return}
     const type=(parts[0]?.type||recorder.mimeType).split(";")[0];
@@ -194,7 +207,8 @@
    try{
     renderer.paint(0);
     stream=canvas.captureStream(FPS);
-    for(const mimeType of formats(canvas)){
+    if(sound)stream.addTrack(sound.capture());
+    for(const mimeType of formats(canvas,!!sound)){
      try{
       recorder=new root.MediaRecorder(stream,{mimeType,videoBitsPerSecond:2800000});
       recorder.ondataavailable=e=>{if(e.data?.size)parts.push(e.data)};
@@ -204,6 +218,7 @@
      }catch{recorder=null}
     }
     if(!recorder)throw Error("Format indisponible");
+    sound?.start(0,true);
     started=root.performance.now();
     timer=root.setTimeout(()=>finish(Error("Délai dépassé")),DURATION+7000);
     frame(started);
