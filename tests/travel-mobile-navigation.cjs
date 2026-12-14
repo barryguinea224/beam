@@ -117,8 +117,15 @@ async function main(){
     await page.goto("http://127.0.0.1:"+server.address().port+"/travel/");
     await page.waitForFunction(()=>document.querySelector("#dashboardTitle")?.textContent==="Voyageuse Fictive"&&document.querySelector("#trips .journeyTrip"));
     const vis=sel=>page.locator(sel).isVisible();
-    const waitCovers=()=>page.locator("#trips .completedTripsList img:is(.journeyBackdrop,.journeyFlag)").evaluateAll(
-      images=>Promise.all(images.map(img=>img.decode())));
+    // Lazy SVGs can be replaced during a rerender. Check every live image
+    // after layout, and fail if a country illustration or flag is missing.
+    const waitCovers=expected=>page.waitForFunction(n=>{
+     const cards=Array.from(document.querySelectorAll("#trips .completedTripsList .journeyTrip"));
+     return cards.length===n&&cards.every(card=>[".journeyBackdrop",".journeyFlag"].every(selector=>{
+      const img=card.querySelector("img"+selector);
+      return img?.complete&&img.naturalWidth>0&&img.naturalHeight>0&&img.getBoundingClientRect().width>0;
+     }));
+    },expected,{timeout:8500});
     const nav=page.locator("#mobileTravelNav");
     await exerciseFinder(page,width);
     if(width>=900){
@@ -146,7 +153,7 @@ async function main(){
     assert.equal(ratio,"4 / 5");
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
     assert.ok(overflow<=1,"Horizontal overflow "+width);
-    await waitCovers();
+    await waitCovers(1);
     await page.screenshot({path:"test-artifacts/mobile-navigation/home-"+width+".png"});
     await page.locator("#mobileAllTrips").click();
     assert.equal(await vis("#mobileCarnetHeading"),true);
@@ -226,14 +233,14 @@ async function main(){
     const [first,second]=await cards.evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().toJSON()));
     assert.ok(first.right<second.left&&first.top===second.top);
     assert.equal(await cards.first().locator(".journeyFooter").isVisible(),true);
-    await waitCovers();
+    await waitCovers(2);
     await page.screenshot({path:"test-artifacts/mobile-navigation/souvenirs-"+width+".png"});
     await page.evaluate(()=>{
      trips.push({...trips.find(t=>t.country_code==="FR"),id:"99999999-7777-4555-8666-123456789013",
       country_code:"SN",title:"Dakar",cities:["Dakar"],entry_date:"2026-06-19",exit_date:"2026-06-21",duration_days:3,note:""});
      render();
     });
-    await waitCovers();
+    await waitCovers(3);
     const [cover,left,right]=await cards.evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().toJSON()));
     assert.ok(cover.width>left.width*2&&left.top===right.top&&cover.bottom<left.top);
     await page.screenshot({path:"test-artifacts/mobile-navigation/couverture-"+width+".png"});
