@@ -238,6 +238,7 @@ async function checkFilm(page,dir,width){
 }
 async function main(){
  require("./travel-remember.cjs").check();
+ require("./travel-cinema.cjs").check();
  const dir="test-artifacts/editorial-album";await fs.mkdir(dir,{recursive:true});
  const server=serve();await new Promise(ok=>server.listen(0,"127.0.0.1",ok));
  const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
@@ -365,6 +366,7 @@ async function main(){
     await page.locator("#detailClose").click();
     await page.locator("#tripDetailModal").waitFor({state:"hidden"});
     await require("./helpers/remember-mobile.cjs").exerciseRemember(page,dir,width);
+    await require("./helpers/cinema-mobile.cjs").exerciseCinema(page,dir,width);
     assert.deepEqual(errors,[]);
     console.log("PASS editorial album "+width+"px");
    }finally{await context.close()}

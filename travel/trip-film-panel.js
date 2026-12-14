@@ -1,7 +1,7 @@
 // Scoped to one open share dialog. Nothing is persisted or sent automatically.
 (function(root){
  "use strict";
- const Film=root.BEAM_TRIP_FILM;
+ const Film=root.BEAM_TRIP_FILM,Sound=root.BEAM_FILM_SOUND;
  if(!Film)return;
  function init(choose){
   const el=id=>document.getElementById(id);
@@ -9,11 +9,23 @@
   const canvas=el("filmCanvas"),play=el("filmPlay"),time=el("filmTime"),dates=el("filmDates");
   const make=el("filmMake"),send=el("filmSend"),edit=el("filmEdit"),status=el("filmStatus");
   const grid=el("filmGrid"),words=el("filmWords"),done=el("filmDone");
+  const style=el("filmStyle"),sound=el("filmSound"),expand=el("filmExpand");
+  const reduced=()=>!!root.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  let track=null,playRequest=0;
   let session=null,renderer=null,position=0,raf=0,revision=0,job=null,file=null,fileUrl="";
   let order=[],lines=[],images=new Map();
   const valid=()=>!!session?.valid()&&!panel.hidden;
   const active=ticket=>ticket===revision&&valid();
-  const compatible=()=>Film.formats(canvas).length>0;
+  const audible=()=>sound.value!=="none"&&Sound?.available;
+  const compatible=()=>Film.formats(canvas,audible()).length>0;
+  function soundtrack(){
+   if(!audible())return null;
+   if(!track)track=Sound.open(sound.value,renderer,Film.DURATION);
+   return track;
+  }
+  function quiet(){
+   track?.close();track=null;
+  }
   const tell=message=>{if(status.textContent!==message)status.textContent=message};
   function tick(ms){
    position=Math.min(Film.DURATION,Math.max(0,ms));time.value=String(position);
@@ -22,7 +34,7 @@
    time.setAttribute("aria-valuetext",Math.floor(position/1000)+" secondes sur 20");
   }
   function pause(){
-   cancelAnimationFrame(raf);raf=0;
+   playRequest++;track?.stop();cancelAnimationFrame(raf);raf=0;
    play.setAttribute("aria-label","Lire le film");play.removeAttribute("data-playing");
   }
   function clearFile(){
@@ -31,13 +43,29 @@
   }
   function lock(){
    const busy=!!job;
-   play.disabled=time.disabled=busy||!renderer;
-   edit.disabled=dates.disabled=busy;
+   play.disabled=time.disabled=expand.disabled=busy||!renderer;
+   edit.disabled=dates.disabled=style.disabled=busy;
+   sound.disabled=busy||!Sound?.available;
    make.disabled=!renderer||(!busy&&!compatible());
    make.textContent=busy?"Annuler la création":"Créer le film";
   }
+  function theater(on){
+   if(on)dialog.dataset.theater="";
+   else delete dialog.dataset.theater;
+   expand.setAttribute("aria-pressed",String(on));
+   expand.setAttribute("aria-label",on?"Réduire le film":"Agrandir le film");
+   dialog.scrollTop=0;
+  }
+  expand.onclick=()=>{
+   if(valid()&&!job&&renderer)theater(!dialog.hasAttribute("data-theater"));
+  };
+  dialog.addEventListener("cancel",e=>{
+   if(!dialog.hasAttribute("data-theater"))return;
+   e.preventDefault();theater(false);expand.focus({preventScroll:true});
+  });
+  canvas.onclick=()=>{if(renderer&&!job&&valid())play.click()};
   function release(){
-   revision++;pause();job?.abort();job=null;
+   revision++;pause();job?.abort();job=null;quiet();theater(false);
    renderer?.dispose();renderer=null;canvas.width=canvas.height=0;
    clearFile();lock();tick(0);
   }
@@ -56,6 +84,7 @@
   }
   function reset(){
    leave();session=null;order=[];lines=[];dates.checked=false;tab.hidden=true;
+   style.value=root.BEAM_TRIP_CINEMA?"cinema":"book";sound.value="none";
   }
   function configure(options){
    reset();session=options;tab.hidden=options.count<2;
@@ -78,9 +107,10 @@
    return request;
   }
   function ready(){
-   tell(order.length+" photos · 20 s · Sans son"+(compatible()?"":" · Aperçu uniquement sur ce navigateur"));
+   const hint=compatible()?"":audible()?" · Aperçu uniquement. Choisissez « Sans son » pour exporter.":" · Aperçu uniquement sur ce navigateur";
+   tell(order.length+" photos · 20 s"+hint);
   }
-  async function preview(autoPlay=false){
+  async function preview(autoPlay=false,at=0){
    if(!valid())return;
    release();editor(false);
    const ticket=revision;
@@ -90,8 +120,8 @@
     if(!active(ticket))return;
     const {country,cities,dates:period}=session.fields;
     renderer=Film.painter(canvas,{photos,lines:order.map(i=>lines[i]||""),place:cities||country,
-     country,dates:period,showDates:dates.checked},()=>document.createElement("canvas"));
-    renderer.paint(0);lock();ready();
+     country,dates:period,showDates:dates.checked,style:style.value,still:reduced()},()=>document.createElement("canvas"));
+    tick(at);renderer.paint(position);lock();ready();
     if(autoPlay&&!document.hidden)play.click();
    }catch{
     if(!active(ticket))return;
@@ -104,12 +134,34 @@
    void preview(autoPlay);
   }
   tab.onclick=choose;
-  dates.onchange=()=>{if(!job)void preview()};
-  play.onclick=()=>{
+  dates.onchange=style.onchange=()=>{
+   if(!job&&valid())void preview(!!raf,position);
+  };
+  sound.onchange=()=>{
+   if(job||!valid()||!renderer)return;
+   const resume=!!raf;pause();quiet();clearFile();lock();ready();
+   if(resume)play.click();
+  };
+  play.onclick=async()=>{
    if(!renderer||job||!valid())return;
-   if(raf){pause();return}
-   const start=performance.now()-(position>=Film.DURATION?0:position);
-   const ticket=revision;
+   if(play.hasAttribute("data-playing")){pause();return}
+   const ticket=revision,request=++playRequest;
+   play.dataset.playing="";play.setAttribute("aria-label","Mettre en pause");
+   if(position>=Film.DURATION){tick(0);renderer.paint(0)}
+   if(audible()){
+    try{
+     const playing=soundtrack();
+     await playing.resume();
+     if(request!==playRequest||!active(ticket)||document.hidden)return;
+     playing.start(position,false);
+    }catch{
+     if(request===playRequest&&active(ticket)){
+      pause();quiet();theater(false);tell("Son indisponible. Réessayez ou choisissez « Sans son ».");
+     }
+     return;
+    }
+   }
+   const start=performance.now()-position;
    function frame(now){
     if(!active(ticket)||document.hidden){pause();return}
     const ms=now-start;
@@ -119,7 +171,6 @@
     if(ms>=Film.DURATION)pause();
     else raf=requestAnimationFrame(frame);
    }
-   play.dataset.playing="";play.setAttribute("aria-label","Mettre en pause");
    raf=requestAnimationFrame(frame);
   };
   time.oninput=()=>{
@@ -191,7 +242,13 @@
    pause();job=new AbortController();lock();
    const ticket=revision;
    try{
-    const result=await Film.record(canvas,renderer,{signal:job.signal,onTick:p=>{
+    const output=soundtrack();
+    if(output){
+     await output.resume();
+     if(!active(ticket))return;
+     if(job.signal.aborted)throw new DOMException("Annulé","AbortError");
+    }
+    const result=await Film.record(canvas,renderer,{signal:job.signal,sound:output,onTick:p=>{
      if(!active(ticket)){job?.abort();return}
      tick(p*Film.DURATION);
      const seconds=Math.ceil((1-p)*20);
@@ -206,10 +263,11 @@
    }catch(error){
     if(!active(ticket))return;
     clearFile();
-    tell(error?.name==="AbortError"?"Création interrompue. Vous pouvez réessayer.":"Création impossible. Essayez un autre navigateur ou partagez une carte.");
+    tell(error?.name==="AbortError"||job?.signal.aborted?"Création interrompue. Vous pouvez réessayer.":
+     audible()?"Création avec son impossible. Essayez « Sans son ».":"Création impossible. Essayez un autre navigateur ou partagez une carte.");
    }finally{
     if(ticket===revision){
-     job=null;lock();
+     job=null;quiet();lock();
      if(valid()){tick(0);renderer.paint(0)}
     }
    }

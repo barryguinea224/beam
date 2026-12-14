@@ -1,7 +1,8 @@
-// J’y étais · Six vues. A silent, device-only film. Receives decoded pixels,
+// J’y étais · Six vues. A device-only film. Receives decoded pixels,
 // public place names and newly typed lines, never an album record or private URL.
 (function(root){
  "use strict";
+ const Cinema=root?.BEAM_TRIP_CINEMA||(typeof require==="function"?require("./trip-cinema.js"):null);
  const W=720,H=1280,FPS=24,DURATION=20000,MAX=6;
  const INK="#123f35",PAPER="#fcf8ed",GOLD="#f8c875",RUST="#934726";
  const SERIF='Georgia, "Times New Roman", serif', SANS='Poppins, system-ui, sans-serif';
@@ -15,7 +16,7 @@
   ctx.font=(italic?"italic ":"")+(serif?"400 ":"600 ")+size+"px "+(serif?SERIF:SANS);
  }
  // Fit whole words first, then break a single very long word safely.
- function fit(ctx,value,width,maxSize,minSize,maxLines,italic){
+ function fit(ctx,value,width,maxSize,minSize,maxLines,italic,height=Infinity){
   const text=clean(value);
   for(let size=maxSize;size>=minSize;size-=2){
    font(ctx,size,true,italic);
@@ -31,7 +32,7 @@
     }
    }
    if(line)lines.push(line);
-   if(lines.length<=maxLines||size-2<minSize){
+   if((lines.length<=maxLines&&size*((lines.length-1)*1.08+.82)<=height)||size-2<minSize){
     if(lines.length>maxLines){
      const chars=Array.from(lines[maxLines-1]);
      while(chars.length&&ctx.measureText(chars.join("")+"…").width>width)chars.pop();
@@ -132,6 +133,9 @@
   const n=film.photos.length;
   if(n<2||n>MAX)throw Error("Sélectionnez de 2 à 6 photos.");
   canvas.width=W;canvas.height=H;
+  if(film.style==="cinema"&&Cinema){
+   return Cinema.cinema(canvas,film,makeCanvas,{duration:DURATION,fit,font});
+  }
   const ctx=canvas.getContext("2d",{alpha:false});
   if(!ctx)throw Error("Aperçu indisponible");
   let buffer=null;
@@ -147,17 +151,20 @@
     ctx.drawImage(buffer,0,0);ctx.globalAlpha=1;
    }
   }
-  return {paint,dispose(){if(buffer){buffer.width=buffer.height=0;buffer=null}}};
+  const cues=film.photos.slice(1).map((_,i)=>(i+1)*length);
+  return {paint,cues,dispose(){if(buffer){buffer.width=buffer.height=0;buffer=null}}};
  }
  const codecs=["video/mp4;codecs=avc1.42E01F","video/mp4;codecs=avc1.42001f","video/mp4",
   "video/webm;codecs=vp8","video/webm"];
- function formats(canvas){
+ const soundCodecs=["video/mp4;codecs=avc1.42E01F,mp4a.40.2","video/mp4;codecs=avc1,mp4a.40.2",
+  "video/webm;codecs=vp8,opus","video/webm;codecs=vp9,opus","video/mp4;codecs=avc1.42E01F,opus"];
+ function formats(canvas,audio=false){
   if(!root?.MediaRecorder?.isTypeSupported||!canvas.captureStream)return [];
-  return codecs.filter(m=>{try{return root.MediaRecorder.isTypeSupported(m)}catch{return false}});
+  return (audio?soundCodecs:codecs).filter(m=>{try{return root.MediaRecorder.isTypeSupported(m)}catch{return false}});
  }
- // No microphone, audio track, upload or persistent cache. Stop the stream on
+ // Only the chosen synthesized soundtrack can be added. Stop the stream on
  // every exit path, including cancellation, backgrounding and codec errors.
- function record(canvas,renderer,{signal,onTick}){
+ function record(canvas,renderer,{signal,onTick,sound=null}){
   return new Promise((resolve,reject)=>{
    let stream,recorder,raf=0,timer=0,ended=false,started=0,previous=-100;
    const parts=[];
@@ -169,6 +176,7 @@
      recorder.onstop=recorder.onerror=recorder.ondataavailable=null;
      try{if(recorder.state!=="inactive")recorder.stop()}catch{}
     }
+    sound?.stop();
     stream?.getTracks().forEach(track=>track.stop());
     if(error){reject(error);return}
     const type=(parts[0]?.type||recorder.mimeType).split(";")[0];
@@ -194,7 +202,8 @@
    try{
     renderer.paint(0);
     stream=canvas.captureStream(FPS);
-    for(const mimeType of formats(canvas)){
+    if(sound)stream.addTrack(sound.capture());
+    for(const mimeType of formats(canvas,!!sound)){
      try{
       recorder=new root.MediaRecorder(stream,{mimeType,videoBitsPerSecond:2800000});
       recorder.ondataavailable=e=>{if(e.data?.size)parts.push(e.data)};
@@ -204,6 +213,7 @@
      }catch{recorder=null}
     }
     if(!recorder)throw Error("Format indisponible");
+    sound?.start(0,true);
     started=root.performance.now();
     timer=root.setTimeout(()=>finish(Error("Délai dépassé")),DURATION+7000);
     frame(started);
