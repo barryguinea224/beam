@@ -79,6 +79,9 @@
    when.className="memoryWhen";
    when.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3.4 10A9 9 0 1 1 5 18M12 7v5l3 2"/></svg>';
    when.append(label);
+   when.insertAdjacentHTML("beforeend",'<svg class="memoryFlight" aria-hidden="true" viewBox="0 0 86 22">'+
+    '<path d="M2 16C22 17 27 3 41 4S46 21 39 16 51 5 65 11" stroke-width="1.25" stroke-dasharray="2 3"/>'+
+    '<path fill="currentColor" stroke="none" d="m67 11 4 1 11-5q4-1 2 2l-6 4-2 7-2 1 .1-6-4 1-4-4ZM72 11l-5-5 2-1 8 4Z"/></svg>');
    card.querySelector(".journeyMedia").prepend(when);
    const tools=list.ownerDocument.createElement("div");
    tools.className="memoryTools";

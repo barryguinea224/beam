@@ -81,7 +81,7 @@ function box(){
   querySelectorAll(){return []}
  };
 }
-const ids=['#modal','#tripDetailModal','#detailTitle','#detailCountryTitle','#detailCountryBadge',
+const ids=['#modal','#tripDetailModal','#detailTitle','#detailCountryTitle','#detailCountryBadge','#detailStampYear',
  '#detailIntro','#detailFacts','#detailNote','#detailNoteToggle','#detailNoteDate','#detailNoteSection','#detailActivitiesSection','#detailStopsSection',
  '#detailScrollBack','#detailScrollHeader','#detailScrollTitle','#detailPhotoTotal','#detailHero','#detailGalleryCount','#detailShare','#detailShareHelp','#detailShareDialog','#detailShareSend',
  '#slideContext','#slideShare','#shareCard','#shareStory','#shareDates',
@@ -155,6 +155,7 @@ async function main(){
  await new Promise(setImmediate);
  assert.equal(els['#tripDetailModal'].classList.contains('open'),true);
  assert.equal(els['#detailCountryTitle'].textContent,'Paris');
+ assert.equal(els['#detailStampYear'].textContent,'2026');
  assert.equal(els['#detailTitle'].hidden,true);
  assert.match(els['#detailFacts'].innerHTML,/11 jours/);
  assert.equal(els['#detailLoyaltyHint'].textContent,'Pensez à donner votre numéro Flying Blue à la réservation.');

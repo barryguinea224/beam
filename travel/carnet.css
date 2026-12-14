@@ -32,6 +32,8 @@
  --jy-on-green:var(--jy-color-on-dark);--jy-on-green-muted:var(--jy-color-on-dark-muted);--jy-on-green-line:var(--jy-color-on-dark-line);
 
  /* ---- Typographie : Poppins (titres, chiffres) et police du système (texte) ---- */
+ --jy-paper:#fcfbf7;
+ --jy-display:Georgia,"Times New Roman",serif;
  --jy-font-title:Poppins,system-ui,sans-serif;
  --jy-font-text:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
  --jy-text-xs:12px;   /* informations très secondaires (minimum) */
@@ -574,7 +576,7 @@ html.travelOfflinePreview #secondaryActions>#printJournal,html.travelOfflinePrev
  #app>.w[data-mobile-view] #trips .journeyFlagFallback{
   position:absolute;inset:0 0 auto;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:12px;
  }
- #app>.w[data-mobile-view="home"] #trips .journeyMedia{padding-top:calc(125% + 8px)}
+ #app>.w[data-mobile-view="home"] #trips .journeyMedia{padding-top:calc(125% + 10px)}
  #app>.w[data-mobile-view="home"] #trips .journeyBackdrop,
  #app>.w[data-mobile-view="home"] #trips .journeyFlagFallback{aspect-ratio:4/5}
  #app>.w[data-mobile-view] #trips .journeyFlagLine{
@@ -615,8 +617,10 @@ html.travelOfflinePreview #secondaryActions>#printJournal,html.travelOfflinePrev
 /* P3 — finish the native navigation without introducing new account state. */
 #mobileProfileMenu,#mobileMapStats{display:none}
 @media(max-width:899px){
- #app>.w[data-mobile-view="home"]{--jy-gutter:12px;--jy-section:16px}
- #app>.w[data-mobile-view="home"] #trips .completedTripsList{gap:20px 12px}
+ #app>.w[data-mobile-view="home"]{
+  --jy-gutter:clamp(12px,4vw,24px);--jy-section:16px;--jy-color-bg:var(--jy-paper);
+ }
+ #app>.w[data-mobile-view="home"] #trips .completedTripsList{gap:24px 14px}
  #app>.w[data-mobile-view="home"] #trips .journeyTrip:only-child{grid-column:1/-1}
  #app>.w[data-mobile-view="home"] #trips .journeyTrip:only-child .journeyMedia{padding-top:calc(min(125%,52svh) + 12px)}
  #app>.w[data-mobile-view="home"] #trips .journeyTrip:only-child :is(.journeyBackdrop,.journeyFlagFallback){max-height:52svh}
@@ -836,46 +840,31 @@ html:has(#tripFinder[open]){overflow:hidden}
  #tripFinder #finderStatus{padding-block:var(--jy-s2);font-size:16px}
 }
 
-/* Open odd collections with a full-width cover. The next two memories
-   remain side by side, with the same reading and keyboard order. */
+/* One existing photo opens the notebook. The list and the map keep their own order. */
+.memoryAnnouncement{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
 @media(max-width:899px){
- #app>.w[data-mobile-view="home"] #trips .completedTripsList>.journeyTrip:is(:where(:first-child:nth-last-child(odd):not(:only-child)),.memoryLead){
-  grid-column:1/-1;
+ #app>.w[data-mobile-view="home"] #trips .completedTripsList>.journeyTrip.memoryLead:first-child{
+  --memory-inset:clamp(14px,4.6vw,22px);grid-column:1/-1;
   & .journeyMedia{
-   display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;
-   min-height:clamp(254px,82vw,46svh);padding:70px 18px 17px;gap:6px;overflow:hidden;
-   border-radius:14px;background:#123f35!important;isolation:isolate;
+   display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;
+   min-height:clamp(302px,94vw,51svh);padding:var(--memory-inset) var(--memory-inset) 76px;
+   border-radius:14px;overflow:hidden;background:#123f35!important;isolation:isolate;
   }
   & .journeyMedia :is(.journeyBackdrop,.journeyFlagFallback){
    position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;max-height:none;object-fit:cover;
   }
   & .journeyMedia::after{
    content:"";display:block;position:absolute;inset:0;z-index:1;
-   background:linear-gradient(180deg,transparent 15%,rgba(6,30,25,.09) 32%,rgba(7,32,28,.89) 100%)!important;
+   background:linear-gradient(180deg,rgba(3,26,24,.75),rgba(3,24,23,.03) 27%,rgba(5,22,20,.26) 42%,rgba(4,23,21,.8) 76%,#071e1ce8)!important;
   }
   & .journeyFlagLine,& .journeyContent,& .journeyMedia>.journeyStatus{position:relative!important;inset:auto;z-index:2}
   & .journeyMedia .journeyCode,& .journeyContent :is(.journeyFooter,.journeyCities){color:#fff!important;font-size:13px!important}
   & .journeyContent{width:100%;padding:0!important;gap:6px!important}
   & .journeyContent .journeyCountry,&[data-title-is-country="true"] .journeyFlagLine .journeyCode{
-   color:#fffaf0!important;font:400 clamp(28px,8vw,40px)/1.08 Georgia,"Times New Roman",serif!important;
+   color:#fffaf0!important;font:400 clamp(28px,8vw,40px)/1.08 var(--jy-display)!important;
    text-wrap:balance;overflow-wrap:anywhere;
   }
   & .journeyMedia>.journeyStatus{color:#fff!important}
- }
-}
-
-/* One existing photo opens the notebook. The list and the map keep their own order. */
-.memoryAnnouncement{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
-@media(max-width:899px){
- #app>.w[data-mobile-view="home"] #trips .completedTripsList>.journeyTrip.memoryLead:first-child{
-  --memory-inset:clamp(14px,4.6vw,22px);
-  & .journeyMedia{
-   min-height:clamp(302px,94vw,51svh);padding:var(--memory-inset) var(--memory-inset) 76px;
-   justify-content:flex-start;gap:6px;
-  }
-  & .journeyMedia::after{
-   background:linear-gradient(180deg,rgba(3,26,24,.75),rgba(3,24,23,.03) 27%,rgba(5,22,20,.26) 42%,rgba(4,23,21,.8) 76%,#071e1ce8)!important;
-  }
   & .journeyMedia:has(>.journeyBackdrop:not([data-is-private="true"]))::before{
    inset:49px auto auto var(--memory-inset);background:#0a211ed9;
   }
@@ -892,6 +881,7 @@ html:has(#tripFinder[open]){overflow:hidden}
    width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linejoin:round;stroke-linecap:round;
   }
   & .memoryWhen svg{width:20px;height:20px;color:#ffe3a7}
+  & .memoryWhen svg.memoryFlight{display:none}
   & .memoryTools{
    position:absolute;inset:auto var(--memory-inset) 15px;display:flex;align-items:center;justify-content:space-between;gap:8px;
    pointer-events:none;
@@ -915,9 +905,12 @@ html:has(#tripFinder[open]){overflow:hidden}
    & .journeyMedia{min-height:0;padding:0 0 65px;gap:0}
    & .journeyMedia::after,& .journeyMedia .journeyFlagFallback{display:none}
    & .journeyMedia .memoryWhen{
-    order:-2;margin:0;padding:10px var(--memory-inset);font-size:13px;line-height:18px;text-shadow:none;
+    order:-2;margin:0;width:100%;padding:10px var(--memory-inset);font-size:13px;line-height:18px;text-shadow:none;
    }
    & .memoryWhen svg{width:17px;height:17px}
+   & .memoryWhen svg.memoryFlight{
+    display:block;flex:0 1 76px;width:76px;min-width:0;height:18px;margin-left:auto;color:#edd097;
+   }
    & .journeyMedia .journeyBackdrop{
     order:-1;position:relative;inset:auto;flex:none;width:100%;height:auto;
     min-height:104px;max-height:clamp(160px,min(92vw,100svh - 440px),390px);
@@ -936,11 +929,19 @@ html:has(#tripFinder[open]){overflow:hidden}
    & .memoryTools{bottom:11px}
   }
  }
- /* After a wide lead, an unpaired final memory has a landscape crop. */
- #app>.w[data-mobile-view="home"] #trips .memoryLead~.journeyTrip:last-child:nth-child(even){
+ /* Give unpaired entries the width of a spread without enlarging a small file. */
+ #app>.w[data-mobile-view="home"] #trips .completedTripsList>.journeyTrip:not(.memoryLead):is(:first-child:nth-last-child(odd),.memoryLead~:last-child:nth-child(even)){
   grid-column:1/-1;
-  & .journeyMedia{padding-top:calc(56.25% + 8px)}
-  & :is(.journeyBackdrop,.journeyFlagFallback){aspect-ratio:16/9}
+  &:not(:only-child) .journeyMedia{padding-top:calc(56.25% + 10px)}
+  &:not(:only-child) :is(.journeyBackdrop,.journeyFlagFallback){aspect-ratio:16/9}
+  & .journeyMedia:has(>.journeyBackdrop[data-is-private="true"]){
+   padding-top:0;
+   & .journeyFlagFallback{display:none}
+   & .journeyBackdrop{
+    position:relative;inset:auto;display:block;width:100%;height:auto;max-height:52svh;
+    aspect-ratio:auto;object-fit:scale-down;margin-bottom:10px;background:#102f29;
+   }
+  }
  }
 }
 @media(max-width:359px){
@@ -948,6 +949,47 @@ html:has(#tripFinder[open]){overflow:hidden}
   & .memoryTools .memoryStart{font-size:13px;padding-inline:10px}
   & .memoryTools .memoryNext{font-size:12px;gap:5px}
   & .memoryWhen{margin-bottom:78px}
+ }
+}
+
+/* The cover and the smaller prints share the same paper and title face. */
+@media(max-width:899px){
+ #app>.w[data-mobile-view="home"]:has(#travelHero:not(.hidden))>#mobileHomeBrand{
+  background:var(--jy-paper);border-bottom:1px solid #e8e7de;
+ }
+ #app>.w[data-mobile-view="home"]{
+  & #mobileHomeBrand>img{max-height:39px;max-width:118px}
+  & #mobileNavProfile{gap:10px;padding-right:3px}
+  & #mobileProfileAvatar{width:32px;height:32px;box-shadow:0 0 0 2px var(--jy-paper),0 0 0 3px #c6ac7a}
+  & #mobileFindTrip{margin-right:9px}
+  & #mobileMemoriesBar{padding-top:5px}
+  & #mobileHomeHeading{
+   font:400 clamp(26px,7.5vw,34px)/1.15 var(--jy-display);color:#123f35;letter-spacing:-.035em;
+  }
+  & #mobileAllTrips{gap:6px;font-weight:600}
+  & #mobileAllTrips svg{width:17px;height:17px}
+  & #trips .completedTripsList>.journeyTrip:not(.memoryLead){
+   & .journeyContent{gap:4px!important;padding-top:5px!important}
+   & .journeyFlagLine .journeyFlag{width:17px!important;height:13px!important}
+   & .journeyFlagLine .journeyCode{color:#52685e!important;font-size:12px!important;font-weight:600!important}
+   & .journeyContent .journeyCountry,&[data-title-is-country="true"] .journeyFlagLine .journeyCode{
+    font:400 clamp(19px,5.35vw,25px)/1.13 var(--jy-display)!important;
+    color:#133f35!important;letter-spacing:-.02em!important;text-wrap:pretty;
+   }
+   & .journeyContent .journeyCities{font-size:13px!important;color:#425d51!important}
+   & .journeyContent .journeyFooter{color:var(--jy-color-text-muted)!important;font-variant-numeric:tabular-nums}
+   & .journeyContent :is(.journeyCountry,.journeyCities){overflow-wrap:anywhere}
+   &[data-title-is-country="true"] .journeyContent .journeyCountry{display:none}
+   & .journeyMedia :is(.journeyBackdrop,.journeyFlagFallback){border-radius:9px}
+  }
+ }
+ #app:has(>.w[data-mobile-view="home"]) #mobileTravelNav:not([hidden]){
+  background:var(--jy-paper);border-color:var(--jy-color-line);
+  & button[aria-current="page"]{position:relative;color:#123f35}
+  & button[aria-current="page"]::before{
+   content:"";position:absolute;top:-7px;width:32px;height:3px;border-radius:0 0 4px 4px;background:#a77c3a;
+  }
+  & #mobileNavAdd svg{width:36px;height:36px;background:#123f35}
  }
 }
 

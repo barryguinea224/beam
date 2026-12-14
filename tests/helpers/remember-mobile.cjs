@@ -36,6 +36,61 @@ async function checkPictures(page,shot){
   await shot(name);
  }
 }
+// Assemble a separate fictional album. Always run the layout checks, with or
+// without the optional local photos used to review the page visually.
+async function checkAlbum(page,shot){
+ const route=/fixture\.invalid\/.*journal-([1-4])\.webp/;
+ if(process.env.CINEMA_FIXTURES){
+  const pictures=await Promise.all([1,3,6,2].map(n=>require("node:fs/promises").readFile(
+   require("node:path").join(process.env.CINEMA_FIXTURES,"kassa-cine-"+n+".jpg"),"base64")));
+  const files=await page.evaluate(inputs=>Promise.all(inputs.map(async(base64,i)=>{
+   const src=new Image();src.src="data:image/jpeg;base64,"+base64;await src.decode();
+   const c=document.createElement("canvas");c.width=i===3?320:512;c.height=i===0?316:512;
+   c.getContext("2d").drawImage(src,(c.width-512)/2,(c.height-512)/2);
+   return c.toDataURL("image/webp",.92).split(",")[1];
+  })),pictures);
+  await page.route(route,r=>r.fulfill({contentType:"image/webp",body:Buffer.from(files[Number(r.request().url().match(route)[1])-1],"base64"),
+   headers:{"Access-Control-Allow-Origin":"*"}}));
+ }
+ await page.evaluate(()=>{
+  const sample=trips[0],mock=window.__premiumFixture;
+  const day=(n,title,cities,start,end=start)=>({...sample,id:"22222222-3333-4444-8888-"+String(n).padStart(12,"0"),
+   title,cities,entry_date:start,exit_date:end,duration_days:n===1?4:1,is_domestic:true,country_code:"GN",
+   cover_media_id:null,airline:null,hotel:null,companions:null,stops:[],
+   note:"Au retour, on a coupé le moteur. Pendant une minute, on n’a entendu que les vagues contre la pirogue."});
+  trips=[day(1,"",["Conakry","Kassa"],"2025-12-12","2025-12-15"),
+   day(2,"Déjeuner sur le sable",["Île de Room"],"2026-08-08"),
+   day(3,"La dernière pirogue",["Boulbinet"],"2026-03-02")];
+  mock.activities.length=0;
+  mock.photos.splice(0,mock.photos.length,...[1,2,3,4].map((n,i)=>({
+   id:"55555555-6666-4777-8888-"+String(n).padStart(12,"0"),user_id:user.id,
+   trip_id:trips[i%3].id,width:n===4?320:512,height:n===1?316:512,storage_path:"fictional/journal-"+n+".webp"
+  })));
+  render();window.scrollTo(0,0);
+ });
+ await page.waitForFunction(()=>[...document.querySelectorAll('#trips img[data-is-private="true"]')].filter(im=>im.complete&&im.naturalWidth).length===3,null,{timeout:6000});
+ await shot("carnet");
+ for(const long of [false,true]){
+  if(long)await page.evaluate(()=>{
+   trips[0].title="Le jour où nous avons fait le tour de l’île en pirogue";
+   trips[0].cover_media_id=window.__premiumFixture.photos[3].id;
+  });
+  await page.locator(".memoryLead .tripOpen").click({timeout:5000});
+  await page.waitForFunction(()=>document.querySelector("#detailPhotos .detailPhoto:first-child img")?.naturalWidth>0,null,{timeout:5000});
+  const geometry=await page.locator("#detailSheet").evaluate(sheet=>{
+   const q=s=>sheet.querySelector(s),rect=s=>q(s).getBoundingClientRect();
+   const photo="#detailPhotos .detailPhoto:first-child img",r=rect(photo);
+   return [getComputedStyle(q(photo)).objectFit,rect("#detailIntro").bottom<=r.top,
+    r.bottom<=rect("#detailCountryTitle").top,rect(".albumStamp").bottom<rect("#detailShare").top,
+    rect("#detailShare").bottom<=innerHeight+1,sheet.scrollWidth<=sheet.clientWidth+1,
+    q("#detailStampYear").textContent,q("#detailCountryTitle").classList.contains("longTitle")];
+  });
+  await shot(long?"recit-long":"recit");
+  assert.deepEqual(geometry,["scale-down",true,true,true,true,true,"2025",long]);
+  await page.locator("#detailClose").click({timeout:5000});
+ }
+ if(process.env.CINEMA_FIXTURES)await page.unroute(route);
+}
 async function exerciseRemember(page,dir,width){
  const at=s=>page.locator(s),click=s=>at(s).click({timeout:5500});
  const shot=label=>page.screenshot({path:dir+"/souvenir-"+label+"-"+width+".png",animations:"disabled"});
@@ -45,6 +100,7 @@ async function exerciseRemember(page,dir,width){
  const snap=()=>page.evaluate(()=>[location.href,JSON.stringify(localStorage),JSON.stringify(sessionStorage)]);
  await page.clock.setFixedTime(new Date("2026-12-14T12:00:00Z"));
  await page.setViewportSize({width,height:width===320?568:800});
+ await checkAlbum(page,shot);
  await page.evaluate(()=>{
   const day=(n,title,city,date)=>({
    ...trips[0],id:"aaaaaaaa-bbbb-4ccc-8ddd-"+String(n).padStart(12,"0"),

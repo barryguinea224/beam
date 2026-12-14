@@ -566,26 +566,40 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
   <div id="detailSheet" class="sheet detailSheet" tabindex="-1">
     <div id="detailScrollHeader" hidden><button id="detailScrollBack" type="button" aria-label="Retour au carnet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><span id="detailScrollTitle"></span></div>
     <section class="detailHero" aria-label="Couverture du voyage">
+      <div class="detailHeroControls">
+        <button id="detailClose" type="button" aria-label="Retour au carnet"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>Retour</button>
+        <p id="detailIntro" class="detailIntro">Dates du voyage</p>
+      </div>
       <div id="detailPhotos" class="detailGallery" aria-live="polite"></div>
-      <div class="detailHeroControls"><button id="detailClose" type="button" aria-label="Fermer la fiche">←</button></div>
       <span id="detailGalleryCount" role="status" aria-live="polite" hidden></span>
       <header class="detailHeading">
+        <svg class="albumStamp" viewBox="0 0 104 104" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <defs><path id="albumStampArc" d="M18 53a34 34 0 0 1 68 0"/></defs>
+          <circle cx="52" cy="52" r="48" stroke-width="2.2" stroke-dasharray="107 1.2 34 .8 66 1.8 64 1 27"/>
+          <circle cx="52" cy="52" r="44.5" stroke-width="1"/>
+          <g stroke="none" fill="currentColor" text-anchor="middle" font-weight="700" font-size="12.5" letter-spacing="2">
+            <text><textPath href="#albumStampArc" startOffset="50%">J’Y ÉTAIS</textPath></text>
+            <text id="detailStampYear" x="53" y="88"></text>
+            <path d="m18 44 1.4 4.6L24 50l-4.6 1.4L18 56l-1.4-4.6L12 50l4.6-1.4ZM86 44l1.4 4.6L92 50l-4.6 1.4L86 56l-1.4-4.6L80 50l4.6-1.4Z"/>
+          </g>
+          <path d="M14 63q5 14 17 20m59-20q-5 14-17 20M25 55h54M36 55a16 16 0 0 1 32 0M52 29v5m-12-2 2.5 4.4M31 41l4.3 2.5M64 32l-2.5 4.4M73 41l-4.3 2.5"/>
+          <path d="M26 61c9-6 17 6 26 0s17 6 26 0M31 67c7-5 14 5 21 0s14 5 21 0M39 73c5 3 9 1 13 0s8-3 13 0"/>
+        </svg>
         <span id="detailCountryBadge"></span>
         <h2 id="detailCountryTitle">Voyage</h2>
         <p id="detailTitle">Villes du voyage</p>
-        <p id="detailIntro" class="detailIntro">Dates du voyage</p>
         <p id="detailLifecycle" class="detailLifecycle hidden" role="status"></p>
       </header>
     </section>
     <div class="detailPrimaryActions" aria-label="Actions du voyage">
       <button id="detailSlideshowOpen" type="button" class="hidden" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg>Revivre</button>
       <button id="detailNoPhotoAdd" type="button" class="hidden">Ajouter une photo</button>
-      <button id="detailShare" type="button" aria-label="Partager un souvenir de ce voyage">Partager</button>
+      <button id="detailShare" type="button" aria-label="Partager un souvenir de ce voyage"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M6 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"/></svg>Partager</button>
       <p id="detailShareHelp" role="status" aria-live="polite"></p>
     </div>
     <div id="detailStats" class="albumStats" aria-label="Chiffres du voyage"></div>
     <section hidden id="detailNoteSection" class="detailSection" aria-labelledby="detailNoteTitle">
-      <h3 id="detailNoteTitle">Mon souvenir</h3>
+      <h3 id="detailNoteTitle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true"><path d="M3 21 15 9M6 18C5 12 10 3 21 3c0 4-1.5 7-3.5 9l-4 1.5 2.3.4C13 17 9 18 6 18Z"/></svg>Mon souvenir</h3>
       <div class="detailSouvenirCard">
         <p id="detailNote" class="detailNote detailSouvenirText is-clamped"></p>
         <button id="detailNoteToggle" type="button" aria-controls="detailNote" aria-expanded="false" hidden>Lire la suite</button>
@@ -2769,6 +2783,8 @@ function openTripDetail(id,memoryLabel=""){
  const country=countryName(trip.country_code),city=(trip.cities||[]).join(", ").trim();
  const cover=ALBUM?.coverHeading?.(trip,country)||{heading:country,subtitle:city,country:""};
  $("#detailCountryTitle").textContent=cover.heading;
+ $("#detailCountryTitle").classList.toggle("longTitle",cover.heading.length>14);
+ $("#detailStampYear").textContent=/^\d{4}-/.test(trip.entry_date)?trip.entry_date.slice(0,4):"BEAM";
  $("#detailTitle").textContent=cover.subtitle;
  $("#detailTitle").hidden=!cover.subtitle;
  const code=window.BEAM_VISUAL_CARDS.codeOf(trip.country_code),
