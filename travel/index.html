@@ -532,7 +532,8 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
   <input id="photos" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple aria-describedby="photoInfo photoUsage photoLoadStatus">
  </label>
  <p id="photoInfo" class="photoHelp">Photos privées · 15 max. · 8 Mo chacune<span class="drp-sr">. JPEG, PNG ou WebP uniquement. Les images sont converties en WebP sans données GPS avant l'envoi.</span></p>
- <p id="photoLoadStatus" class="photoHelp hidden" role="status" aria-live="polite"><span class="photoSpinner" aria-hidden="true"></span>Chargement de vos photos…</p><p id="photoUsage" class="photoHelp" role="status" aria-live="polite">0 / 15 photos enregistrées</p><div id="photoGallery" class="photoGrid" aria-label="Photos enregistrées et en attente"></div><p id="photoMessage" class="notice hidden" role="alert"></p><button id="photoRetry" type="button" class="btn ghost hidden">Réessayer</button></div>
+ <p id="photoLoadStatus" class="photoHelp hidden" role="status" aria-live="polite"><span class="photoSpinner" aria-hidden="true"></span>Chargement de vos photos…</p><p id="photoUsage" class="photoHelp" role="status" aria-live="polite">0 / 15 photos enregistrées</p><button type="button" id="photoOrganize" class="tripLink" aria-haspopup="dialog" hidden><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg>Organiser</button>
+ <p id="photoSelectionNote" class="photoHelp" role="status" hidden></p><div id="photoGallery" class="photoGrid" aria-label="Photos enregistrées et en attente"></div><p id="photoMessage" class="notice hidden" role="alert"></p><button id="photoRetry" type="button" class="btn ghost hidden">Réessayer</button></div>
 <button type="button" id="tripSkipPhoto" class="tripLink">Commencer sans photo</button>
 <div class="tripLocation">
  <div class="field"><label for="tripCities">Lieu ou ville</label><input name="cities" id="tripCities" required placeholder="Ex. Kassa, Labé ou Dakar"></div>
@@ -695,6 +696,32 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
   <p id="finderHint" hidden>Essayez une autre ville, le titre du voyage ou une année.</p>
  </div>
 </dialog>
+<dialog id="photoChoice" aria-labelledby="photoChoiceTitle" aria-describedby="choiceHelp">
+ <header>
+  <h2 id="photoChoiceTitle">Ma sélection</h2>
+  <button type="button" id="choiceCancel" autofocus>Annuler</button>
+ </header>
+ <div class="choiceViewer">
+  <img id="choiceImage" alt="Photo sélectionnée pour l’aperçu">
+  <span id="choiceError" hidden>Aperçu indisponible</span>
+  <button type="button" id="choicePrev" aria-label="Photo précédente"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+  <button type="button" id="choiceNext" aria-label="Photo suivante"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  <div class="choiceCaption">
+   <span id="choiceWhen"></span>
+   <button type="button" id="choiceFirst">Placer en premier</button>
+  </div>
+ </div>
+ <div class="choiceToolbar">
+  <strong id="choiceCount" role="status"></strong>
+  <button type="button" id="choiceAll">Tout décocher</button>
+ </div>
+ <p id="choiceHelp"></p>
+ <div id="choiceGrid" role="group" aria-label="Photos à ajouter"></div>
+ <footer>
+  <button type="button" id="choiceSort" hidden>Par date</button>
+  <button type="button" id="choiceOK">Valider</button>
+ </footer>
+</dialog>
 <dialog id="detailShareDialog" aria-labelledby="detailShareTitle">
  <header><h2 id="detailShareTitle">Partager un souvenir</h2>
   <button id="detailShareClose" type="button" aria-label="Fermer l’aperçu" autofocus>×</button>
@@ -773,7 +800,7 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
   <p id="photoActionStatus" role="status" aria-live="polite"></p>
  </section>
 </div>
-<script src="./vendor/supabase.umd.js"></script><script src="./config.js"></script><script src="./pwa.js"></script><script src="./access.js"></script><script src="./fr-accords.js"></script><script src="./photo-utils.js"></script><script src="./photo-upload.js"></script><script src="./avatar.js"></script><script src="./activity-durations.js"></script><script src="./trip-detail.js"></script><script src="./trip-album.js"></script><script src="./trip-share.js"></script><script src="./trip-film.js"></script><script src="./trip-film-panel.js"></script><script src="./loyalty-programs.js"></script><script src="./loyalty-ui.js"></script><script src="./visa-guide.js"></script><script src="./countries.js"></script><script src="./trip-stops.js"></script><script src="./day-excursions.js"></script><script src="./date-range-picker.js"></script><script src="./country-picker.js"></script><script src="./factual-pdf.js"></script><script src="./factual-pdf-file.js"></script><script src="./trip-lifecycle.js"></script><script src="./quick-trip.js"></script><script src="./continents.js"></script><script src="./trip-slideshow.js"></script><script src="./journal-stats.js"></script><script src="./dashboard-filters.js"></script><script src="./visual-cards.js"></script><script src="./trip-list.js"></script><script src="./profile-cover.js"></script><script src="./profile-cover-ui.js"></script><script src="./offline-store.js"></script><script src="./flight-connections.js"></script><script src="./printable-journal.js"></script><script src="./direct-book.js"></script><script src="./family-booklet.js"></script><script>
+<script src="./vendor/supabase.umd.js"></script><script src="./config.js"></script><script src="./pwa.js"></script><script src="./access.js"></script><script src="./fr-accords.js"></script><script src="./photo-utils.js"></script><script src="./photo-upload.js"></script><script src="./avatar.js"></script><script src="./activity-durations.js"></script><script src="./trip-detail.js"></script><script src="./trip-album.js"></script><script src="./trip-share.js"></script><script src="./trip-film.js"></script><script src="./trip-film-panel.js"></script><script src="./loyalty-programs.js"></script><script src="./loyalty-ui.js"></script><script src="./visa-guide.js"></script><script src="./countries.js"></script><script src="./trip-stops.js"></script><script src="./day-excursions.js"></script><script src="./date-range-picker.js"></script><script src="./country-picker.js"></script><script src="./factual-pdf.js"></script><script src="./factual-pdf-file.js"></script><script src="./trip-lifecycle.js"></script><script src="./quick-trip.js"></script><script src="./photo-selection.js"></script><script src="./continents.js"></script><script src="./trip-slideshow.js"></script><script src="./journal-stats.js"></script><script src="./dashboard-filters.js"></script><script src="./visual-cards.js"></script><script src="./trip-list.js"></script><script src="./profile-cover.js"></script><script src="./profile-cover-ui.js"></script><script src="./offline-store.js"></script><script src="./flight-connections.js"></script><script src="./printable-journal.js"></script><script src="./direct-book.js"></script><script src="./family-booklet.js"></script><script>
 const C=window.BEAM_TRAVEL_CONFIG||{},ok=C.supabaseUrl&&!C.supabaseUrl.includes("YOUR_")&&C.supabaseAnonKey&&!C.supabaseAnonKey.includes("YOUR_"),S=ok&&typeof supabase!=="undefined"?supabase.createClient(C.supabaseUrl,C.supabaseAnonKey):null,$=s=>document.querySelector(s);let user,trips=[],accountState="loading";
 const LOYALTY=window.BEAM_LOYALTY_UI?.init({supabase:S,user:()=>user,isActive:()=>accountState==="active",canWrite:()=>canWrite(),onChange:()=>renderLoyaltyHint()});
 function view(id){$("#auth").classList.add("hidden");$("#app").classList.add("hidden");$(id).classList.remove("hidden");if(id==="#auth"){resetFinder();showMobileTravelView("home",false)}document.title="J'y étais"}
@@ -1663,7 +1690,7 @@ document.addEventListener("keydown",e=>{
 function setAccountState(state){
  accountState=state;
  const active=state==="active";
- if(!active)resetFinder();
+ if(!active){resetFinder();if(window.BEAM_PHOTO_SELECTION)PHOTO_CHOOSER?.cancel()}
  $("#mobileTravelNav").hidden=!active;
  if(state==="deleting"||state==="unavailable")showMobileTravelView("home",false);
  for(const id of ["#travelHero","#filterAnchor","#travelMapPanel","#homeActions","#homeCountries","#moreActions","#travelPanels","#openAccount","#residencePanel","#myAccount"]){
@@ -2962,6 +2989,7 @@ $("#detailActivities").onclick=async e=>{
 };
 
 const PHOTO=window.BEAM_PHOTO;
+const PHOTO_CHOOSER=window.BEAM_PHOTO_SELECTION?.mount();
 let existingMedia=[],pendingPhotos=[],failedPhotoSelections=[],pendingPhotoId=0,photoSelecting=false,mediaReady=false,mediaError=false,mediaRequest=0,mediaBusy=false;
 
 function showPhotoMessage(text){const el=$("#photoMessage");el.textContent=text;el.classList.remove("hidden")}
@@ -2974,7 +3002,14 @@ function updatePhotoUsage(){
  if(mediaReady&&$("#tripForm").dataset?.mode==="create"&&!editingTripId){
   $("#photoUsage").textContent=FR.count(waiting,"photo")+" sur "+PHOTO.MAX_PHOTOS+" · Album privé";
  }else if(mediaReady)$("#photoUsage").textContent=FR.count(saved,"photo")+" "+FR.word(saved,"enregistrée","enregistrées")+" / "+PHOTO.MAX_PHOTOS+" · "+FR.count(waiting,"photo")+" en attente · "+FR.count(remaining,"place")+" "+FR.word(remaining,"disponible","disponibles");
- $("#photos").disabled=!mediaReady||mediaBusy||photoSelecting||savingTrip||remaining<=0||accountState!=="active"||!canWrite();
+ const blocked=!mediaReady||mediaBusy||photoSelecting||savingTrip||accountState!=="active"||!canWrite();
+ $("#photos").disabled=blocked||(remaining<=0&&(!PHOTO_CHOOSER||!waiting));
+ if(PHOTO_CHOOSER){
+  $("#photoOrganize").hidden=!mediaReady||waiting<2;
+  $("#photoOrganize").disabled=blocked;
+  if($("#tripForm").dataset?.mode==="create"&&!editingTripId&&waiting)
+   $("#tripPhotoLabel").textContent=remaining?"Ajouter":"Changer";
+ }
  $("#saveTrip").disabled=mediaBusy||photoSelecting||savingTrip||accountState!=="active"||!canWrite();
 }
 function photoPreview(row){
@@ -3033,7 +3068,7 @@ function removePendingPhoto(id){
  return true;
 }
 function resetPhotoUI(tripId){
- mediaRequest++;
+ mediaRequest++;PHOTO_CHOOSER?.cancel();selectionNotice();photoSelecting=false;
  for(const entry of pendingPhotos)URL.revokeObjectURL(entry.url);
  pendingPhotos=[];failedPhotoSelections=[];existingMedia=[];mediaReady=!tripId;mediaError=false;
  $("#photos").value="";$("#photoGallery").replaceChildren();$("#photoMessage").classList.add("hidden");
@@ -3077,45 +3112,106 @@ async function refreshMedia(tripId){
 $("#photoRetry").onclick=()=>{
  if(editingTripId&&mediaError&&!savingTrip)return refreshMedia(editingTripId);
 };
-$("#photos").onchange=async()=>{
- const input=$("#photos"),files=Array.from(input.files);
- input.value=""; // The picker may be reopened; the queued File objects are retained.
- if(!files.length)return;
- if(photoSelecting||savingTrip||mediaBusy||!canWrite())return;
+function selectionNotice(message=""){
+ if(!PHOTO_CHOOSER)return;
+ const note=$("#photoSelectionNote");note.hidden=!message;note.textContent=message;
+}
+async function chooseLocalPhotos(files,organize=false){
+ if(photoSelecting||savingTrip||mediaBusy||!canWrite()||(!organize&&!files.length))return;
+ const seq=mediaRequest,owner=user?.id;
+ const valid=()=>seq===mediaRequest&&owner===user?.id&&$("#modal").classList.contains("open")&&accountState==="active"&&canWrite();
  photoSelecting=true;updatePhotoUsage();
  $("#photoMessage").classList.add("hidden");
- const seq=mediaRequest;
+ const created=[],rejected=[];
+ let committed=false,reviewed=false,warning="";
+ function rejectFile(name,error){
+  if(error?.code==="PHOTO_INACCESSIBLE"||error?.name==="NotFoundError"||error?.name==="NotReadableError")
+   rejected.push({name:String(name||"Photo")});
+  else warning=PHOTO.message(error);
+ }
  try{
-   if(!mediaReady||accountState!=="active")throw new Error("Attendez que les photos du voyage soient chargées.");
-   if(existingMedia.length+pendingPhotos.length+files.length>PHOTO.MAX_PHOTOS)
-     throw new Error("15 photos maximum par voyage. Supprimez une photo ou sélectionnez-en moins.");
-   const added=[],rejected=[];
-   for(const file of files){
-     try{
-       await PHOTO.validateFile(file);
-       const copy=await PHOTO.snapshot(file);
-       await PHOTO.validateFile(copy);
-       const takenOn=$("#tripForm").dataset?.mode==="create"&&!editingTripId?
-        await window.BEAM_QUICK_TRIP.readDate(copy):"";
-       const url=URL.createObjectURL(copy);
-       added.push({id:String(++pendingPhotoId),file:copy,url,takenOn});
-     }catch(error){
-       if(error?.code==="PHOTO_INACCESSIBLE"||error?.name==="NotFoundError"||error?.name==="NotReadableError")
-         rejected.push({name:String(file?.name||"Photo")});
-       else showPhotoMessage(PHOTO.message(error));
-     }
+  if(!mediaReady||accountState!=="active")throw new Error("Attendez que les photos du voyage soient chargées.");
+  const limit=PHOTO.MAX_PHOTOS-existingMedia.length;
+  const full="15 photos maximum par voyage. Supprimez une photo ou sélectionnez-en moins.";
+  if(limit<1||(!PHOTO_CHOOSER&&pendingPhotos.length+files.length>limit))throw new Error(full);
+  if(files.length)selectionNotice("Lecture des photos…");
+  // A review is a transaction on the pending list. Until confirmation the
+  // existing objects, their previews and the original form are untouched.
+  const batch=PHOTO_CHOOSER?await window.BEAM_PHOTO_SELECTION.collect(files,pendingPhotos,PHOTO,valid):
+   {rows:[...pendingPhotos.map(entry=>({entry})),...files.map(file=>({file}))],failed:[],duplicates:0};
+  if(!batch||!valid())return;
+  for(const bad of batch.failed)rejectFile(bad.name,bad.error);
+  let rows=batch.rows;
+  const reviewing=organize||rows.length>limit;
+  if(reviewing){
+   for(const row of rows){
+    if(!valid())return;
+    row.stamp=row.entry?.stamp??await window.BEAM_QUICK_TRIP.readStamp(row.file);
    }
-   if(seq!==mediaRequest||!$("#modal").classList.contains("open")||accountState!=="active"){
-     for(const entry of added)URL.revokeObjectURL(entry.url);
-     return;
+   if(!valid())return;
+   selectionNotice();
+   reviewed=true;rows=await PHOTO_CHOOSER.open(rows,limit,valid);
+   if(!rows||!valid())return;
+   selectionNotice("Préparation de la sélection…");
+  }
+  if(rows.length>limit)throw new Error(full);
+  const next=[];
+  for(const row of rows){
+   if(!valid())return;
+   if(row.entry){next.push(row.entry);continue}
+   const {file}=row;
+   try{
+    if(!PHOTO_CHOOSER)await PHOTO.validateFile(file);
+    const copy=await PHOTO.snapshot(file);
+    await PHOTO.validateFile(copy);
+    const stamp=row.stamp??($("#tripForm").dataset?.mode==="create"&&!editingTripId?
+     await window.BEAM_QUICK_TRIP.readStamp(copy):undefined);
+    const takenOn=stamp?.slice(0,10)||"";
+    if(!valid())return;
+    const entry={id:String(++pendingPhotoId),file:copy,url:URL.createObjectURL(copy),stamp,takenOn};
+    created.push(entry);next.push(entry);
+   }catch(error){rejectFile(file.name,error)}
+  }
+  if(!valid())return;
+  if(reviewing&&next.length!==rows.length){
+   showPhotoMessage("Une photo est devenue inaccessible. Votre sélection précédente est intacte. Réessayez depuis la galerie.");
+   return;
+  }
+  for(const old of pendingPhotos)if(!next.includes(old))URL.revokeObjectURL(old.url);
+  pendingPhotos=next;committed=true;
+  if($("#tripForm").dataset?.mode==="create"&&!editingTripId){
+   quickTrip.photos(pendingPhotos);
+   if(overlapPending)showTripOverlap(overlapPending.payload,overlapPending.match);
+  }
+  failedPhotoSelections.push(...rejected);
+  renderPhotoGallery();
+  if(reviewing)$("#photoGallery").scrollLeft=0;
+  const n=batch.duplicates;
+  selectionNotice(n?n+(n===1?" doublon ignoré.":" doublons ignorés."):"");
+  if(rejected.length)showPhotoMessage(FR.count(rejected.length,"photo")+" "+FR.word(rejected.length,"inaccessible","inaccessibles")+". "+PHOTO.INACCESSIBLE);
+  else if(warning)showPhotoMessage(warning);
+ }catch(e){if(valid())showPhotoMessage(PHOTO.message(e))}
+ finally{
+  if(!committed){
+   for(const entry of created)URL.revokeObjectURL(entry.url);
+   if(seq===mediaRequest)selectionNotice();
+  }
+  if(seq===mediaRequest){
+   photoSelecting=false;updatePhotoUsage();
+   if(reviewed&&valid()){
+    const trigger=organize&&!$("#photoOrganize").hidden?$("#photoOrganize"):$("#photos");
+    trigger.focus({preventScroll:true});
    }
-   pendingPhotos.push(...added);
-   if($("#tripForm").dataset?.mode==="create"&&!editingTripId)quickTrip.photos(pendingPhotos);
-   failedPhotoSelections.push(...rejected);
-   renderPhotoGallery();
-   if(rejected.length)showPhotoMessage(FR.count(rejected.length,"photo")+" "+FR.word(rejected.length,"inaccessible","inaccessibles")+". "+PHOTO.INACCESSIBLE);
- }catch(e){showPhotoMessage(PHOTO.message(e))}
- finally{photoSelecting=false;updatePhotoUsage()}
+  }
+ }
+}
+$("#photos").onchange=()=>{
+ const input=$("#photos"),files=Array.from(input.files);
+ input.value=""; // Reopening the picker never forgets a prior selection.
+ return chooseLocalPhotos(files);
+};
+if(PHOTO_CHOOSER)$("#photoOrganize").onclick=()=>{
+ if(pendingPhotos.length>1)return chooseLocalPhotos([],true);
 };
 $("#photoGallery").onclick=e=>{
  const button=e.target.closest(".photoTap");

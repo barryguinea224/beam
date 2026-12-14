@@ -53,9 +53,9 @@
   const stamp=String.fromCharCode(...new Uint8Array(view.buffer,view.byteOffset+at,19));
   if(!/^\d{4}:\d{2}:\d{2} [0-2]\d:[0-5]\d:[0-5]\d$/.test(stamp)||Number(stamp.slice(11,13))>23)return "";
   const day=stamp.slice(0,10).replaceAll(":","-");
-  return day>="1900-01-01"&&day<=today&&range.parse(day)?day:"";
+  return day>="1900-01-01"&&day<=today&&range.parse(day)?day+"T"+stamp.slice(11):"";
  }
- async function readDate(file,today=life.today()){
+ async function readStamp(file,today=life.today()){
   // A missing, truncated or non-standard header must never block photo selection.
   try{
    const bytes=await file.slice(0,128*1024).arrayBuffer(),data=new DataView(bytes);
@@ -74,6 +74,9 @@
    }
   }catch{}
   return "";
+ }
+ async function readDate(file,today=life.today()){
+  return (await readStamp(file,today)).slice(0,10);
  }
  function photoPeriod(dates){
   if(!dates.length||dates.some(day=>!range.parse(day)))return null;
@@ -183,7 +186,7 @@
   }
   return {start,photos,refresh};
  }
- const api=Object.freeze({readDate,photoPeriod,titleFor,countryFor,mount});
+ const api=Object.freeze({readStamp,readDate,photoPeriod,titleFor,countryFor,mount});
  if(root)root.BEAM_QUICK_TRIP=api;
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:undefined);
