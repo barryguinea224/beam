@@ -173,7 +173,7 @@ async function main(){
     assert.match(await page.locator("#detailIntro").innerText(),/2026/);
     assert.match(await page.locator("#detailStops").innerText(),/Allemagne/);
     assert.equal(await page.locator(".albumRoute").count(),0,"No itinerary/Étapes duplicate");
-    await page.waitForFunction(()=>document.querySelectorAll("#detailAlbumMap svg path[data-country]").length>100);
+    await page.locator("#detailAlbumMap .albumMapNames text").first().waitFor();
     const atlas=await page.locator("#detailAlbumMap").evaluate(el=>{
      const svg=el.querySelector("svg"),paths=[...svg.querySelectorAll("path[data-country]")],
       country=code=>paths.find(p=>p.dataset.country===code);
@@ -190,6 +190,28 @@ async function main(){
     assert.equal(atlas.germany,"rgb(127, 177, 150)","Germany is green");
     assert.ok(atlas.visitedFR&&atlas.visitedDE&&atlas.fromGN&&atlas.arcs.includes("FR"),
      "Trip visited countries and GN origin must be rendered: "+JSON.stringify(atlas));
+    const checkNames=async()=>{
+     const box=await page.locator("#detailAlbumMap").evaluate(el=>{
+      const frame=el.getBoundingClientRect();
+      const names=[...el.querySelectorAll(".albumMapNames text")];
+      const marks=[...el.querySelectorAll(".flightResidence,.flightDestination")];
+      const overlaps=(a,b)=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;
+      return {labels:names.map(n=>n.textContent).sort(),clear:names.every((n,i)=>{
+       const rect=n.getBoundingClientRect();
+       return rect.left>=frame.left&&rect.right<=frame.right&&rect.top>=frame.top&&rect.bottom<=frame.bottom&&
+        ![...marks,...names.slice(i+1)].some(m=>overlaps(rect,m.getBoundingClientRect()));
+      })};
+     });
+     assert.deepEqual(box.labels,["Allemagne","France","Guinée"]);
+     assert.ok(box.clear,"Country names must clear markers, neighbours and frame at "+width);
+    };
+    await checkNames();
+    // Reverse the main destination and stop. The same three names must fit.
+    await page.evaluate(()=>detailAlbumMap({...trips.find(t=>t.id===detailTripId),
+     country_code:"DE",stops:[{country_code:"FR"}]}));
+    await checkNames();
+    await page.locator("#detailAlbumMap").screenshot({path:path.join(DIR,"carte-de-fr-"+width+".png")});
+    await page.evaluate(()=>detailAlbumMap(trips.find(t=>t.id===detailTripId)));
     const souvenirStyle=await page.locator("#detailNoteSection .detailSouvenirCard").evaluate(el=>{
      const css=getComputedStyle(el);return {left:css.borderLeftWidth,radius:css.borderTopLeftRadius};
     });

@@ -1,5 +1,7 @@
 name: J'y étais mobile navigation
 on:
+  push:
+    branches: ["qa/jyetais-carte-96"]
   pull_request:
     branches: [main]
     paths:
@@ -27,13 +29,13 @@ jobs:
       - run: |
           npm install --no-save --no-package-lock playwright@1.56.1
           npx playwright install --with-deps chromium
-      - run: node tests/travel-mobile-navigation.cjs
-      - run: node tests/travel-editorial-album.cjs
+      - run: node tests/travel-private-photos.cjs
+      - run: node tests/travel-album-p0.cjs && node tests/travel-trip-detail.cjs
+      - run: node tests/travel-premium-detail-mobile.cjs
       - run: node tests/travel-cache-name.cjs
+        if: always()
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: mobile-navigation-screenshots
-          path: |
-            test-artifacts/mobile-navigation/
-            test-artifacts/editorial-album/
+          path: test-artifacts/trip-premium/carte-de-fr-*.png
