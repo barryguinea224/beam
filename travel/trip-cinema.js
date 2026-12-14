@@ -36,7 +36,7 @@
   const scenes=plan(film,duration);
   const place=clean(film.place,65),country=clean(film.country,55);
   const date=film.showDates?clean(film.dates,55):"";
-  const still=!!film.still;
+  const still=!!film.still,whole=!!film.whole;
   const ctx=canvas.getContext("2d",{alpha:false});
   if(!ctx)throw Error("Aperçu indisponible");
   let blend=null;
@@ -121,6 +121,7 @@
    for(let j=-1;j<=1;j++){
     const dx=x+j*(width+16);
     if(j){
+     if(whole)continue;
      g.save();g.translate(dx,y);g.globalAlpha=.66;
      cover(g,scenes[i+j].image,width,height);
      g.restore();
@@ -144,7 +145,7 @@
    const width=Math.min(614,736*s.shape),height=width/s.shape;
    const center=s.text?485:610;
    if(!move){
-    if(s.wide||s.shape>.8){backdrop(g,s);inset(g,s,533,720,900)}
+    if(whole||s.wide||s.shape>.8){backdrop(g,s);inset(g,s,center,720,800)}
     else cover(g,s.image,W,H,1.04-.04*p);
     return;
    }
@@ -156,25 +157,44 @@
     g.fillRect(-w/2-16,-h/2-16,w+32,h+46);
     g.shadowColor="transparent";g.translate(-w/2,-h/2);
     if(front)g.drawImage(image,0,0,w,h);
-    else cover(g,image,w,h);
+    else if(!whole)cover(g,image,w,h);
     g.restore();
    };
-   const z=1+(1-move)*.37;
+   const z=1+(1-move)*(whole||s.wide ? .03 : .37);
    print(scenes[i-1].image,width*.95,height*.98,360-2*move,center-5,.13*move,false);
    print(s.image,width*z,height*z,360,center+46*(1-move),-.051*move,true);
    if(!still&&elapsed-snap<220)fill(g,"rgba(254,234,201,"+.39*(1-ease((elapsed-snap)/220))+")");
+  }
+  // Reserve the measured title and date area before fitting the entire image.
+  // Even a three-line title must stay off a face near the bottom edge.
+  const base=date?977:1020;
+  function titleInfo(g,s){
+   const origin=place&&s.text!==place&&country!==place?[place,country].filter(Boolean).join("  ·  "):country;
+   const cap=Array.from(s.text).length<=13?154:82;
+   const layout=s.type=fit(g,s.text,614,cap,36,3,false,178);
+   const eyebrow=base-((layout.lines.length-1)*1.08+.76)*layout.size-48;
+   return {cap,eyebrow,origin:origin!==s.text?origin:""};
+  }
+  function framed(g,s,u){
+   const bottom=s.first?s.title.eyebrow-(s.title.origin?58:0):
+    s.last?(s.text?748:942):s.text?894:1220;
+   const top=60;
+   const zoom=1-.026*(1-u);
+   const free=Math.max(0,bottom-top-704/s.shape);
+   const center=(top+bottom)/2+(s.first||s.last||s.text?Math.min(104,free*.26):0);
+   backdrop(g,s);
+   inset(g,s,center,704*zoom,(bottom-top)*zoom);
   }
   function paintScene(g,i,delta){
    const s=scenes[i],edge=s.first||s.last;
    const p=still ? .5 : clamp(delta/s.length);
    const u=still ? .5 : .58*p+.42*ease(p);
    g.save();g.globalAlpha=1;g.textBaseline="alphabetic";g.textAlign="left";
+   if(s.first&&!s.title)s.title=titleInfo(g,s);
    if(s.print)snapshot(g,s,i,delta,u);
    else if(s.strip)strip(g,s,i,u);
-   else if(s.wide||(!edge&&!s.text&&s.shape>.72)){
-    backdrop(g,s);
-    inset(g,s,edge?509:s.text?532:640,688+12*u,edge?646:774);
-   }else if(s.shape>.72){
+   else if(whole||s.wide||(!edge&&!s.text&&s.shape>.72))framed(g,s,u);
+   else if(s.shape>.72){
     // A square print needs its edges. Let the lower part of the photo
     // dissolve into the background instead of cropping it to a narrow 9:16.
     const h=Math.round((s.last?850:s.first?942:890)/s.shape);
@@ -189,13 +209,8 @@
     if(edge||s.text)gradient(g,520,H,"4,20,18",[[0,0],[.26,.18],[.55,.68],[.84,.84],[1,.9]]);
    }
    if(s.first){
-    const origin=place&&s.text!==place&&country!==place?[place,country].filter(Boolean).join("  ·  "):country;
-    const big=Array.from(s.text).length<=13;
-    const cap=big?154:82;
-    const layout=s.type??(s.type=fit(g,s.text,614,cap,36,3,false,178));
-    const base=date?977:1020;
-    const eyebrow=base-Math.min(245,(layout.lines.length-1)*layout.size*1.08+.76*layout.size)-48;
-    if(origin&&s.text!==origin)label(g,origin,eyebrow,24,AMBER,5);
+    const {origin,eyebrow,cap}=s.title;
+    if(origin)label(g,origin,eyebrow,24,AMBER,5);
     typeset(g,s,base,cap,614,false,delta);
     if(date)label(g,date,1056,22,LIGHT,1);
     else horizon(g,1108,still?1:delta/1250);

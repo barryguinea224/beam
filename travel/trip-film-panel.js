@@ -9,7 +9,7 @@
   const canvas=el("filmCanvas"),play=el("filmPlay"),time=el("filmTime"),dates=el("filmDates");
   const make=el("filmMake"),send=el("filmSend"),edit=el("filmEdit"),status=el("filmStatus");
   const grid=el("filmGrid"),words=el("filmWords"),done=el("filmDone");
-  const style=el("filmStyle"),sound=el("filmSound"),expand=el("filmExpand");
+  const style=el("filmStyle"),sound=el("filmSound"),expand=el("filmExpand"),whole=el("filmWhole");
   const reduced=()=>!!root.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   let track=null,playRequest=0;
   let session=null,renderer=null,position=0,raf=0,revision=0,job=null,file=null,fileUrl="";
@@ -83,7 +83,7 @@
    images.clear();tell("");
   }
   function reset(){
-   leave();session=null;order=[];lines=[];dates.checked=false;tab.hidden=true;
+   leave();session=null;order=[];lines=[];dates.checked=whole.checked=false;tab.hidden=true;
    style.value=root.BEAM_TRIP_CINEMA?"cinema":"book";sound.value="none";
   }
   function configure(options){
@@ -107,8 +107,12 @@
    return request;
   }
   function ready(){
-   const hint=compatible()?"":audible()?" · Aperçu uniquement. Choisissez « Sans son » pour exporter.":" · Aperçu uniquement sur ce navigateur";
-   tell(order.length+" photos · 20 s"+hint);
+   const format=Film.formats(canvas,audible())[0];
+   if(format){
+    tell(order.length+" photos · 20 s · "+(format.startsWith("video/mp4")?"MP4":"WebM"));
+   }else if(audible()&&Film.formats(canvas).length){
+    tell("Pour exporter, choisissez « Sans son ».");
+   }else tell("Aperçu uniquement sur ce navigateur.");
   }
   async function preview(autoPlay=false,at=0){
    if(!valid())return;
@@ -120,7 +124,7 @@
     if(!active(ticket))return;
     const {country,cities,dates:period}=session.fields;
     renderer=Film.painter(canvas,{photos,lines:order.map(i=>lines[i]||""),place:cities||country,
-     country,dates:period,showDates:dates.checked,style:style.value,still:reduced()},()=>document.createElement("canvas"));
+     country,dates:period,showDates:dates.checked,style:style.value,whole:whole.checked,still:reduced()},()=>document.createElement("canvas"));
     tick(at);renderer.paint(position);lock();ready();
     if(autoPlay&&!document.hidden)play.click();
    }catch{

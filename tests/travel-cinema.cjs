@@ -4,7 +4,38 @@ const fs=require("node:fs");
 const Film=require("../travel/trip-film.js");
 const {plan}=require("../travel/trip-cinema.js");
 const Sound=require("../travel/trip-film-sound.js");
+function checkFraming(){
+ const photos=[[1400,800],[500,1200],[950,960],[800,1200],[960,960],[1400,760]]
+  .map(([width,height])=>({width,height}));
+ const seen=new Set();
+ function makeCanvas(){
+  const ctx={
+   fillRect(){},save(){},restore(){},translate(){},rotate(){},beginPath(){},lineTo(){},
+   moveTo(){},arc(){},fill(){},stroke(){},fillText(){},
+   measureText(t){return {width:t.length*22}},
+   createLinearGradient(){return {addColorStop(){}}},
+   drawImage(source,...args){
+    if(!photos.includes(source)||this.canvas.width===6)return; // palette or transition
+    assert.equal(args.length,4,"A full photo must not use a source crop");
+    const [,,w,h]=args;
+    assert.ok(Math.abs(w/h-source.width/source.height)<.0001,"Keep the photo's aspect ratio");
+    seen.add(source);
+   }
+  };
+  return ctx.canvas={getContext:()=>ctx};
+ }
+ for(const style of ["cinema","book"])for(const still of [false,true]){
+  seen.clear();
+  const film={style,photos,still,whole:true,place:"Kassa",country:"Guinée",
+   lines:["Une journée avec toute la famille aux îles de Loos","Départ","","Au bord de l’eau","Entre amis","Le retour"]};
+  const player=Film.painter(makeCanvas(),film,makeCanvas);
+  for(let t=0;t<=Film.DURATION;t+=125)player.paint(t);
+  player.dispose();
+  assert.equal(seen.size,photos.length,"Every chosen image gets its own frame");
+ }
+}
 function check(){
+ checkFraming();
  for(const name of ["trip-film","trip-cinema","trip-film-sound","trip-film-panel"]){
   const js=fs.readFileSync("travel/"+name+".js","utf8");
   assert.doesNotMatch(js,/\.note\b|\.caption\b|\.companions\b|\.storage\b|localStorage|indexedDB|getUserMedia|XMLHttpRequest|\bfetch\(/);

@@ -45,6 +45,8 @@ async function exerciseCinema(page,dir,width){
  const before=await snapshot();
  assert.equal(await el("filmSound").inputValue(),"none");
  assert.equal(await el("filmStyle").inputValue(),"cinema");
+ assert.match(await el("filmStatus").innerText(),/^6 photos · 20 s · (MP4|WebM)$/);
+ assert.equal(await el("filmWhole").isChecked(),false);
  assert.equal(await page.evaluate(()=>soundContexts.length),0);
  assert.ok((await bound()).every(n=>n<=1));
  const signs=await page.evaluate(()=>__premiumFixture.signs.length);
@@ -52,12 +54,37 @@ async function exerciseCinema(page,dir,width){
  assert.equal(await el("filmTime").inputValue(),"4800");
  await el("filmStyle").selectOption("cinema");await ready();
  await click("filmEdit");
+ await el("filmWhole").check();
  const lines=["Kassa","J’avais promis une photo à chacun.","Même le poisson a eu droit à son portrait.",
   "Puis elle m’a demandé… « Et toi ? »","De toute la journée, c’est ma photo préférée.","La seule que je n’ai pas prise."];
  for(let i=0;i<lines.length;i++)await page.locator("#filmWords input").nth(i).fill(lines[i]);
+ await shot("editor");
  await click("filmDone");await ready();
- console.log("Audio codecs",await page.evaluate(()=>BEAM_TRIP_FILM.formats(document.querySelector("#filmCanvas"),true)));
+ await move(4300);await shot("whole");
+ await el("filmStyle").selectOption("book");await ready();
+ await click("filmEdit");assert.equal(await el("filmWhole").isChecked(),true);
+ assert.equal(await page.locator("#filmWords input").nth(1).inputValue(),lines[1]);
+ await el("filmWhole").uncheck();await click("filmDone");await ready();
+ await el("filmStyle").selectOption("cinema");await ready();
+ const formats=await page.evaluate(()=>BEAM_TRIP_FILM.formats(document.querySelector("#filmCanvas"),true));
+ console.log("Audio codecs",formats);
+ // Simulate a phone that can save silent videos only. Don't offer a muted
+ // export behind the user's back or make them re-enter their text.
+ await page.evaluate(()=>{
+  const recorder=window.MediaRecorder;
+  window.MediaRecorder=class extends recorder{
+   static isTypeSupported(type){return !type.includes(",")&&recorder.isTypeSupported(type)}
+  };
+  window.restoreRecorder=()=>{window.MediaRecorder=recorder};
+ });
  await el("filmSound").selectOption("coast");
+ assert.equal(await el("filmMake").isEnabled(),false);
+ assert.match(await el("filmStatus").innerText(),/Sans son/);
+ await el("filmSound").selectOption("none");
+ assert.equal(await el("filmMake").isEnabled(),true);
+ await page.evaluate(()=>window.restoreRecorder());
+ await el("filmSound").selectOption("coast");
+ assert.equal(await el("filmStatus").innerText(),"6 photos · 20 s · "+(formats[0].startsWith("video/mp4")?"MP4":"WebM"));
  await shot("mix");await click("filmExpand");
  assert.equal(await el("filmMake").isVisible(),false);
  assert.ok((await bound()).every(n=>n<=1),"expanded frame must fit");
@@ -114,9 +141,10 @@ async function exerciseCinema(page,dir,width){
  await click("detailShareClose");
  await page.waitForFunction(()=>soundContexts.every(c=>c.state==="closed"),null,{timeout:2500});
  assert.equal(await el("filmSound").inputValue(),"none");
+ assert.equal(await el("filmWhole").isChecked(),false);
  assert.equal(await el("filmCanvas").evaluate(c=>c.width),0);
  assert.deepEqual(await snapshot(),before);
  assert.deepEqual(await page.evaluate(()=>[__excursionFixture.tripInserts.length,__excursionFixture.activityInserts.length,__excursionFixture.stopInserts.length]),[0,0,0]);
- console.log("PASS soundtrack, larger preview, cancel, privacy, cleanup",width);
+ console.log("PASS full photo framing, audio fallback, soundtrack, larger preview, cancel, privacy, cleanup",width);
 }
 module.exports={exerciseCinema};

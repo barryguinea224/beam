@@ -64,8 +64,13 @@
   font(ctx,size,true,italic);ctx.fillStyle=color;
   lines.forEach((line,i)=>ctx.fillText(line,x,base-(lines.length-1-i)*size*1.06));
  }
- function photo(ctx,img,x,y,w,h,p,reverse){
+ function photo(ctx,img,x,y,w,h,p,reverse,whole){
   const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
+  if(whole){
+   const fit=Math.min(w/iw,h/ih),dw=iw*fit,dh=ih*fit;
+   ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
+   return;
+  }
   const motion=reverse?1-p:p;
   const scale=Math.max(w/iw,h/ih)*(1+.045*motion);
   const dw=w/scale,dh=h/scale;
@@ -88,7 +93,7 @@
   const ratio=(pic.naturalWidth||pic.width)/(pic.naturalHeight||pic.height);
   const first=i===0,last=i===n-1,dark=first||last||i===3;
   const paper=dark?INK:PAPER,ink=dark?PAPER:INK,accent=dark?GOLD:RUST;
-  const motion=(1-Math.cos(p*Math.PI))/2;
+  const motion=film.still ? .5 : (1-Math.cos(p*Math.PI))/2;
   ctx.save();ctx.globalAlpha=1;ctx.textBaseline="alphabetic";ctx.textAlign="start";
   ctx.fillStyle=paper;ctx.fillRect(0,0,W,H);
   const pos=String(i+1).padStart(2,"0")+"   /   "+String(n).padStart(2,"0");
@@ -101,7 +106,7 @@
     if(first&&line&&place!==country)small(ctx,place,218,Math.min(y-34,122),454,ink,20,2.8);
     if(last&&place!==country)small(ctx,country,218,Math.min(y-34,122),454,ink,20,2.8);
    }
-   photo(ctx,pic,0,y,W,h,motion,last);
+   photo(ctx,pic,0,y,W,h,motion,last,film.whole);
    const label=first?(country||place):place;
    const date=first&&film.showDates?clean(film.dates,55):"";
    if(!first||line||place!==country)small(ctx,label,48,890,518,accent);
@@ -118,7 +123,7 @@
    const inset=i%2===1?44:0,w=W-inset*2;
    const space=line?738:945,h=Math.round(Math.min(space,w/ratio*1.19));
    const y=Math.round(166+(space-h)*(line ? .62 : .5));
-   photo(ctx,pic,inset,y,w,h,motion,i%2===1);
+   photo(ctx,pic,inset,y,w,h,motion,i%2===1,film.whole);
    if(line){
     const base=Math.min(1092,y+h+214);
     title(ctx,line,46,base,628,60,40,3,ink,i%2===0||dark);
@@ -144,7 +149,7 @@
    const t=clamp(ms/DURATION)*DURATION;
    const i=Math.min(n-1,Math.floor(t/length)),elapsed=t-i*length;
    scene(ctx,film,i,elapsed/length);
-   if(i<n-1&&length-elapsed<blend){
+   if(!film.still&&i<n-1&&length-elapsed<blend){
     if(!buffer){buffer=makeCanvas();buffer.width=W;buffer.height=H}
     scene(buffer.getContext("2d",{alpha:false}),film,i+1,0);
     ctx.globalAlpha=.5+.5*Math.cos(Math.PI*(length-elapsed)/blend);
