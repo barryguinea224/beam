@@ -100,6 +100,7 @@ async function checkPreview(page,dir,width,fromSlide){
  const starter=fromSlide?"#slideShare":"#detailShare",initial=fromSlide?1920:1350;
  await el(starter).click();
  await waitPNG(initial);
+ if(fromSlide)assert.equal(await el("#shareFilm").isVisible(),false);
  if(fromSlide)assert.equal(await el("#slideStatus").innerText(),"En pause");
  assert.equal(await el("#shareDates").isChecked(),false);
  assert.equal(await el(fromSlide?"#shareStory":"#shareCard").getAttribute("aria-pressed"),"true");
@@ -142,6 +143,95 @@ async function checkPreview(page,dir,width,fromSlide){
  if(fromSlide)assert.equal(await el("#slideStatus").innerText(),"En pause");
  assert.equal(await page.evaluate(()=>window.sharedFixture.length),1);
  console.log("PASS private share preview, native gesture, date switch, cleanup",label,width);
+}
+async function checkFilm(page,dir,width){
+ const el=s=>page.locator("#"+s),click=id=>el(id).click();
+ const ready=()=>page.locator("#filmPlay:enabled").waitFor({timeout:8000});
+ if(width===320)await page.setViewportSize({width,height:568});
+ await page.evaluate(()=>{
+  window.filmText=[];
+  const draw=CanvasRenderingContext2D.prototype.fillText;
+  CanvasRenderingContext2D.prototype.fillText=function(...args){
+   if(this.canvas.id==="filmCanvas"&&window.filmText.length<800)window.filmText.push(args[0]);
+   return draw.apply(this,args);
+  };
+ });
+ await click("detailShare");await click("shareFilm");await ready();
+ assert.equal(await el("detailShareSave").isVisible(),false);
+ assert.equal(await el("filmDates").isChecked(),false);
+ assert.match(await el("filmStatus").innerText(),/^4 photos/);
+ const fit=()=>el("detailShareDialog").evaluate(d=>[d.scrollWidth-d.clientWidth,d.scrollHeight-d.clientHeight]);
+ const diff=await fit();assert.ok(diff.every(n=>n<=1),"Film overflow "+JSON.stringify(diff));
+ await page.screenshot({path:dir+"/film-"+width+".png",animations:"disabled"});
+ const count=await page.evaluate(()=>window.__premiumFixture.signs.length);
+ await click("filmPlay");await page.waitForFunction(()=>Number(document.querySelector("#filmTime").value)>180);
+ await click("filmPlay");
+ await click("filmEdit");
+ const picks=page.locator("#filmGrid button"),inputs=page.locator("#filmWords input");
+ assert.equal(await picks.count(),4);
+ assert.deepEqual(await inputs.evaluateAll(nodes=>nodes.map(n=>n.value)),["","","",""]);
+ await click("filmClear");assert.equal(await el("filmDone").isEnabled(),false);
+ for(const i of [1,0,2])await picks.nth(i).click();
+ assert.deepEqual(await picks.locator("span").allTextContents(),["2","1","3",""]);
+ await inputs.first().fill("Notre dimanche");
+ await inputs.nth(1).fill("Au bord de l’eau");
+ await inputs.last().fill("Encore un matin.");
+ await page.screenshot({path:dir+"/montage-"+width+".png",animations:"disabled"});
+ await click("filmDone");await ready();
+ await el("filmTime").evaluate(e=>{e.value="9400";e.dispatchEvent(new Event("input"))});
+ await page.screenshot({path:dir+"/phrase-"+width+".png",animations:"disabled"});
+ const painted=await page.evaluate(()=>window.filmText.join(" "));
+ assert.match(painted,/Notre dimanche/);assert.match(painted,/bord de l’eau/);
+ assert.doesNotMatch(painted,/NEVER_DRAW|Légende fictive|premier matin|Musée imaginaire|2026|token=/);
+ await el("filmDates").check();await ready();
+ assert.equal(await page.evaluate(()=>window.__premiumFixture.signs.length),count);
+ await click("filmMake");
+ await page.waitForFunction(()=>document.querySelector("#filmStatus").textContent.includes("écran ouvert"),null,{timeout:3500});
+ if(width===320){
+  await click("filmMake");await page.locator("#filmEdit:enabled").waitFor();
+  assert.match(await el("filmStatus").innerText(),/interrompue/);
+  await click("filmMake");await click("shareCard");await el("detailSharePreview").waitFor({state:"visible"});
+  assert.equal(await el("filmCanvas").evaluate(c=>c.width),0);
+  await click("shareFilm");await ready();await click("filmMake");
+ }else{
+  await el("filmSave").waitFor({state:"visible",timeout:32500});
+  const event=page.waitForEvent("download");
+  await click("filmSave");
+  const download=await event;
+  const name=download.suggestedFilename();
+  assert.match(name,/^jyetais-film\.(mp4|webm)$/);
+  const path=dir+"/export-film."+name.split(".").pop();
+  await download.saveAs(path);
+  const bytes=await fs.readFile(path);
+  assert.ok(bytes.length>5000);
+  if(name.endsWith(".webm"))assert.equal(bytes.toString("hex",0,4),"1a45dfa3");
+  else assert.equal(bytes.toString("ascii",4,8),"ftyp");
+  assert.equal(await page.evaluate(()=>window.sharedFixture.length),1);
+  const dimensions=await page.evaluate(async()=>{
+   const share=navigator.share;
+   let resolve;
+   const result=new Promise(ok=>resolve=ok);
+   Object.defineProperty(navigator,"share",{configurable:true,value:x=>{
+    const v=document.createElement("video"),url=URL.createObjectURL(x.files[0]);
+    v.onloadeddata=()=>{URL.revokeObjectURL(url);resolve([v.videoWidth,v.videoHeight])};
+    v.onerror=()=>{URL.revokeObjectURL(url);resolve(["decode failed"])};
+    v.playsInline=true;v.muted=true;v.src=url;
+    return share(x);
+   }});
+   document.querySelector("#filmSend").click();
+   return Promise.race([result,new Promise(ok=>setTimeout(()=>ok([]),5000))]);
+  });
+  assert.deepEqual(dimensions,[720,1280]);
+  assert.equal(await page.evaluate(()=>window.sharedFixture.pop()[1]),name);
+  console.log("PASS decoded silent film",name,bytes.length,dimensions);
+ }
+ await click("detailShareClose");
+ assert.equal(await el("filmCanvas").evaluate(c=>c.width),0);
+ assert.equal(await inputs.count(),0);
+ assert.equal(await el("filmExport").isVisible(),false);
+ assert.equal(await el("filmDates").isChecked(),false);
+ if(width===320)await page.setViewportSize({width,height:800});
+ console.log("PASS film editing, photo order, privacy and cleanup",width);
 }
 async function main(){
  const dir="test-artifacts/editorial-album";await fs.mkdir(dir,{recursive:true});
@@ -210,12 +300,16 @@ async function main(){
     await page.locator("#detailSlideshowClose").click();
     assert.equal(await page.locator("#slideImageBox > *").count(),0);
     await checkPreview(page,dir,width,false);
+    await checkFilm(page,dir,width);
     await page.locator("#detailPellicule").scrollIntoViewIfNeeded();
     for(const tile of await page.locator("#detailPellicule .albumTile").all()){
      await tile.scrollIntoViewIfNeeded();
      await tile.locator("img").waitFor({state:"attached"});
      await tile.locator("img").evaluate(img=>img.decode());
     }
+    const pair=await page.locator("#detailPellicule .albumTile").evaluateAll(nodes=>nodes.map(t=>t.getBoundingClientRect().bottom));
+    assert.equal(pair[0],pair[1]);
+    assert.equal(pair[2],pair[3]);
     assert.equal(await page.locator("#detailPhotoTotal").innerText(),"4 photos");
     assert.equal(await page.locator("#detailScrollBack").isVisible(),true);
     assert.equal(await page.locator("#detailPellicule .albumPhotoRetry").count(),0);
@@ -237,6 +331,7 @@ async function main(){
     await page.locator("#detailShare").click();
     await page.locator("#detailSharePreview").waitFor({state:"visible"});
     assert.equal(await page.locator("#shareDates").isChecked(),false);
+    assert.equal(await page.locator("#shareFilm").isVisible(),false);
     assert.match(await page.locator("#detailShareStatus").innerText(),/^Illustration/);
     assert.equal(await page.locator("#detailShareSend").isVisible(),false);
     assert.equal(await page.locator("#detailShareSave").isEnabled(),true);

@@ -835,3 +835,31 @@ html:has(#tripFinder[open]){overflow:hidden}
  #tripFinder .finderTop{padding-top:max(4px,env(safe-area-inset-top,0px))}
  #tripFinder #finderStatus{padding-block:var(--jy-s2);font-size:16px}
 }
+
+/* Open odd collections with a full-width cover. The next two memories
+   remain side by side, with the same reading and keyboard order. */
+@media(max-width:899px){
+ #app>.w[data-mobile-view="home"] #trips .completedTripsList>.journeyTrip:first-child:nth-last-child(odd):not(:only-child){
+  grid-column:1/-1;
+  & .journeyMedia{
+   display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;
+   min-height:clamp(254px,82vw,46svh);padding:70px 18px 17px;gap:6px;overflow:hidden;
+   border-radius:14px;background:#123f35!important;isolation:isolate;
+  }
+  & .journeyMedia :is(.journeyBackdrop,.journeyFlagFallback){
+   position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;max-height:none;object-fit:cover;
+  }
+  & .journeyMedia::after{
+   content:"";display:block;position:absolute;inset:0;z-index:1;
+   background:linear-gradient(180deg,transparent 15%,rgba(6,30,25,.09) 32%,rgba(7,32,28,.89) 100%)!important;
+  }
+  & .journeyFlagLine,& .journeyContent,& .journeyMedia>.journeyStatus{position:relative!important;inset:auto;z-index:2}
+  & .journeyMedia .journeyCode,& .journeyContent :is(.journeyFooter,.journeyCities){color:#fff!important;font-size:13px!important}
+  & .journeyContent{width:100%;padding:0!important;gap:6px!important}
+  & .journeyContent .journeyCountry,&[data-title-is-country="true"] .journeyFlagLine .journeyCode{
+   color:#fffaf0!important;font:400 clamp(28px,8vw,40px)/1.08 Georgia,"Times New Roman",serif!important;
+   text-wrap:balance;overflow-wrap:anywhere;
+  }
+  & .journeyMedia>.journeyStatus{color:#fff!important}
+ }
+}

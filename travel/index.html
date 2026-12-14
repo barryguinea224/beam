@@ -697,10 +697,39 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
  <header><h2 id="detailShareTitle">Partager un souvenir</h2>
   <button id="detailShareClose" type="button" aria-label="Fermer l’aperçu" autofocus>×</button>
  </header>
- <div id="shareFormats" role="group" aria-label="Format de l’image">
+ <div id="shareFormats" role="group" aria-label="Format du souvenir">
   <button type="button" id="shareCard" aria-pressed="true"><span aria-hidden="true"></span>Carte</button>
-  <button type="button" id="shareStory" aria-pressed="false"><span aria-hidden="true"></span>Statut WhatsApp</button>
+  <button type="button" id="shareStory" aria-pressed="false" aria-label="Statut WhatsApp"><span aria-hidden="true"></span><b>Statut<i> WhatsApp</i></b></button>
+  <button type="button" id="shareFilm" aria-pressed="false" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="16" height="16" rx="3"/><path d="M8 6.2 14 10 8 13.8Z" stroke="none" fill="currentColor"/></svg>Film</button>
  </div>
+ <section id="filmPanel" hidden aria-label="Film souvenir">
+  <div id="filmWatch">
+   <div class="filmFrame"><canvas id="filmCanvas" width="0" height="0" aria-label="Film vertical de 20 secondes"></canvas></div>
+   <div class="filmControls">
+    <button id="filmPlay" type="button" aria-label="Lire le film" disabled><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M5 3 21 12 5 21Z"/><path d="M5 3H10V21H5ZM14 3H19V21H14Z"/></svg></button>
+    <input id="filmTime" type="range" aria-label="Position dans le film" min="0" max="20000" step="10" value="0" disabled>
+    <output id="filmClock" aria-live="off">0:00 / 0:20</output>
+   </div>
+   <p id="filmStatus" role="status"></p>
+   <div class="filmChoices">
+    <button id="filmEdit" type="button">Photos et textes <span aria-hidden="true">›</span></button>
+    <label><input id="filmDates" type="checkbox" autocomplete="off">Dates</label>
+   </div>
+   <button id="filmMake" class="filmPrimary" type="button" disabled>Créer le film</button>
+   <div id="filmExport" hidden>
+    <button id="filmSave" type="button">Enregistrer</button>
+    <button id="filmSend" class="filmPrimary" type="button" hidden>Partager</button>
+   </div>
+  </div>
+  <div id="filmEditor" hidden>
+   <p id="filmHelp">Touche 2 à 6 photos dans l’ordre du film.</p>
+   <div class="filmCount"><strong id="filmCount" role="status"></strong><button type="button" id="filmClear">Désélectionner</button></div>
+   <div id="filmGrid" role="group" aria-label="Ordre des photos" aria-describedby="filmHelp"></div>
+   <p>Une phrase par photo, si tu veux. Ces textes disparaissent à la fermeture de l’aperçu.</p>
+   <div id="filmWords"></div>
+   <button id="filmDone" class="filmPrimary" type="button">Voir l’aperçu</button>
+  </div>
+ </section>
  <div class="shareFrame"><img id="detailSharePreview" alt="Aperçu de l’image à partager" hidden></div>
  <p id="detailShareStatus" role="status" aria-live="polite"></p>
  <label class="shareDateChoice"><input id="shareDates" type="checkbox" autocomplete="off">Afficher les dates</label>
@@ -742,7 +771,7 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
   <p id="photoActionStatus" role="status" aria-live="polite"></p>
  </section>
 </div>
-<script src="./vendor/supabase.umd.js"></script><script src="./config.js"></script><script src="./pwa.js"></script><script src="./access.js"></script><script src="./fr-accords.js"></script><script src="./photo-utils.js"></script><script src="./photo-upload.js"></script><script src="./avatar.js"></script><script src="./activity-durations.js"></script><script src="./trip-detail.js"></script><script src="./trip-album.js"></script><script src="./trip-share.js"></script><script src="./loyalty-programs.js"></script><script src="./loyalty-ui.js"></script><script src="./visa-guide.js"></script><script src="./countries.js"></script><script src="./trip-stops.js"></script><script src="./day-excursions.js"></script><script src="./date-range-picker.js"></script><script src="./country-picker.js"></script><script src="./factual-pdf.js"></script><script src="./factual-pdf-file.js"></script><script src="./trip-lifecycle.js"></script><script src="./quick-trip.js"></script><script src="./continents.js"></script><script src="./trip-slideshow.js"></script><script src="./journal-stats.js"></script><script src="./dashboard-filters.js"></script><script src="./visual-cards.js"></script><script src="./trip-list.js"></script><script src="./profile-cover.js"></script><script src="./profile-cover-ui.js"></script><script src="./offline-store.js"></script><script src="./flight-connections.js"></script><script src="./printable-journal.js"></script><script src="./direct-book.js"></script><script src="./family-booklet.js"></script><script>
+<script src="./vendor/supabase.umd.js"></script><script src="./config.js"></script><script src="./pwa.js"></script><script src="./access.js"></script><script src="./fr-accords.js"></script><script src="./photo-utils.js"></script><script src="./photo-upload.js"></script><script src="./avatar.js"></script><script src="./activity-durations.js"></script><script src="./trip-detail.js"></script><script src="./trip-album.js"></script><script src="./trip-share.js"></script><script src="./trip-film.js"></script><script src="./trip-film-panel.js"></script><script src="./loyalty-programs.js"></script><script src="./loyalty-ui.js"></script><script src="./visa-guide.js"></script><script src="./countries.js"></script><script src="./trip-stops.js"></script><script src="./day-excursions.js"></script><script src="./date-range-picker.js"></script><script src="./country-picker.js"></script><script src="./factual-pdf.js"></script><script src="./factual-pdf-file.js"></script><script src="./trip-lifecycle.js"></script><script src="./quick-trip.js"></script><script src="./continents.js"></script><script src="./trip-slideshow.js"></script><script src="./journal-stats.js"></script><script src="./dashboard-filters.js"></script><script src="./visual-cards.js"></script><script src="./trip-list.js"></script><script src="./profile-cover.js"></script><script src="./profile-cover-ui.js"></script><script src="./offline-store.js"></script><script src="./flight-connections.js"></script><script src="./printable-journal.js"></script><script src="./direct-book.js"></script><script src="./family-booklet.js"></script><script>
 const C=window.BEAM_TRAVEL_CONFIG||{},ok=C.supabaseUrl&&!C.supabaseUrl.includes("YOUR_")&&C.supabaseAnonKey&&!C.supabaseAnonKey.includes("YOUR_"),S=ok&&typeof supabase!=="undefined"?supabase.createClient(C.supabaseUrl,C.supabaseAnonKey):null,$=s=>document.querySelector(s);let user,trips=[],accountState="loading";
 const LOYALTY=window.BEAM_LOYALTY_UI?.init({supabase:S,user:()=>user,isActive:()=>accountState==="active",canWrite:()=>canWrite(),onChange:()=>renderLoyaltyHint()});
 function view(id){$("#auth").classList.add("hidden");$("#app").classList.add("hidden");$(id).classList.remove("hidden");if(id==="#auth"){resetFinder();showMobileTravelView("home",false)}document.title="J'y étais"}
@@ -1765,6 +1794,7 @@ $("#resend").onclick=async()=>{
   await sendAccess(email);
 };
 async function clearPwaSession(){
+ detailShareReset();
  resetFinder();
  await OFFLINE.clear().catch(()=>{});offlineMode=false;offlineSnapshot=null;offlineActivities=[];
  document.documentElement.classList.remove("travelOfflinePreview");
@@ -2040,6 +2070,7 @@ const DETAIL=window.BEAM_TRIP_DETAIL,ALBUM=window.BEAM_TRIP_ALBUM;
 let detailTripId=null,detailRequest=0,detailActivityBusy=false,detailMediaBusy=false,detailMediaIds=[],detailPhotoRows=[],detailActivitiesRows=[],detailReturnFocus=null;
 let finderReturn=null;
 const SHARE=window.BEAM_TRIP_SHARE;
+const FILM_UI=window.BEAM_FILM_PANEL?.init(()=>{void updateSharePreview("film")});
 let detailGalleryIndex=0,detailGalleryLoads=new Map(),detailLightboxRow=null,detailShareFile=null,detailShareObjectUrl=null,detailShareSession=null,detailEditing=false,detailAlbumObserver=null,detailAlbumScrollUnlocked=false,detailCentroidsPromise=null;
 const SLIDESHOW=window.BEAM_TRIP_SLIDESHOW.init({
  overlay:$("#detailSlideshow"),stage:$("#slideStage"),closeButton:$("#detailSlideshowClose"),
@@ -2247,6 +2278,7 @@ function clearShareImage(){
  $("#detailShareSave").disabled=true;$("#detailShareSend").disabled=true;
 }
 function detailShareReset(){
+ FILM_UI?.reset();
  detailShareSession=null;
  if($("#detailShareDialog").open)$("#detailShareDialog").close();
  clearShareImage();
@@ -2341,6 +2373,8 @@ async function updateSharePreview(format){
  clearShareImage();
  $("#shareCard").setAttribute("aria-pressed",String(format==="card"));
  $("#shareStory").setAttribute("aria-pressed",String(format==="status"));
+ if(format==="film"){FILM_UI?.open();return}
+ FILM_UI?.leave();
  status.textContent="Préparation de l’image…";
  try{
   const assets=await session.assets;
@@ -2373,13 +2407,16 @@ function detailSharePrepare(selected=null){
  $("#shareDates").checked=false;
  $("#detailShareSend").hidden=true;
  $("#detailShareDialog").showModal();
+ const fields=SHARE.safeTrip(trip,countryName(trip.country_code),tripCardDates(trip.entry_date,trip.exit_date));
+ FILM_UI?.configure({count:single?0:detailPhotoRows.length,fields,
+  valid:()=>shareCurrent(session)&&session.format==="film",
+  url:index=>shareCurrent(session)?detailSignPhoto(index,id,token):""});
  session.assets=(async()=>{
   const indexes=single?[selected]:Array.from({length:Math.min(3,detailPhotoRows.length)},(_,i)=>i);
   const photoUrls=(await Promise.all(indexes.map(i=>detailSignPhoto(i,id,token)))).filter(Boolean);
   if(!shareCurrent(session))return null;
   if(indexes.length&&!photoUrls.length)throw new Error("Photo indisponible.");
   // Never render the private title, note, captions, people or exact contact details.
-  const fields=SHARE.safeTrip(trip,countryName(trip.country_code),tripCardDates(trip.entry_date,trip.exit_date));
   return SHARE.prepare({fields,photoUrls,artUrl:window.BEAM_VISUAL_CARDS.countryArt(trip.country_code),
    flagUrl:window.BEAM_VISUAL_CARDS.flag(trip.country_code),logoUrl:"./assets/brand/jyetais-logo.svg"});
  })();

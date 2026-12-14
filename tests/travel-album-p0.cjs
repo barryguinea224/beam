@@ -125,3 +125,26 @@ assert.match(SW,/\.\/trip-album\.js/);
 assert.match(SW,/\.\/trip-album\.css/);
 new vm.Script(ALBUM.featuredHTML.toString());
 console.log("PASS album P0: 4 states, privacy, featured/mosaic, SQL invariant and UX");
+
+// Portrait films can use only the explicit edit, public fields and decoded pixels.
+const FILM=require("../travel/trip-film.js");
+assert.deepEqual([FILM.W,FILM.H,FILM.DURATION],[720,1280,20000]);
+assert.deepEqual(FILM.selection(0),[]);
+assert.deepEqual(FILM.selection(2),[0,1]);
+assert.deepEqual(FILM.selection(15),[0,3,6,8,11,14]);
+assert.throws(()=>FILM.painter({},{photos:[{}]}),/photos/);
+assert.deepEqual(FILM.formats({}),[]);
+for(const name of ["trip-film","trip-film-panel"]){
+ const contents=fs.readFileSync("travel/"+name+".js","utf8");
+ assert.ok(SW.includes("./"+name+".js")&&HTML.includes("./"+name+".js"));
+ assert.doesNotMatch(contents,/\.note\b|\.caption\b|\.companions\b|\bfetch\(|\.storage\b|localStorage|indexedDB|getUserMedia|XMLHttpRequest/);
+}
+for(let n=1;n<=15;n++){
+ const positions=FILM.selection(n);
+ assert.equal(positions.at(-1),n-1);
+ assert.equal(new Set(positions).size,Math.min(6,n));
+ const markup=ALBUM.mosaicHTML(Array.from({length:n},(_,i)=>({id:"x"+i})));
+ assert.equal((markup.match(/class="albumStrip/g)||[]).length,Math.ceil(n/2));
+ assert.equal((markup.match(/data-album-photo-id/g)||[]).length,n);
+}
+console.log("PASS film selection, local renderer and paired prints");

@@ -215,3 +215,15 @@
 #tripDetailModal #detailItinerarySection[hidden]{display:none!important}
 #tripDetailModal .albumSection,#tripDetailModal .detailSection{border-top-color:transparent}
 #tripDetailModal #detailTimelineDisclosure{border-top-color:#eceeeb}
+
+/* Paired prints share a baseline, including mixed orientations. */
+#tripDetailModal .albumMosaic{grid-template-columns:minmax(0,1fr)}
+#tripDetailModal .albumStrip{display:flex;gap:8px;align-items:stretch;aspect-ratio:2/1;min-width:0}
+#tripDetailModal .albumStrip:has(>.albumTile-portrait):not(:has(>.albumTile-landscape)){aspect-ratio:1.6}
+#tripDetailModal .albumStrip:has(>.albumTile-landscape):not(:has(>.albumTile-portrait)){aspect-ratio:2.45}
+#tripDetailModal .albumStrip.albumLead{aspect-ratio:1.45;max-height:52vh}
+#tripDetailModal .albumStrip.albumLead:has(.albumTile-portrait){aspect-ratio:1}
+#tripDetailModal .albumStrip .albumTile{aspect-ratio:auto;flex:1 1 0}
+#tripDetailModal .albumStrip .albumTile-portrait{flex-grow:.8}
+#tripDetailModal .albumStrip .albumTile-landscape{flex-grow:1.25}
+#tripDetailModal .albumStrip .albumTilePhoto{position:absolute;inset:0}

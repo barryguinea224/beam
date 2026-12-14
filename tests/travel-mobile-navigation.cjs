@@ -228,6 +228,16 @@ async function main(){
     assert.equal(await cards.first().locator(".journeyFooter").isVisible(),true);
     await waitCovers();
     await page.screenshot({path:"test-artifacts/mobile-navigation/souvenirs-"+width+".png"});
+    await page.evaluate(()=>{
+     trips.push({...trips.find(t=>t.country_code==="FR"),id:"99999999-7777-4555-8666-123456789013",
+      country_code:"SN",title:"Dakar",cities:["Dakar"],entry_date:"2026-06-19",exit_date:"2026-06-21",duration_days:3,note:""});
+     render();
+    });
+    await waitCovers();
+    const [cover,left,right]=await cards.evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().toJSON()));
+    assert.ok(cover.width>left.width*2&&left.top===right.top&&cover.bottom<left.top);
+    await page.screenshot({path:"test-artifacts/mobile-navigation/couverture-"+width+".png"});
+    await page.evaluate(()=>{trips.pop();render()});
     await cards.first().locator(".tripOpen").click();
     assert.equal(await vis("#detailNoteSection"),false);
     assert.equal(await page.locator("#detailCountryTitle").innerText(),"Un dimanche à Kassa");

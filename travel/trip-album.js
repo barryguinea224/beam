@@ -67,7 +67,10 @@ function orientation(row){
  return w>0&&h>0?(h>w*1.15?"portrait":w>h*1.3?"landscape":"square"):"square";
 }
 function mosaicHTML(photos,canEdit=false){
- return (Array.isArray(photos)?photos:[]).map(row=>{
+ const rows=Array.isArray(photos)?photos:[];
+ // Preserve chronology. Pair close-ups with wider shots in the same row,
+ // fitting the photos to each other instead of leaving gaps under landscapes.
+ function tile(row){
   const shape=orientation(row);
   return '<figure class="albumTile albumTile-'+shape+'" data-media-id="'+esc(row.id)+'">'+
    '<button type="button" class="albumTilePhoto photoTap" data-id="'+esc(row.id)+
@@ -76,7 +79,12 @@ function mosaicHTML(photos,canEdit=false){
      '<span class="albumPhotoWait" aria-hidden="true"></span></button>'+
     (canEdit?'<figcaption>Toucher pour les options</figcaption>':"")+
   '</figure>';
- }).join("");
+ }
+ const strips=[];
+ let i=0;
+ if(rows.length%2)strips.push('<div class="albumStrip albumLead">'+tile(rows[i++])+'</div>');
+ for(;i<rows.length;i+=2)strips.push('<div class="albumStrip">'+tile(rows[i])+tile(rows[i+1])+'</div>');
+ return strips.join("");
 }
 function statsHTML(trip,photoCount,offline=false){
  const names=[...(Array.isArray(trip?.cities)?trip.cities:[]),
