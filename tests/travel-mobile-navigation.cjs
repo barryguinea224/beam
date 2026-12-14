@@ -114,6 +114,8 @@ async function main(){
     return route.continue();
    });
    try{
+    // Keep the two recent trips recent, independently of the real build date.
+    await page.clock.setFixedTime(new Date("2026-12-14T12:00:00Z"));
     await page.goto("http://127.0.0.1:"+server.address().port+"/travel/");
     await page.waitForFunction(()=>document.querySelector("#dashboardTitle")?.textContent==="Voyageuse Fictive"&&document.querySelector("#trips .journeyTrip"));
     const vis=sel=>page.locator(sel).isVisible();

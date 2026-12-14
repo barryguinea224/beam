@@ -839,7 +839,7 @@ html:has(#tripFinder[open]){overflow:hidden}
 /* Open odd collections with a full-width cover. The next two memories
    remain side by side, with the same reading and keyboard order. */
 @media(max-width:899px){
- #app>.w[data-mobile-view="home"] #trips .completedTripsList>.journeyTrip:first-child:nth-last-child(odd):not(:only-child){
+ #app>.w[data-mobile-view="home"] #trips .completedTripsList>.journeyTrip:is(:first-child:nth-last-child(odd):not(:only-child),.memoryLead){
   grid-column:1/-1;
   & .journeyMedia{
    display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;
@@ -862,4 +862,97 @@ html:has(#tripFinder[open]){overflow:hidden}
   }
   & .journeyMedia>.journeyStatus{color:#fff!important}
  }
+}
+
+/* One existing photo opens the notebook. The list and the map keep their own order. */
+.memoryAnnouncement{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+@media(max-width:899px){
+ #app>.w[data-mobile-view="home"] #trips .completedTripsList>.journeyTrip.memoryLead:first-child{
+  --memory-inset:clamp(14px,4.6vw,22px);
+  & .journeyMedia{
+   min-height:clamp(302px,94vw,51svh);padding:var(--memory-inset) var(--memory-inset) 76px;
+   justify-content:flex-start;gap:6px;
+  }
+  & .journeyMedia::after{
+   background:linear-gradient(180deg,rgba(3,26,24,.65),rgba(3,24,23,.05) 24%,rgba(5,22,20,.28) 39%,rgba(4,23,21,.8) 76%,#071e1ce8)!important;
+  }
+  & .journeyMedia:has(>.journeyBackdrop:not([data-is-private="true"]))::before{
+   inset:49px auto auto var(--memory-inset);background:#0a211ed9;
+  }
+  & .journeyFlagLine{margin-top:auto!important}
+  & .journeyMedia .journeyFlagFallback{background:#154c40!important;align-items:start;padding-top:20%}
+  & .journeyMedia .journeyFlagFallback img{opacity:.8}
+  & .journeyCountry,&[data-title-is-country="true"] .journeyFlagLine .journeyCode{letter-spacing:-.02em!important}
+  & .journeyCities{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  & .memoryWhen{
+   display:flex;align-items:center;gap:8px;margin:0 0 94px;z-index:2;color:#fff;
+   font:600 14px/1.4 var(--jy-font-text);text-align:left;overflow-wrap:anywhere;
+  }
+  & .memoryWhen svg,& .memoryTools svg{
+   width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linejoin:round;stroke-linecap:round;
+  }
+  & .memoryWhen svg{width:20px;height:20px;color:#ffe3a7}
+  & .memoryTools{
+   position:absolute;inset:auto var(--memory-inset) 15px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+   pointer-events:none;
+  }
+  & .memoryTools button{
+   pointer-events:auto;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+   min-height:44px;min-width:44px;margin:0;padding:4px 0;border:0;background:none;color:white;
+   font:600 13px/1.25 var(--jy-font-text);text-align:left;
+  }
+  & .memoryTools button:focus-visible{outline:2px solid #ffdf94;outline-offset:3px}
+  & .memoryTools .memoryStart{
+   padding:5px 14px;color:#143d32;background:#fffaf0;font-size:14px;border-radius:9px;
+  }
+  & .memoryTools .memoryStart .memoryWatch{fill:currentColor;stroke:none;width:15px}
+  & .memoryStart:not(.hasPictures) .memoryWatch,& .memoryStart.hasPictures .memoryRead{display:none}
+  & .journeyLink:focus-visible{outline-color:#ffdf94!important;outline-offset:-4px!important}
+ }
+ /* After a wide lead, an unpaired final memory has a landscape crop. */
+ #app>.w[data-mobile-view="home"] #trips .memoryLead~.journeyTrip:last-child:nth-child(even){
+  grid-column:1/-1;
+  & .journeyMedia{padding-top:calc(56.25% + 8px)}
+  & :is(.journeyBackdrop,.journeyFlagFallback){aspect-ratio:16/9}
+ }
+}
+@media(max-width:359px){
+ #app>.w[data-mobile-view="home"] #trips .completedTripsList>.journeyTrip.memoryLead:first-child{
+  & .memoryTools .memoryStart{font-size:13px;padding-inline:10px}
+  & .memoryTools .memoryNext{font-size:12px;gap:5px}
+  & .memoryWhen{margin-bottom:78px}
+ }
+}
+
+/* A home replay ends on the final frame. Normal album slides keep looping. */
+#memoryEnd[hidden],#memoryReplay[hidden],#slidePrevious[hidden],
+#detailSlideshow:is([data-memory="waiting"],[data-memory="end"]) :is(#slideFoot,#slideProgress),
+#detailSlideshow[data-memory="end"] #slideTripHeading{display:none!important}
+#detailSlideshow[data-memory="end"] #slideStage{padding:0}
+#detailSlideshow[data-memory="end"] #slideImageBox img{object-fit:cover}
+#detailSlideshow[data-memory="end"] #slideImageBox p{visibility:hidden}
+#memoryEnd{
+ position:absolute;inset:0;z-index:2;overflow:auto;overscroll-behavior:contain;
+ display:flex;flex-direction:column;align-items:center;gap:28px;box-sizing:border-box;
+ padding:calc(72px + env(safe-area-inset-top,0px)) 20px calc(36px + env(safe-area-inset-bottom,0px));
+ background:linear-gradient(180deg,#071d1b88,#071c19a8 38%,#071c19ed);
+ color:#fffaf0;text-align:center;
+}
+.memoryEndWords{margin:auto 0 0;max-width:35rem;min-width:0;width:100%}
+#memoryEndWhen,#memoryEndDates{margin:0;color:#fff;font:500 14px/1.5 var(--jy-font-text)}
+#memoryEndWhen{color:#ffe2a2}
+#memoryEndTitle{margin:10px auto 12px;font:400 clamp(30px,9vw,45px)/1.1 Georgia,serif;color:#fffaf0;overflow-wrap:anywhere;text-wrap:balance}
+.memoryEndActions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-bottom:auto}
+#memoryEnd button{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;
+ min-height:48px;padding:9px 17px;border-radius:9px;border:1px solid #fff9;
+ background:#08282255;font:600 14px/1.35 var(--jy-font-text);color:#fff;
+}
+#memoryEnd #memoryRead{background:#fffaf0;border-color:#fffaf0;color:#153a32}
+#memoryEnd button:focus-visible{outline:2px solid #ffdf94;outline-offset:4px}
+#memoryReplay svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linejoin:round;stroke-linecap:round}
+@media(max-height:420px){#memoryEnd{gap:15px;padding-block:48px 18px}#memoryEndTitle{font-size:27px}}
+@media(prefers-reduced-motion:no-preference){
+ #memoryEnd:not([hidden]){animation:recallEnd .48s ease-out both}
+ @keyframes recallEnd{from{opacity:0}to{opacity:1}}
 }

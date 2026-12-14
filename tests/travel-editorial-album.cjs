@@ -237,6 +237,7 @@ async function checkFilm(page,dir,width){
  console.log("PASS film editing, photo order, privacy and cleanup",width);
 }
 async function main(){
+ require("./travel-remember.cjs").check();
  const dir="test-artifacts/editorial-album";await fs.mkdir(dir,{recursive:true});
  const server=serve();await new Promise(ok=>server.listen(0,"127.0.0.1",ok));
  const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
@@ -361,6 +362,7 @@ async function main(){
     assert.equal(await page.evaluate(()=>window.sharedFixture.length),1);
     await page.locator("#detailShareClose").click();
     console.log("PASS slow album, illustrated fallback, download only",width,"x 568");
+    await require("./helpers/remember-mobile.cjs").exerciseRemember(page,dir,width);
     assert.deepEqual(errors,[]);
     console.log("PASS editorial album "+width+"px");
    }finally{await context.close()}
