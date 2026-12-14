@@ -11,6 +11,11 @@ async function exerciseCinema(page,dir,width){
  const bound=()=>el("detailShareDialog").evaluate(d=>[d.scrollWidth-d.clientWidth,d.scrollHeight-d.clientHeight]);
  const snapshot=()=>page.evaluate(()=>[JSON.stringify(localStorage),JSON.stringify(sessionStorage),location.href]);
  await page.setViewportSize({width,height:width===320?568:814});
+ await page.addInitScript(()=>{
+  window.soundContexts=[];
+  const Context=window.AudioContext;
+  window.AudioContext=class extends Context{constructor(...args){super(...args);window.soundContexts.push(this)}};
+ });
  await page.reload();
  await page.waitForFunction(()=>document.querySelector("#dashboardTitle")?.textContent==="Voyageuse Fictive");
  if(process.env.CINEMA_FIXTURES)await page.route(/fixture\.invalid\/.*cine-[1-6]\.webp/,route=>{
@@ -26,9 +31,6 @@ async function exerciseCinema(page,dir,width){
    id:"77777777-7777-4777-8777-77777777777"+(i+1),caption:"NEVER_DRAW_"+i,
    storage_path:"fictional/trip/cine-"+(i+1)+".webp",width:512,height:512})));
   mock.activities.length=0;render();
-  window.soundContexts=[];
-  const Context=window.AudioContext;
-  window.AudioContext=class extends Context{constructor(...args){super(...args);window.soundContexts.push(this)}};
   window.strings=new Set();
   const write=CanvasRenderingContext2D.prototype.fillText;
   CanvasRenderingContext2D.prototype.fillText=function(...args){
