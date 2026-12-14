@@ -362,6 +362,8 @@ async function main(){
     assert.equal(await page.evaluate(()=>window.sharedFixture.length),1);
     await page.locator("#detailShareClose").click();
     console.log("PASS slow album, illustrated fallback, download only",width,"x 568");
+    await page.locator("#detailClose").click();
+    await page.locator("#tripDetailModal").waitFor({state:"hidden"});
     await require("./helpers/remember-mobile.cjs").exerciseRemember(page,dir,width);
     assert.deepEqual(errors,[]);
     console.log("PASS editorial album "+width+"px");
