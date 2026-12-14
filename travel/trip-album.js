@@ -132,7 +132,11 @@ function labelMap(svg,frame,pins,routes){
   group.appendChild(text);
   const half=text.getComputedTextLength()/2+.22*em,dy=em*.7;
   const shift=(cx>x+w/2?1:-1)*(half+em*.52);
-  const spot=[[shift,0],[-shift,0],[0,-1.3*em],[0,1.3*em]].find(([dx,offset])=>{
+  // A close neighbour may occupy a side while an arc crosses the vertical
+  // positions. Try the four diagonals before dropping the label.
+  const candidates=[[shift,0],[-shift,0],[0,-1.3*em],[0,1.3*em],
+   [shift,-dy],[shift,dy],[-shift,-dy],[-shift,dy]];
+  const spot=candidates.find(([dx,offset])=>{
    const l=cx+dx-half,r=cx+dx+half,t=cy+offset-dy,b=cy+offset+dy;
    if(l<x+em*.4||r>x+w-em*.4||t<y+em*.3||b>y+h-em*.3)return false;
    if(occupied.some(([a,b0,c,d])=>a<r&&l<c&&b0<b&&t<d))return false;
