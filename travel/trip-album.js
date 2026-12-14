@@ -105,7 +105,8 @@ function mapFrame(points,routes){
  const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
  const width=Math.min(1000,Math.max(points.length===1?165:104,(right-left)*1.28,(bottom-top)*2.05));
  const height=Math.min(445,width/1.65);
- const origin=(a,b,size,limit)=>Math.max(0,Math.min(limit-size,(a+b-size)/2));
+ // Allow a sliver of ocean outside the artwork for edge markers (e.g. Fiji).
+ const origin=(a,b,size,limit)=>Math.max(0,Math.min(Math.max(limit,b+width*.028)-size,(a+b-size)/2));
  return [origin(left,right,width,1000),origin(top,bottom,height,445),width,height];
 }
 // Prefer the outside of each arc for a label. On crowded maps leave the

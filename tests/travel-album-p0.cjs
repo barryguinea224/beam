@@ -17,7 +17,8 @@ for(const [home,codes] of [["GN",["FR","DE"]],["GN",["SN"]],["FJ",["JP","US"]],[
  const routes=flights.routes(home,codes,centres);
  const points=[home,...codes].map(code=>flights.point(centres,code)).filter(Boolean);
  const [x,y,w,h]=ALBUM.mapFrame(points,routes);
- assert.ok(x>=0&&y>=0&&x+w<=1000.01&&y+h<=445.01);
+ assert.ok(x>=0&&y>=0&&x+w<=1028.01&&y+h<=445.01);
+ if(home==="FJ")assert.ok(x+w-centres.FJ[0]>=w*.025,"Keep the marker inside the frame at the edge of the map");
  for(const [px,py] of [...points,...routes.map(r=>r.control)])
   assert.ok(px>=x&&py>=y&&px<=x+w&&py<=y+h,"The frame must contain every route and its markers");
  if(home==="GN"||!home)assert.ok(w<=300,"Focus on nearby destinations without losing the home country");

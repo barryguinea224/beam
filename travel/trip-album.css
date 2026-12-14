@@ -224,6 +224,10 @@
  overflow-wrap:anywhere
 }
 #tripDetailModal .tripStopDuration{display:inline-block}
+@media(max-width:370px){
+ #tripDetailModal .tripStopStamp{grid-row:1;width:49px;aspect-ratio:1}
+ #tripDetailModal .tripStopDates{grid-column:1/-1}
+}
 #tripDetailModal #detailStops .tripStopActions{margin:2px 0 0;gap:8px}
 #tripDetailModal #detailStops .tripStopActions button{min-height:44px}
 #tripDetailModal .tripStopStamp{
@@ -264,7 +268,7 @@
  width:auto;max-width:none
 }
 #tripDetailModal #detailFacts .detailFact:is(.detailStay,.detailCompanions){
- display:grid;grid-template-columns:minmax(88px,32%) minmax(0,1fr);align-items:start;gap:12px;
+ display:grid;grid-template-columns:minmax(106px,32%) minmax(0,1fr);align-items:start;gap:10px;
  padding:13px 0;border:0;border-bottom:1px solid #eceeeb;border-radius:0;background:none
 }
 #tripDetailModal #detailFacts .detailFact:last-child{border-bottom:0}

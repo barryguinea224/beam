@@ -103,8 +103,9 @@ async function main(){
    try{
     await page.goto(base,{waitUntil:"load"});
     await page.waitForFunction(()=>document.querySelector("#dashboardTitle")?.textContent==="Voyageuse Fictive");
-    await page.locator("#trips .tripOpen").first().waitFor();
     const journey=page.locator("#trips .journeyTrip").filter({hasText:"France"});
+    // The first DOM node may be an upcoming trip hidden on the photo home.
+    await journey.locator(".tripOpen").waitFor({state:"visible"});
     await journey.scrollIntoViewIfNeeded();
     // The homepage may independently sign its cover on intersection. Wait for
     // that unrelated request before measuring the detail's two-photo budget.
@@ -147,6 +148,8 @@ async function main(){
     const practical=await page.locator("#detailFacts .detailStay,#detailFacts .detailCompanions").evaluateAll(nodes=>
       nodes.map(el=>({left:el.getBoundingClientRect().left,right:el.getBoundingClientRect().right})));
     assert.equal(practical.length,3,"Compagnie, hôtel, voyagé avec");
+    assert.ok(await page.locator("#detailFacts dt").filter({hasText:"Compagnie"}).evaluate(dt=>
+      dt.getBoundingClientRect().height<25),"Compagnie must fit on one line");
     for(const card of practical)assert.ok(card.left>=15.9&&card.right<=width-15.9,
       "Practical cards need >=16px lateral inset at "+width+": "+JSON.stringify(card));
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,

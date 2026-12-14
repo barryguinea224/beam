@@ -2265,7 +2265,7 @@ $("#detailSheet")?.addEventListener?.("scroll",()=>{
  detailAlbumObserve();
 },{passive:true});
 // A route changes with its stops, independently of photo loading or editing.
-let albumMapRevision=0;
+let albumMapRevision=0,albumMapSource="";
 async function detailAlbumMap(trip){
  const holder=$("#detailAlbumMap"),flights=window.BEAM_FLIGHT_CONNECTIONS;
  if(!holder||!flights?.draw||!trip)return;
@@ -2280,12 +2280,15 @@ async function detailAlbumMap(trip){
   // Reuse the same owner-independent public SVG used on the home map.
   // Embedded <image> has no per-country styling and renders black on Android.
   if(holder.querySelectorAll("svg path[data-country]").length<=100){
-   const response=await publicMapAsset("./assets/world-map.svg");
-   if(!response.ok)throw Error("Carte indisponible");
-   const markup=await response.text();
-   if(!markup.includes("<svg")||!markup.includes("data-country"))throw Error("Carte invalide");
+   if(!albumMapSource){
+    const response=await publicMapAsset("./assets/world-map.svg");
+    if(!response.ok)throw Error("Carte indisponible");
+    const markup=await response.text();
+    if(!markup.includes("<svg")||!markup.includes("data-country"))throw Error("Carte invalide");
+    albumMapSource=markup;
+   }
    if(!current())return;
-   holder.innerHTML=markup;
+   holder.innerHTML=albumMapSource;
   }
   const svg=holder.querySelector("svg");
   if(!svg||holder.querySelectorAll("svg path[data-country]").length<=100)
@@ -2575,6 +2578,7 @@ function closeTripDetail(returnToResults=false){
  $("#detailPractical").open=false;
  $("#detailStampYear").textContent="";
  $("#detailAlbumMap").replaceChildren();
+ $("#detailAlbumMap").style?.removeProperty("aspect-ratio");
  $("#detailAlbumMap").setAttribute("aria-label","Carte des pays du voyage");
  $("#detailPhotos").replaceChildren();$("#detailFeatured")?.replaceChildren();$("#detailPellicule")?.replaceChildren();$("#detailActivities").replaceChildren();
  $("#detailActivityForm").reset();
