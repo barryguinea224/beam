@@ -79,12 +79,12 @@ async function exerciseSelection(page,width){
  await el("photos").setInputFiles(files[2]);await el("photoChoice").waitFor({timeout:5000});
  await click("choiceAll");assert.ok(await el("choiceOK").isDisabled());
  await page.keyboard.press("Escape");await wait();assert.deepEqual(await pending(),names);
- await click("photoOrganize");
+ await click("photoOrganize");await el("photoChoice").waitFor({state:"visible",timeout:6000});
  if(width===320){
   await page.setViewportSize({width:568,height:320});
+  await shot("horizontal");
   const [x,y,z,g]=await layout();
   assert.ok(x<=1&&y<=1&&z<=1&&g>=45,JSON.stringify([x,y,z,g]));
-  await shot("horizontal");
   await page.setViewportSize({width,height:568});
  }
  await click("choiceAll");
@@ -97,7 +97,7 @@ async function exerciseSelection(page,width){
  await el("tripPhotoDates").click();
  await shot("selection");
  assert.equal(await el("tripPersonalTitle").inputValue(),"Un dimanche à Kassa");
- await click("photoOrganize");await click("choiceNext");await click("choiceFirst");await click("choiceCancel");await wait();
+ await click("photoOrganize");await el("photoChoice").waitFor({state:"visible",timeout:6000});await click("choiceNext");await click("choiceFirst");await click("choiceCancel");await wait();
  assert.deepEqual(await pending(),kept);
  assert.deepEqual(await sent(),[0,0]);
  assert.equal(await grid.locator("button").count(),0);assert.equal(await el("choiceImage").getAttribute("src"),null);
@@ -105,6 +105,27 @@ async function exerciseSelection(page,width){
  await click("close");
  assert.deepEqual(await pending(),[]);
  if(width===320)await page.setViewportSize({width,height:800});
+ // Only new files are editable when a journey already contains photos.
+ await page.evaluate(()=>openEditTrip(trips.find(t=>t.country_code==="FR").id));
+ await page.waitForFunction(()=>mediaReady);
+ const saved=await page.evaluate(()=>{
+  existingMedia=Array.from({length:13},(_,i)=>({id:"stored-"+i,previewUnavailable:true}));
+  renderPhotoGallery();updatePhotoUsage();
+  return JSON.stringify(existingMedia);
+ });
+ await el("photos").setInputFiles(files.slice(0,3));
+ await el("photoChoice").waitFor({state:"visible",timeout:6000});
+ assert.equal(await checks.count(),3);
+ assert.match(await el("choiceHelp").innerText(),/1 photo/);
+ await checks.nth(1).click();
+ await click("choiceOK");await wait();
+ assert.deepEqual(await pending(),["souvenir-0.jpg","souvenir-2.jpg"]);
+ assert.equal(await page.evaluate(()=>JSON.stringify(existingMedia)),saved);
+ assert.equal(await page.locator("#photoGallery [data-media-id]").count(),13);
+ assert.deepEqual(await sent(),[0,0]);
+ page.once("dialog",d=>d.accept());
+ await click("close");
+ console.log("PASS 13 saved plus 2 pending, existing photos untouched",width);
  console.log("PASS local selection 18 to 15, editing, ordering, no implicit save, dates and cancel",width);
 }
 async function exerciseQuickTrip(page,width){

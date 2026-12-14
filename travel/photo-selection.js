@@ -133,7 +133,7 @@
   function update(draft){
    const {model,limit,focus}=draft,order=model.order,n=order.length;
    const indexes=new Map(order.map((row,i)=>[row,i+1]));
-   count.textContent=n+" sur "+limit+(limit===1?" place":" places");
+   count.textContent=n+" / "+limit+(limit===1?" photo":" photos");
    count.toggleAttribute("data-over",!!model.over);help.toggleAttribute("data-over",!!model.over);
    help.textContent=model.over?"Décochez encore "+model.over+(model.over===1?" photo.":" photos.") :
     n?"Touchez une photo pour l’agrandir, son numéro pour la retirer.":"Touchez les cercles dans l’ordre souhaité.";

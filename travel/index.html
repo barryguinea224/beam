@@ -3123,7 +3123,7 @@ async function chooseLocalPhotos(files,organize=false){
  photoSelecting=true;updatePhotoUsage();
  $("#photoMessage").classList.add("hidden");
  const created=[],rejected=[];
- let committed=false,warning="";
+ let committed=false,reviewed=false,warning="";
  function rejectFile(name,error){
   if(error?.code==="PHOTO_INACCESSIBLE"||error?.name==="NotFoundError"||error?.name==="NotReadableError")
    rejected.push({name:String(name||"Photo")});
@@ -3146,11 +3146,11 @@ async function chooseLocalPhotos(files,organize=false){
   if(reviewing){
    for(const row of rows){
     if(!valid())return;
-    row.stamp=await window.BEAM_QUICK_TRIP.readStamp(row.file);
+    row.stamp=row.entry?.stamp??await window.BEAM_QUICK_TRIP.readStamp(row.file);
    }
    if(!valid())return;
    selectionNotice();
-   rows=await PHOTO_CHOOSER.open(rows,limit,valid);
+   reviewed=true;rows=await PHOTO_CHOOSER.open(rows,limit,valid);
    if(!rows||!valid())return;
    selectionNotice("Préparation de la sélection…");
   }
@@ -3164,10 +3164,11 @@ async function chooseLocalPhotos(files,organize=false){
     if(!PHOTO_CHOOSER)await PHOTO.validateFile(file);
     const copy=await PHOTO.snapshot(file);
     await PHOTO.validateFile(copy);
-    const takenOn=$("#tripForm").dataset?.mode==="create"&&!editingTripId?
-     await window.BEAM_QUICK_TRIP.readDate(copy):"";
+    const stamp=row.stamp??($("#tripForm").dataset?.mode==="create"&&!editingTripId?
+     await window.BEAM_QUICK_TRIP.readStamp(copy):undefined);
+    const takenOn=stamp?.slice(0,10)||"";
     if(!valid())return;
-    const entry={id:String(++pendingPhotoId),file:copy,url:URL.createObjectURL(copy),takenOn};
+    const entry={id:String(++pendingPhotoId),file:copy,url:URL.createObjectURL(copy),stamp,takenOn};
     created.push(entry);next.push(entry);
    }catch(error){rejectFile(file.name,error)}
   }
@@ -3195,7 +3196,13 @@ async function chooseLocalPhotos(files,organize=false){
    for(const entry of created)URL.revokeObjectURL(entry.url);
    if(seq===mediaRequest)selectionNotice();
   }
-  if(seq===mediaRequest){photoSelecting=false;updatePhotoUsage()}
+  if(seq===mediaRequest){
+   photoSelecting=false;updatePhotoUsage();
+   if(reviewed&&valid()){
+    const trigger=organize&&!$("#photoOrganize").hidden?$("#photoOrganize"):$("#photos");
+    trigger.focus({preventScroll:true});
+   }
+  }
  }
 }
 $("#photos").onchange=()=>{
