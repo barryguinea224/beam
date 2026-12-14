@@ -85,6 +85,7 @@ async function main(){
    const context=await browser.newContext({viewport:{width,height:820},isMobile:true,
     hasTouch:true,acceptDownloads:true,deviceScaleFactor:1,serviceWorkers:"block"});
    const page=await context.newPage(),errors=[],storageRequests=[];
+   await page.clock.setFixedTime(new Date("2026-11-12T12:00:00Z"));
    page.on("pageerror",error=>errors.push(error.message));
    await page.route("**/*",route=>{
     const url=new URL(route.request().url());
@@ -102,8 +103,9 @@ async function main(){
    try{
     await page.goto(base,{waitUntil:"load"});
     await page.waitForFunction(()=>document.querySelector("#dashboardTitle")?.textContent==="Voyageuse Fictive");
-    await page.locator("#trips .tripOpen").first().waitFor();
     const journey=page.locator("#trips .journeyTrip").filter({hasText:"France"});
+    // The first DOM node may be an upcoming trip hidden on the photo home.
+    await journey.locator(".tripOpen").waitFor({state:"visible"});
     await journey.scrollIntoViewIfNeeded();
     // The homepage may independently sign its cover on intersection. Wait for
     // that unrelated request before measuring the detail's two-photo budget.
@@ -134,15 +136,20 @@ async function main(){
     assert.equal(await page.locator("#detailFeatured .albumMomentGallery-3 .albumMomentPhoto").count(),3);
     assert.equal(await page.locator("#detailFeatured .albumMoment:not(:has(.albumMomentGallery)) .albumMomentPhoto").count(),1);
     const layout=await page.evaluate(()=>{
-      const ids=["detailStats","detailFeaturedSection","detailItinerarySection","detailFacts",
-        "detailTimelineDisclosure","detailPelliculeSection"];
+      const ids=["detailStats","detailNoteSection","detailPelliculeSection","detailFeaturedSection",
+        "detailItinerarySection","detailStopsSection","detailPractical","detailTimelineDisclosure"];
       return ids.map(id=>({id,index:[...document.querySelector("#detailSheet").children].indexOf(document.getElementById(id))}));
     });
     assert.ok(layout.every((e,i)=>e.index>=0&&(!i||e.index>layout[i-1].index)),
-      "Album section order: chiffres, moments, itinéraire, infos pratiques, jour par jour, pellicule: "+JSON.stringify(layout));
+      "Album section order: chiffres, souvenir, pellicule, moments, itinéraire, étapes, détails, jour par jour: "+JSON.stringify(layout));
+    assert.equal(await page.locator("#detailFacts").isVisible(),false);
+    await page.locator("#detailPractical summary").click();
+    assert.equal(await page.locator("#detailFacts").isVisible(),true);
     const practical=await page.locator("#detailFacts .detailStay,#detailFacts .detailCompanions").evaluateAll(nodes=>
       nodes.map(el=>({left:el.getBoundingClientRect().left,right:el.getBoundingClientRect().right})));
     assert.equal(practical.length,3,"Compagnie, hôtel, voyagé avec");
+    assert.ok(await page.locator("#detailFacts dt").filter({hasText:"Compagnie"}).evaluate(dt=>
+      dt.getBoundingClientRect().height<25),"Compagnie must fit on one line");
     for(const card of practical)assert.ok(card.left>=15.9&&card.right<=width-15.9,
       "Practical cards need >=16px lateral inset at "+width+": "+JSON.stringify(card));
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,
@@ -186,8 +193,8 @@ async function main(){
     const souvenirStyle=await page.locator("#detailNoteSection .detailSouvenirCard").evaluate(el=>{
      const css=getComputedStyle(el);return {left:css.borderLeftWidth,radius:css.borderTopLeftRadius};
     });
-    assert.equal(souvenirStyle.left,"0px","Souvenir has no decorative left bar");
-    assert.notEqual(souvenirStyle.radius,"0px","Souvenir remains rounded");
+    assert.equal(souvenirStyle.left,"2px","The journal note has a fine gold rule");
+    assert.equal(souvenirStyle.radius,"0px","The journal note sits directly on the page");
     assert.match(await page.locator("#detailActivities").textContent(),/Promenade fictive/);
     assert.match(await page.locator("#detailNote").innerText(),/NEVER_DRAW_PRIVATE_NOTE/);
     for(const id of ["detailStopsSection","detailNoteSection"])

@@ -96,7 +96,55 @@ function statsHTML(trip,photoCount,offline=false){
  '<span aria-hidden="true">·</span><span>'+esc(FR.count(cities,"ville"))+'</span>'+
  '<span aria-hidden="true">·</span><span>'+esc(photos)+'</span>';
 }
-const api=Object.freeze({title,coverHeading,featured,featuredHTML,orientation,mosaicHTML,statsHTML});
+// Frame the country centres and the full Bézier control polygon. These are
+// projected coordinates from the bundled 1000 × 445 map, not GPS positions.
+function mapFrame(points,routes){
+ if(!points.length)return [0,0,1000,445];
+ const all=points.concat(routes.map(r=>r.control));
+ const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);
+ const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
+ const width=Math.min(1000,Math.max(points.length===1?165:104,(right-left)*1.28,(bottom-top)*2.05));
+ const height=Math.min(445,width/1.65);
+ // Allow a sliver of ocean outside the artwork for edge markers (e.g. Fiji).
+ const origin=(a,b,size,limit)=>Math.max(0,Math.min(Math.max(limit,b+width*.028)-size,(a+b-size)/2));
+ return [origin(left,right,width,1000),origin(top,bottom,height,445),width,height];
+}
+// Prefer the outside of each arc for a label. On crowded maps leave the
+// marker and let the accessible country list and the stops carry the name.
+function labelMap(svg,frame,pins,routes){
+ const [x,y,w,h]=frame,em=w/28;
+ const group=svg.ownerDocument.createElementNS(svg.namespaceURI,"g");
+ group.setAttribute("class","albumMapNames");
+ group.setAttribute("font-size",em);
+ svg.appendChild(group);
+ const occupied=[];
+ const block=([cx,cy],r)=>occupied.push([cx-r,cy-r,cx+r,cy+r]);
+ for(const pin of pins)block(pin.point,em*.39);
+ for(const {from,control,to} of routes){
+  for(let i=1;i<24;i++){
+   const t=i/24,u=1-t;
+   block(from.map((v,k)=>u*u*v+2*u*t*control[k]+t*t*to[k]),em*.14);
+  }
+ }
+ for(const {point:[cx,cy],name} of pins){
+  const text=svg.ownerDocument.createElementNS(svg.namespaceURI,"text");
+  text.textContent=name;
+  group.appendChild(text);
+  const half=text.getComputedTextLength()/2+.22*em,dy=em*.7;
+  const shift=(cx>x+w/2?1:-1)*(half+em*.52);
+  const spot=[[shift,0],[-shift,0],[0,-1.3*em],[0,1.3*em]].find(([dx,offset])=>{
+   const l=cx+dx-half,r=cx+dx+half,t=cy+offset-dy,b=cy+offset+dy;
+   if(l<x+em*.4||r>x+w-em*.4||t<y+em*.3||b>y+h-em*.3)return false;
+   if(occupied.some(([a,b0,c,d])=>a<r&&l<c&&b0<b&&t<d))return false;
+   occupied.push([l,t,r,b]);
+   return true;
+  });
+  if(!spot){text.remove();continue}
+  text.setAttribute("x",cx+spot[0]);
+  text.setAttribute("y",cy+spot[1]+em*.34);
+ }
+}
+const api=Object.freeze({title,coverHeading,featured,featuredHTML,orientation,mosaicHTML,statsHTML,mapFrame,labelMap});
 if(root)root.BEAM_TRIP_ALBUM=api;
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:undefined);

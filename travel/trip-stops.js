@@ -61,11 +61,14 @@ function validate(input,trip,otherStops=[]){
 function renderList(target,trip,editable,onEdit,onRemove){
  if(!target)return;
  target.replaceChildren();
- const doc=target.ownerDocument,list=byOrder(trip?.stops);
+ // Sort a copy for the diary only. Keep the saved position for same-day stops.
+ const doc=target.ownerDocument,list=byOrder(trip?.stops)
+  .sort((a,b)=>String(a.entry_date).localeCompare(String(b.entry_date)));
  if(!list.length){const p=doc.createElement("p");p.className="detailEmpty";p.textContent="Aucune étape ajoutée.";target.append(p);return;}
  for(const stop of list){
   const length=days(stop.entry_date,stop.exit_date);
   const item=doc.createElement("div");item.className="tripStopRow";
+  item.setAttribute("role","listitem");
   const marker=doc.createElement("div");marker.className="tripStopMarker";
   marker.setAttribute("aria-hidden","true");
   const dot=doc.createElement("span");dot.className="tripStopDot";marker.append(dot);
@@ -74,11 +77,25 @@ function renderList(target,trip,editable,onEdit,onRemove){
   const flag=doc.createElement("img");flag.className="tripStopFlag";flag.setAttribute("alt","");
   flag.setAttribute("aria-hidden","true");flag.src="./assets/flags/"+stop.country_code.toLowerCase()+".svg";
   const info=doc.createElement("div");info.className="tripStopInfo";
-  const name=doc.createElement("strong");name.textContent=country(stop.country_code);
-  const location=doc.createElement("span");location.textContent=(cities(stop)||"Ville non précisée")+
-   " · "+(stop.entry_date===stop.exit_date?short(stop.entry_date,true):date(stop.entry_date)+" → "+date(stop.exit_date))+
-   " · "+(stop.entry_date===stop.exit_date?"Excursion · 1 jour":FR.count(length,"jour"));
-  info.append(name,location);summary.append(flag,info);card.append(summary);
+  const location=cities(stop),name=doc.createElement(location?"span":"strong");
+  name.className="tripStopCountry";name.append(flag,country(stop.country_code));info.append(name);
+  if(location){
+   const city=doc.createElement("strong");city.textContent=location;info.append(city);
+  }
+  const from=stop.entry_date,to=stop.exit_date,day=from===to;
+  const dates=doc.createElement("span");dates.className="tripStopDates";
+  dates.textContent=interval(from,to)+(!day&&from?.slice(0,4)===to?.slice(0,4)?" "+to.slice(0,4):"");
+  const duration=doc.createElement("span");duration.className="tripStopDuration";
+  duration.textContent=day?"Excursion · 1 jour":FR.count(length,"jour");
+  dates.append(" · ",duration);
+  const stamp=doc.createElement("span");stamp.className="tripStopStamp";
+  stamp.setAttribute("aria-hidden","true");
+  const art=root?.BEAM_VISUAL_CARDS?.countryArt(stop.country_code);
+  if(art){
+   const image=doc.createElement("img");image.alt="";image.src=art;
+   stamp.append(image);
+  }
+  summary.append(info,stamp,dates);card.append(summary);
   if(editable){
    const buttons=doc.createElement("div");buttons.className="tripStopActions";
    for(const [label,action] of [["Modifier",()=>onEdit(stop)],["Supprimer",()=>onRemove(stop)]]){

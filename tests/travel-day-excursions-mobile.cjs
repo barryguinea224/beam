@@ -194,7 +194,7 @@ async function start(){
     assert.equal(multiStop.entry_date,"2026-11-14");
     assert.equal(multiStop.exit_date,"2026-11-16");
     await page.locator("#tripDetailModal.open").waitFor();
-    assert.match(await page.locator("#detailStops").innerText(),/14\/11\/2026 → 16\/11\/2026/);
+    assert.match(await page.locator("#detailStops").innerText(),/14 → 16 nov\. 2026 · 3 jours/);
     await page.locator("#detailClose").click();
 
     // Same country: activity editor opens with the selected day (no auto-save).
