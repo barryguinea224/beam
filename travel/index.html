@@ -676,6 +676,17 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
   </button>
   <span id="slideStatus" aria-live="polite"></span>
  </div>
+ <div id="memoryEnd" hidden>
+  <div class="memoryEndWords">
+   <p id="memoryEndWhen"></p>
+   <h2 id="memoryEndTitle"></h2>
+   <p id="memoryEndDates"></p>
+  </div>
+  <div class="memoryEndActions">
+   <button id="memoryReplay" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3.4 10A9 9 0 1 1 5 18"/></svg>Revoir</button>
+   <button id="memoryRead" type="button">Ouvrir le récit</button>
+  </div>
+ </div>
 </div>
 <dialog id="tripFinder" aria-label="Rechercher dans tout le carnet">
  <div class="finderTop" role="search">
@@ -800,7 +811,7 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
   <p id="photoActionStatus" role="status" aria-live="polite"></p>
  </section>
 </div>
-<script src="./vendor/supabase.umd.js"></script><script src="./config.js"></script><script src="./pwa.js"></script><script src="./access.js"></script><script src="./fr-accords.js"></script><script src="./photo-utils.js"></script><script src="./photo-upload.js"></script><script src="./avatar.js"></script><script src="./activity-durations.js"></script><script src="./trip-detail.js"></script><script src="./trip-album.js"></script><script src="./trip-share.js"></script><script src="./trip-film.js"></script><script src="./trip-film-panel.js"></script><script src="./loyalty-programs.js"></script><script src="./loyalty-ui.js"></script><script src="./visa-guide.js"></script><script src="./countries.js"></script><script src="./trip-stops.js"></script><script src="./day-excursions.js"></script><script src="./date-range-picker.js"></script><script src="./country-picker.js"></script><script src="./factual-pdf.js"></script><script src="./factual-pdf-file.js"></script><script src="./trip-lifecycle.js"></script><script src="./quick-trip.js"></script><script src="./photo-selection.js"></script><script src="./continents.js"></script><script src="./trip-slideshow.js"></script><script src="./journal-stats.js"></script><script src="./dashboard-filters.js"></script><script src="./visual-cards.js"></script><script src="./trip-list.js"></script><script src="./profile-cover.js"></script><script src="./profile-cover-ui.js"></script><script src="./offline-store.js"></script><script src="./flight-connections.js"></script><script src="./printable-journal.js"></script><script src="./direct-book.js"></script><script src="./family-booklet.js"></script><script>
+<script src="./vendor/supabase.umd.js"></script><script src="./config.js"></script><script src="./pwa.js"></script><script src="./access.js"></script><script src="./fr-accords.js"></script><script src="./photo-utils.js"></script><script src="./photo-upload.js"></script><script src="./avatar.js"></script><script src="./activity-durations.js"></script><script src="./trip-detail.js"></script><script src="./trip-album.js"></script><script src="./trip-share.js"></script><script src="./trip-film.js"></script><script src="./trip-film-panel.js"></script><script src="./loyalty-programs.js"></script><script src="./loyalty-ui.js"></script><script src="./visa-guide.js"></script><script src="./countries.js"></script><script src="./trip-stops.js"></script><script src="./day-excursions.js"></script><script src="./date-range-picker.js"></script><script src="./country-picker.js"></script><script src="./factual-pdf.js"></script><script src="./factual-pdf-file.js"></script><script src="./trip-lifecycle.js"></script><script src="./quick-trip.js"></script><script src="./photo-selection.js"></script><script src="./continents.js"></script><script src="./trip-slideshow.js"></script><script src="./journal-stats.js"></script><script src="./dashboard-filters.js"></script><script src="./visual-cards.js"></script><script src="./trip-list.js"></script><script src="./remember.js"></script><script src="./profile-cover.js"></script><script src="./profile-cover-ui.js"></script><script src="./offline-store.js"></script><script src="./flight-connections.js"></script><script src="./printable-journal.js"></script><script src="./direct-book.js"></script><script src="./family-booklet.js"></script><script>
 const C=window.BEAM_TRAVEL_CONFIG||{},ok=C.supabaseUrl&&!C.supabaseUrl.includes("YOUR_")&&C.supabaseAnonKey&&!C.supabaseAnonKey.includes("YOUR_"),S=ok&&typeof supabase!=="undefined"?supabase.createClient(C.supabaseUrl,C.supabaseAnonKey):null,$=s=>document.querySelector(s);let user,trips=[],accountState="loading";
 const LOYALTY=window.BEAM_LOYALTY_UI?.init({supabase:S,user:()=>user,isActive:()=>accountState==="active",canWrite:()=>canWrite(),onChange:()=>renderLoyaltyHint()});
 function view(id){$("#auth").classList.add("hidden");$("#app").classList.add("hidden");$(id).classList.remove("hidden");if(id==="#auth"){resetFinder();showMobileTravelView("home",false)}document.title="J'y étais"}
@@ -1367,6 +1378,7 @@ function render(){
     ?(upcoming.length?'<section class="upcomingTripsSection" aria-label="À venir"><h3>À venir</h3><div class="upcomingTripsList">'+upcoming.map(tripCard).join("")+'</div></section>':"")+
      (other.length?'<div class="completedTripsList">'+groupedCards+'</div>':"")
     :(trips.length?"<p>Aucun voyage ne correspond aux filtres.</p>":'<div class="emptyTrips"><p>Aucun voyage pour le moment.</p><button type="button" id="addFirstTrip" class="btn">+ Ajouter mon premier voyage</button></div>');
+  if(onPhotoHome&&!filtered)window.BEAM_REMEMBER?.show($("#trips .completedTripsList"),other,asOf);
   renderFilterChips();applyMapState();scheduleMap();scheduleCoverImages();syncOfflineActions();
   if(finderSession&&$("#tripFinder").open)refreshFinder();
   if(typeof updateFloatingAdd==="function")try{updateFloatingAdd()}catch{}
@@ -2060,6 +2072,7 @@ async function loadPrivateCover(card,epoch){
   if(!media||!current())return;
   media.querySelector(".journeyPhotoCount")?.remove();
   media.append(count);
+  if(card.classList.contains("memoryLead"))window.BEAM_REMEMBER?.sync(card);
   const coverId=trip.cover_media_id;
   const row=owned.find(p=>p.id===coverId)||owned.find(p=>p.is_favorite===true)||owned[0];
   const {data:signed,error:signedError}=await S.storage.from("media").createSignedUrl(row.storage_path,300);
@@ -2091,7 +2104,17 @@ $("#trips").addEventListener("error",e=>{
   if(fall)fall.hidden=false;
  }else if(img.classList.contains("journeyFlag"))img.remove();
 },true);
-$("#trips").onclick=e=>{const first=e.target.closest("#addFirstTrip");if(first){openNewTrip();return}let b=e.target.closest(".tripOpen");if(b)openTripDetail(b.dataset.id)};
+$("#trips").onclick=e=>{
+ if(e.target.closest("#addFirstTrip")){openNewTrip();return}
+ const start=e.target.closest(".memoryStart");
+ if(start){
+  const card=start.closest(".memoryLead");
+  if(!card||!card.isConnected)return;
+  const replay=start.classList.contains("hasPictures")&&navigator.onLine&&!offlineMode;
+  openTripDetail(card.dataset.id,replay?card.querySelector(".memoryWhen").textContent:"");return;
+ }
+ const b=e.target.closest(".tripOpen");if(b)openTripDetail(b.dataset.id);
+};
 
 // The consultation sheet is separate from the existing trip editing form.
 // Private image URLs are signed afresh on every opening and never cached.
@@ -2113,7 +2136,7 @@ const SLIDESHOW=window.BEAM_TRIP_SLIDESHOW.init({
   return [...new Set(labels)].filter(t=>t!==row.caption&&t!==$("#detailCountryTitle").textContent).join(" · ");
  },
  getRows:()=>detailPhotoRows,sign:index=>detailSignPhoto(index),
- available:()=>!offlineMode&&navigator.onLine&&accountState==="active"&&detailPhotoRows.length>=2
+ available:()=>!offlineMode&&navigator.onLine&&accountState==="active"&&detailPhotoRows.length>0
 });
 function detailSyncSlideshow(){
  const button=$("#detailSlideshowOpen"),count=detailPhotoRows.length,hasPhotos=count>0;
@@ -2720,7 +2743,7 @@ $("#tripStopDeleteYes").onclick=async()=>{
  }
 };
 
-function openTripDetail(id){
+function openTripDetail(id,memoryLabel=""){
  if(accountState!=="active"||!user||$("#modal").classList.contains("open"))return;
  const trip=trips.find(x=>x.id===id);
  if(!trip)return;
@@ -2797,9 +2820,22 @@ function openTripDetail(id){
   const timeline=$("#detailTimelineDisclosure");
   timeline.hidden=!detailActivitiesRows.length;
   timeline.open=false;
- }else refreshTripDetail(id).catch(()=>{
-  if(detailTripId===id)detailMessage("Impossible de charger cette fiche. Réessayez en la rouvrant.");
- });
+ }else{
+  // The regular album remains the only source of media. Keep the notebook
+  // behind the player until the owner explicitly chooses to read the story.
+  const play=typeof memoryLabel==="string"&&memoryLabel&&SLIDESHOW.prepareMemory?.({
+   label:memoryLabel,title:cover.heading,dates:date,onDismiss:()=>closeTripDetail()
+  });
+  const owner=user.id,loading=refreshTripDetail(id),token=detailRequest;
+  const current=()=>detailActive(id,token)&&user?.id===owner;
+  loading.then(()=>{
+   if(play&&current())SLIDESHOW.startMemory();
+  }).catch(()=>{
+   if(!current())return;
+   if(play)SLIDESHOW.startMemory();
+   detailMessage("Impossible de charger cette fiche. Réessayez en la rouvrant.");
+  });
+ }
 }
 async function refreshTripDetail(id){
  const token=++detailRequest;
@@ -4045,7 +4081,12 @@ $("#mobileFutureLink").onclick=()=>showMobileTravelView("carnet");
 matchMedia("(max-width:899px)").addEventListener("change",()=>{if(accountState==="active")render()});
 showMobileTravelView("home",false);
 
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&accountState==="active"){renderAccessUi();refreshAvatarIfNeeded().catch(()=>{})}});
+function renewHomeMemory(){
+ if(!document.hidden&&accountState==="active"&&mobileTravelLayout()&&$("#app>.w").dataset.mobileView==="home"){
+  window.BEAM_REMEMBER?.renew($("#trips .completedTripsList"),LIFE.today());
+ }
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&accountState==="active"){renderAccessUi();renewHomeMemory();refreshAvatarIfNeeded().catch(()=>{})}});
 window.addEventListener("focus",()=>{if(accountState==="active"){renderAccessUi();refreshAvatarIfNeeded().catch(()=>{})}});
-setInterval(()=>{if(accountState==="active")renderAccessUi()},60000);
+setInterval(()=>{if(accountState==="active"){renderAccessUi();renewHomeMemory()}},60000);
 </script></body></html>
