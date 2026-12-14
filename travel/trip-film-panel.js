@@ -210,6 +210,7 @@
     input.maxLength=76;input.setAttribute("aria-label",(i?"Phrase":"Titre")+" pour la photo "+(i+1));
     input.placeholder=i?"Une phrase…":"Titre · "+(session.fields.cities||session.fields.country);
     input.value=lines[index]||"";
+    input.onfocus=()=>input.scrollIntoView({block:"nearest"});
     input.oninput=()=>{if(valid())lines[index]=input.value};
     label.append(input);words.append(label);
    });
@@ -228,7 +229,7 @@
      renderOrder();
     };
    }
-   renderOrder();grid.firstElementChild?.focus({preventScroll:true});
+   renderOrder();el("filmFields").scrollTop=0;grid.firstElementChild?.focus({preventScroll:true});
   };
   el("filmClear").onclick=()=>{order=[];renderOrder()};
   done.onclick=()=>{

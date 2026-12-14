@@ -775,12 +775,14 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
    </div>
   </div>
   <div id="filmEditor" hidden>
-   <p id="filmHelp">Choisissez 2 à 6 photos dans l’ordre du film. Touchez une photo numérotée pour la retirer.</p>
-   <div class="filmCount"><strong id="filmCount" role="status"></strong><button type="button" id="filmClear">Désélectionner</button></div>
-   <div id="filmGrid" role="group" aria-label="Ordre des photos" aria-describedby="filmHelp"></div>
-   <label class="filmFraming"><input id="filmWhole" type="checkbox" autocomplete="off">Garder les photos entières</label>
-   <p>Textes facultatifs, conservés uniquement dans le film exporté.</p>
-   <div id="filmWords"></div>
+   <div id="filmFields">
+    <p id="filmHelp">Choisissez 2 à 6 photos dans l’ordre du film. Touchez une photo numérotée pour la retirer.</p>
+    <div class="filmCount"><strong id="filmCount" role="status"></strong><button type="button" id="filmClear">Désélectionner</button></div>
+    <div id="filmGrid" role="group" aria-label="Ordre des photos" aria-describedby="filmHelp"></div>
+    <label class="filmFraming"><input id="filmWhole" type="checkbox" autocomplete="off">Garder les photos entières</label>
+    <p>Textes facultatifs, conservés uniquement dans le film exporté.</p>
+    <div id="filmWords"></div>
+   </div>
    <button id="filmDone" class="filmPrimary" type="button">Voir l’aperçu</button>
   </div>
  </section>

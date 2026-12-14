@@ -57,8 +57,22 @@ async function exerciseCinema(page,dir,width){
  await el("filmWhole").check();
  const lines=["Kassa","J’avais promis une photo à chacun.","Même le poisson a eu droit à son portrait.",
   "Puis elle m’a demandé… « Et toi ? »","De toute la journée, c’est ma photo préférée.","La seule que je n’ai pas prise."];
- for(let i=0;i<lines.length;i++)await page.locator("#filmWords input").nth(i).fill(lines[i]);
+ const visibleField=async input=>assert.ok(await input.evaluate(node=>{
+  const rect=id=>document.getElementById(id).getBoundingClientRect();
+  const r=node.getBoundingClientRect(),footer=rect("filmDone"),fields=rect("filmFields");
+  return r.top>=fields.top-1&&r.bottom<=fields.bottom+1&&fields.bottom<=footer.top&&
+   footer.bottom<=innerHeight+1&&rect("detailShareClose").top>=0;
+ }),"The whole focused caption should be visible above the preview button");
+ for(let i=0;i<lines.length;i++){
+  const input=page.locator("#filmWords input").nth(i);
+  await input.fill(lines[i]);await visibleField(input);
+ }
  await shot("editor");
+ await page.setViewportSize({width,height:364});
+ const inputs=page.locator("#filmWords input");
+ await inputs.first().focus();await visibleField(inputs.first());
+ await inputs.last().focus();await visibleField(inputs.last());
+ await page.setViewportSize({width,height:width===320?568:814});
  await click("filmDone");await ready();
  await move(4300);await shot("whole");
  await el("filmStyle").selectOption("book");await ready();
