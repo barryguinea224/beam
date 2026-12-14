@@ -2,7 +2,7 @@
 // the same timeline. Each frame can be painted directly, including after a seek.
 (function(root){
  "use strict";
- const W=720,H=1280,INK="#102e27",LIGHT="#fff9eb",AMBER="#ffcf83";
+ const W=720,H=1280,LIGHT="#fff9eb",AMBER="#ffcf83";
  const clamp=x=>Math.max(0,Math.min(1,x));
  const ease=x=>(x=clamp(x),x*x*(3-2*x));
  const out=x=>1-Math.pow(1-clamp(x),3);
@@ -18,7 +18,7 @@
    const wide=shape>1.065||shape<.43;
    // A single contact sheet between immersive shots for longer albums.
    const strip=!wide&&n>=5&&i===2&&!print&&shape>=.65;
-   const weight=2.4+Math.min(1.9,Array.from(text).length*.025)+(first?.55:last?.75:print?.55:0);
+   const weight=2.4+Math.min(1.9,Array.from(text).length*.025)+(first ? .55 : last ? .75 : print ? .55 : 0);
    return {image,first,last,shape,wide,print,strip,text,weight};
   });
   const total=scenes.reduce((sum,s)=>sum+s.weight,0);
@@ -46,19 +46,23 @@
    g.fillStyle=shade;g.fillRect(0,Math.min(start,end),W,Math.abs(end-start));
   };
   function fill(g,color){g.fillStyle=color;g.fillRect(0,0,W,H)}
+  const labels=new Map();
   function label(g,txt,y,size=23,color=LIGHT,tracking=4,width=580){
    if(!txt)return;
    g.save();font(g,size);g.fillStyle=color;
-   const text=txt.toLocaleUpperCase("fr");
-   // Shape the whole string. Character-by-character drawing breaks joined scripts.
+   // Keep shaping intact for joined scripts. Measure long place names once.
    if("letterSpacing" in g)g.letterSpacing=tracking+"px";
    g.textAlign="center";
-   const w=g.measureText(text).width;
-   if(w>width*1.22){
-    const parts=Array.from(text);
-    while(parts.length&&g.measureText(parts.join("")+"…").width>width)parts.pop();
-    g.fillText(parts.join("")+"…",360,y,width);
-   }else g.fillText(text,360,y,width);
+   if(!labels.has(txt)){
+    let text=txt.toLocaleUpperCase("fr");
+    if(g.measureText(text).width>width*1.22){
+     const parts=Array.from(text);
+     while(parts.length&&g.measureText(parts.join("")+"…").width>width)parts.pop();
+     text=parts.join("")+"…";
+    }
+    labels.set(txt,text);
+   }
+   g.fillText(labels.get(txt),360,y,width);
    g.restore();
   }
   function typeset(g,s,base,max,width,italic,progress,align="center"){
@@ -71,12 +75,12 @@
    g.shadowColor="rgba(0,15,10,.42)";g.shadowBlur=6;g.shadowOffsetY=2;
    m.lines.forEach((line,j)=>{
     const k=still?1:out((progress-55*j)/560);
-    g.globalAlpha=s.first?.88+.12*k:k;
+    g.globalAlpha=s.first ? .88+.12*k : k;
     g.fillText(line,x,base-step*(m.lines.length-1-j)+(s.first?12:26)*(1-k),width);
    });
    g.restore();
   }
-  // The notebook's sun is drawn with the horizon, never stamped over a face.
+  // A small sun and horizon finish the title and the end frame.
   function horizon(g,y,u){
    const r=21;
    g.save();g.translate(W/2,y);
@@ -162,8 +166,8 @@
   }
   function paintScene(g,i,delta){
    const s=scenes[i],edge=s.first||s.last;
-   const p=still?.5:clamp(delta/s.length);
-   const u=still?.5:.58*p+.42*ease(p);
+   const p=still ? .5 : clamp(delta/s.length);
+   const u=still ? .5 : .58*p+.42*ease(p);
    g.save();g.globalAlpha=1;g.textBaseline="alphabetic";g.textAlign="left";
    if(s.print)snapshot(g,s,i,delta,u);
    else if(s.strip)strip(g,s,i,u);

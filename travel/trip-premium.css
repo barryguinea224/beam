@@ -400,8 +400,8 @@ html.travelAccessReadOnly #tripDetailModal #detailModeToggle,html.beamOffline #t
 #filmPanel{color:#163f34;font:500 14px/1.4 system-ui,sans-serif;text-align:left}
 #filmPanel .filmFrame{
  margin-top:12px;display:flex;align-items:center;justify-content:center;
- height:clamp(142px,min(55vh,100vh - 388px),526px);
- height:clamp(142px,min(55dvh,100dvh - 388px),526px);
+ height:clamp(142px,min(55vh,94vh - 358px),526px);
+ height:clamp(142px,min(55dvh,94dvh - 358px),526px);
  background:#10231e;border-radius:12px;overflow:hidden;
 }
 #filmCanvas{display:block;width:100%;height:100%;object-fit:contain}
