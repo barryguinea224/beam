@@ -122,3 +122,108 @@
  #tripForm .top,#tripForm .tripSubmit{position:static}
  #tripForm.sheet{scroll-padding-block:8px}
 }
+
+/* Review local files without adding a step to ordinary imports. */
+#tripForm #photoOrganize{gap:6px;padding-inline:6px;justify-self:center}
+#tripForm #photoSelectionNote{margin:0;text-align:center;color:#37584a;font:500 13px/1.45 var(--jy-font-text)}
+#tripForm[data-mode="create"][data-has-photos] #photoField:has(#photoOrganize:not([hidden])){
+ grid-template-columns:auto minmax(0,1fr) auto;row-gap:0;
+}
+#tripForm[data-mode="create"][data-has-photos] #photoField:has(#photoOrganize:not([hidden])) .tripPhotoPick{width:80px}
+#tripForm[data-mode="create"][data-has-photos] #photoField:has(#photoOrganize:not([hidden])) #photoGallery{grid-area:1/2/2/-1}
+#tripForm[data-mode="create"][data-has-photos] #photoField:has(#photoOrganize:not([hidden])) #photoUsage{grid-area:2/1/3/3;text-align:left}
+#tripForm[data-mode="create"][data-has-photos] #photoField #photoOrganize:not([hidden]){grid-area:2/3}
+#photoChoice{
+ --deep:#164d3a;--paper:#fbf9f3;--gutter:16px;
+ margin:auto;padding:0;border:none;border-radius:20px;overflow:hidden;
+ width:min(510px,100vw);max-width:none;height:min(92vh,870px);max-height:100vh;
+ height:min(92dvh,870px);max-height:100dvh;
+ color:#182d25;background:var(--paper);font:400 15px/1.4 var(--jy-font-text);
+ box-shadow:0 20px 80px #092d2530;
+}
+#photoChoice::backdrop{background:#071912cc}
+#photoChoice[open]{display:flex;flex-direction:column}
+#photoChoice [hidden]{display:none!important}
+#photoChoice button{
+ min-width:44px;min-height:44px;padding:0 2px;border:0;margin:0;cursor:pointer;
+ border-radius:10px;background:transparent;color:var(--deep);
+ font:600 14px/1.25 var(--jy-font-text);box-shadow:none;
+}
+#photoChoice button:disabled{cursor:default}
+#photoChoice button:focus-visible{outline:3px solid #b17412;outline-offset:-2px}
+#photoChoice :is(header,footer,.choiceToolbar,.choiceCaption){
+ display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;
+ padding-inline:var(--gutter);
+}
+#photoChoice header{min-height:58px}
+#photoChoice h2{font:600 21px/1.25 var(--jy-font-title);margin:0;letter-spacing:-.035em}
+#photoChoice .choiceViewer{
+ position:relative;margin:0 var(--gutter);border-radius:14px;overflow:hidden;
+ display:grid;place-items:center;flex:none;height:clamp(148px,30vh,295px);
+ height:clamp(148px,30dvh,295px);color:#fff;background:#12352d;touch-action:pan-y;
+}
+#choiceImage{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#photoChoice :is(#choicePrev,#choiceNext){
+ display:grid;place-items:center;position:absolute;top:calc(50% - 28px);color:white;background:#091b1769;
+ width:44px;height:44px;border:1px solid #ffffff40;border-radius:100%;
+}
+#choicePrev{left:8px}
+#choiceNext{right:8px}
+#photoChoice .choiceCaption{
+ position:absolute;inset:auto 0 0;padding:16px 12px 3px;
+ background:linear-gradient(transparent,#041c18cc 60%,#031916df);
+}
+#choiceWhen{font:500 13px/1.3 var(--jy-font-text);font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}
+#photoChoice #choiceFirst{color:#fff;font-size:13px}
+#photoChoice #choiceFirst:disabled{color:#ffe2a6}
+#photoChoice .choiceToolbar{margin-top:4px}
+#choiceCount{font:600 16px/1.25 var(--jy-font-text)}
+#choiceCount[data-over]{color:#923d15}
+#photoChoice #choiceHelp{font:400 13px/1.35 var(--jy-font-text);color:#4e6058;margin:0;padding:0 var(--gutter) 10px}
+#photoChoice #choiceHelp[data-over]{color:#8c3b1b;font-weight:600}
+#photoChoice #choiceGrid{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-content:start;
+ overflow-y:auto;overscroll-behavior:contain;min-height:0;flex:1;
+ padding:2px var(--gutter) 12px;scroll-padding-block:4px 12px;
+}
+#choiceGrid .choiceCell{position:relative;min-width:0;aspect-ratio:1;isolation:isolate}
+#photoChoice .choiceCell .choiceThumb{position:absolute;inset:0;width:100%;height:100%;padding:0;overflow:hidden;background:#d8e4dc}
+#choiceGrid .choiceThumb canvas{display:block;width:100%;height:100%;object-fit:cover}
+#choiceGrid .choiceThumb[aria-current="true"]::after{
+ content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px var(--deep),inset 0 0 0 5px var(--paper);border-radius:10px;
+}
+#photoChoice #choiceGrid .choiceCheck{position:absolute;top:0;right:0;width:46px;height:46px;display:grid;place-items:center}
+#choiceGrid .choiceCheck span{
+ display:grid;place-items:center;min-width:27px;height:27px;border:2px solid white;border-radius:50%;
+ color:white;font:600 13px/1 var(--jy-font-text);background:var(--deep);box-shadow:0 1px 4px #09271c6b;
+}
+#choiceGrid .choiceCheck[aria-pressed="false"] span{background:#1d332b5c}
+#choiceGrid .choiceCell:has([aria-pressed="false"]) canvas{opacity:.62}
+#photoChoice footer{border-top:1px solid #dce3dd;padding-block:10px max(env(safe-area-inset-bottom,0px),12px)}
+#photoChoice #choiceSort{padding:0 10px}
+#photoChoice #choiceOK{flex:1;min-height:48px;background:var(--deep);color:white;padding:0 6px;font-size:15px}
+#photoChoice #choiceOK:disabled{background:#dde5df;color:#4a6156}
+@media(min-width:460px){#photoChoice #choiceGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:540px){
+ #photoChoice{height:100vh;height:100dvh;border-radius:0;padding-top:env(safe-area-inset-top,0px)}
+}
+@media(max-width:359px),(max-height:620px){
+ #photoChoice{--gutter:12px}
+ #photoChoice header{min-height:50px}
+ #photoChoice .choiceViewer{height:clamp(120px,27dvh,180px)}
+ #photoChoice .choiceToolbar{margin-top:0}
+ #photoChoice h2{font-size:19px}
+ #photoChoice :is(#choiceWhen,#choiceFirst){font-size:12px}
+ #photoChoice #choiceOK{font-size:14px}
+ #photoChoice #choiceSort{padding:0 4px}
+}
+@media(max-height:460px){
+ #photoChoice{height:100dvh;width:min(100vw,740px);border-radius:0}
+ #photoChoice[open]{display:grid;grid-template-columns:44% minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto}
+ #photoChoice header,#photoChoice footer{grid-column:1/-1}
+ #photoChoice .choiceViewer{grid-area:2/1/5/2;align-self:center;height:93%;margin-right:0}
+ #photoChoice :is(.choiceToolbar,#choiceHelp,#choiceGrid){grid-column:2}
+ #photoChoice #choiceGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #photoChoice .choiceCaption{padding-inline:8px}
+ #photoChoice #choiceWhen{font-size:12px}
+}

@@ -16,7 +16,99 @@ async function datedJpeg(page){
  return {name:"photo-test.jpg",mimeType:"image/jpeg",
   buffer:Buffer.concat([header(),Buffer.from(data,"base64").subarray(2)])};
 }
+// Camera metadata and all pixels are generated inside this isolated test.
+async function exerciseSelection(page,width){
+ const el=id=>page.locator("#"+id),click=id=>el(id).click();
+ const shot=label=>page.screenshot({path:"test-artifacts/mobile-navigation/"+label+"-"+width+".png",animations:"disabled"});
+ const grid=el("choiceGrid"),checks=grid.locator(".choiceCheck"),thumbs=grid.locator(".choiceThumb");
+ const sent=()=>page.evaluate(()=>[window.__excursionFixture.tripInserts.length,window.__excursionFixture.uploadTypes.length]);
+ const pending=()=>page.evaluate(()=>pendingPhotos.map(e=>e.file.name));
+ const wait=()=>page.waitForFunction(()=>!photoSelecting,{},{timeout:5500});
+ const values=await page.evaluate(()=>Array.from({length:18},(_,i)=>{
+  const c=document.createElement("canvas");c.width=480;c.height=320;
+  const g=c.getContext("2d"),n=i%4,palette=[
+   ["#77b5b4","#f4d395","#407b79","#143532"],
+   ["#425982","#ffc29c","#bb7060","#443847"],
+   ["#7e97ab","#fbdaab","#466763","#142d30"],
+   ["#b28e91","#ffd887","#b6563c","#622f35"]
+  ][n],sky=g.createLinearGradient(0,0,0,208);
+  sky.addColorStop(0,palette[0]);sky.addColorStop(1,palette[1]);
+  g.fillStyle=sky;g.fillRect(0,0,480,320);
+  g.fillStyle="#ffedc1";g.beginPath();g.arc(122+i*13,93+n*21,31,0,7);g.fill();
+  g.fillStyle=palette[2];g.fillRect(0,204,480,116);
+  g.fillStyle=palette[3];g.beginPath();g.moveTo(0,236);g.lineTo(0,84+i*5);
+  g.bezierCurveTo(136,142+n*9,240,297-i*2,480,138-n*17);g.lineTo(480,220);g.fill();
+  for(let k=0;k<16;k++){g.fillStyle="#fbdda253";g.fillRect(140+i*12+Math.sin(k)*20,227+k*6,30+k*1.2,2)}
+  return c.toDataURL("image/jpeg").split(",")[1];
+ }));
+ const files=values.map((v,i)=>({name:"souvenir-"+i+".jpg",mimeType:"image/jpeg",
+  buffer:Buffer.concat([header("2025:11:16 "+String(21-i).padStart(2,"0")+":04:00"),Buffer.from(v,"base64").subarray(2)])}));
+ if(width===320)await page.setViewportSize({width,height:568});
+ await click("mobileNavAdd");await el("tripCities").fill("Kassa");
+ await el("photos").setInputFiles([files[0],files[1],{...files[0],name:"autre-nom.jpg"}]);
+ await wait();
+ assert.deepEqual(await pending(),["souvenir-0.jpg","souvenir-1.jpg"]);
+ assert.equal(await el("photoChoice").isVisible(),false);
+ assert.match(await el("photoSelectionNote").textContent(),/1 doublon/);
+ await el("photos").setInputFiles(files.slice(1));await el("photoChoice").waitFor({timeout:6000});
+ assert.equal(await checks.count(),18);
+ assert.equal(await el("choiceOK").isDisabled(),true);
+ assert.match(await el("choiceHelp").innerText(),/3 photos/);
+ assert.deepEqual(await sent(),[0,0]);
+ const layout=()=>el("photoChoice").evaluate(d=>{
+  const b=d.querySelector("#choiceOK").getBoundingClientRect(),g=d.querySelector("#choiceGrid");
+  return [d.scrollWidth-d.clientWidth,d.scrollHeight-d.clientHeight,b.bottom-innerHeight,g.clientHeight];
+ });
+ const [x,y,z,g]=await layout();assert.ok(x<=1&&y<=1&&z<=1&&g>=80,JSON.stringify([x,y,z,g]));
+ await page.waitForFunction(()=>document.querySelector("#choiceImage").naturalWidth>0&&document.querySelectorAll("#choiceGrid canvas[width='224']").length>=6);
+ await shot("tri");
+ for(const i of [2,3,4])await checks.nth(i).click();
+ assert.equal(await el("choiceOK").isEnabled(),true);
+ await click("choiceSort");
+ assert.match(await el("choiceWhen").innerText(),/04:04/);
+ await click("choiceSort");
+ assert.match(await el("choiceWhen").innerText(),/21:04/);
+ await thumbs.nth(1).click({position:{x:16,y:44}});
+ await click("choiceFirst");
+ assert.match(await el("choiceWhen").innerText(),/20:04/);
+ await click("choiceOK");await wait();
+ const names=await pending();
+ assert.equal(names.length,15);assert.equal(names[0],"souvenir-1.jpg");assert.equal(names[1],"souvenir-0.jpg");
+ assert.equal(await el("tripEntryDate").inputValue(),"");
+ assert.equal(await el("tripCities").inputValue(),"Kassa");
+ await el("photos").setInputFiles(files[2]);await el("photoChoice").waitFor({timeout:5000});
+ await click("choiceAll");assert.ok(await el("choiceOK").isDisabled());
+ await page.keyboard.press("Escape");await wait();assert.deepEqual(await pending(),names);
+ await click("photoOrganize");
+ if(width===320){
+  await page.setViewportSize({width:568,height:320});
+  const [x,y,z,g]=await layout();
+  assert.ok(x<=1&&y<=1&&z<=1&&g>=45,JSON.stringify([x,y,z,g]));
+  await shot("horizontal");
+  await page.setViewportSize({width,height:568});
+ }
+ await click("choiceAll");
+ for(const i of [0,1,2])await checks.nth(i).click();
+ await click("choiceSort");
+ await page.waitForFunction(()=>document.querySelectorAll("#choiceGrid canvas[width='224']").length>=6);
+ await shot("ordre");await click("choiceOK");await wait();
+ const kept=["souvenir-5.jpg","souvenir-1.jpg","souvenir-0.jpg"];
+ assert.deepEqual(await pending(),kept);
+ await el("tripPhotoDates").click();
+ await shot("selection");
+ assert.equal(await el("tripPersonalTitle").inputValue(),"Un dimanche à Kassa");
+ await click("photoOrganize");await click("choiceNext");await click("choiceFirst");await click("choiceCancel");await wait();
+ assert.deepEqual(await pending(),kept);
+ assert.deepEqual(await sent(),[0,0]);
+ assert.equal(await grid.locator("button").count(),0);assert.equal(await el("choiceImage").getAttribute("src"),null);
+ page.once("dialog",d=>d.accept());
+ await click("close");
+ assert.deepEqual(await pending(),[]);
+ if(width===320)await page.setViewportSize({width,height:800});
+ console.log("PASS local selection 18 to 15, editing, ordering, no implicit save, dates and cancel",width);
+}
 async function exerciseQuickTrip(page,width){
+ await exerciseSelection(page,width);
  const el=s=>page.locator(s),input=s=>el(s).inputValue();
  const add=async()=>{
   await el("#mobileNavAdd").click();
