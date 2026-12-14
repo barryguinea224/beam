@@ -40,26 +40,38 @@
   return [...rotate(exact),...rotate(others)];
  }
 
+ // A backgrounded PWA may resume on another local day. Rearrange only the
+ // tiles in this view. Do not rerender the whole dashboard or reload photos.
+ const feeds=new WeakMap();
+ function renew(list,today){
+  const current=feeds.get(list);
+  if(!current||current.day===today)return;
+  current.restore?.();
+  show(list,current.dates,today);
+ }
  // Promote an actual card and move the previous one back into its original
  // chronological position. Keep loaded covers, intersection observers and links.
  function show(list,rows,today){
   if(!list)return;
-  const choicesToday=choices(rows,today);
+  const state={day:today,dates:rows.map(({id,entry_date,exit_date,deleting})=>({id,entry_date,exit_date,deleting}))};
+  feeds.set(list,state);
+  const choicesToday=choices(state.dates,today);
   const cells=new Map([...list.children].map(node=>[node.dataset.id,node]));
   const deck=choicesToday.filter(item=>cells.has(item.id));
   if(!deck.length)return;
   const slot=list.ownerDocument.createComment("");
   let position=-1;
+  function restore(){
+   const card=cells.get(deck[position].id);
+   card.classList.remove("memoryLead");
+   card.querySelector(".memoryWhen").remove();
+   card.querySelector(".memoryTools").remove();
+   card.querySelector(".tripOpen").removeAttribute("aria-description");
+   slot.replaceWith(card);
+  }
   function advance(){
    const returning=position!==-1;
-   if(returning){
-    const old=deck[position].id,card=cells.get(old);
-    card.classList.remove("memoryLead");
-    card.querySelector(".memoryWhen").remove();
-    card.querySelector(".memoryTools").remove();
-    card.querySelector(".tripOpen").removeAttribute("aria-description");
-    slot.replaceWith(card);
-   }
+   if(returning)restore();
    position=(position+1)%deck.length;
    const {id,label}=deck[position],card=cells.get(id);
    card.before(slot);list.prepend(card);card.classList.add("memoryLead");
@@ -94,6 +106,7 @@
   const status=list.ownerDocument.createElement("span");
   status.className="memoryAnnouncement";status.setAttribute("role","status");
   status.setAttribute("aria-atomic","true");list.before(status);
+  state.restore=()=>{restore();status.remove()};
   advance();
  }
  // The cover loader already establishes the number of owned photos.
@@ -106,7 +119,7 @@
   start.querySelector("span").textContent=text;
   start.setAttribute("aria-label",text+" · "+card.querySelector(".journeyCountry").textContent);
  }
- const api=Object.freeze({choices,show,sync});
+ const api=Object.freeze({choices,show,sync,renew});
  if(root)root.BEAM_REMEMBER=api;
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:undefined);

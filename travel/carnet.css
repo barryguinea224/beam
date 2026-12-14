@@ -839,7 +839,7 @@ html:has(#tripFinder[open]){overflow:hidden}
 /* Open odd collections with a full-width cover. The next two memories
    remain side by side, with the same reading and keyboard order. */
 @media(max-width:899px){
- #app>.w[data-mobile-view="home"] #trips .completedTripsList>.journeyTrip:is(:first-child:nth-last-child(odd):not(:only-child),.memoryLead){
+ #app>.w[data-mobile-view="home"] #trips .completedTripsList>.journeyTrip:is(:where(:first-child:nth-last-child(odd):not(:only-child)),.memoryLead){
   grid-column:1/-1;
   & .journeyMedia{
    display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;
@@ -874,7 +874,7 @@ html:has(#tripFinder[open]){overflow:hidden}
    justify-content:flex-start;gap:6px;
   }
   & .journeyMedia::after{
-   background:linear-gradient(180deg,rgba(3,26,24,.65),rgba(3,24,23,.05) 24%,rgba(5,22,20,.28) 39%,rgba(4,23,21,.8) 76%,#071e1ce8)!important;
+   background:linear-gradient(180deg,rgba(3,26,24,.75),rgba(3,24,23,.03) 27%,rgba(5,22,20,.26) 42%,rgba(4,23,21,.8) 76%,#071e1ce8)!important;
   }
   & .journeyMedia:has(>.journeyBackdrop:not([data-is-private="true"]))::before{
    inset:49px auto auto var(--memory-inset);background:#0a211ed9;
@@ -885,7 +885,7 @@ html:has(#tripFinder[open]){overflow:hidden}
   & .journeyCountry,&[data-title-is-country="true"] .journeyFlagLine .journeyCode{letter-spacing:-.02em!important}
   & .journeyCities{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
   & .memoryWhen{
-   display:flex;align-items:center;gap:8px;margin:0 0 94px;z-index:2;color:#fff;
+   display:flex;align-items:center;gap:8px;margin:0 0 94px;z-index:2;color:#fff;text-shadow:0 1px 5px #071b16;
    font:600 14px/1.4 var(--jy-font-text);text-align:left;overflow-wrap:anywhere;
   }
   & .memoryWhen svg,& .memoryTools svg{

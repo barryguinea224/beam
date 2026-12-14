@@ -4081,7 +4081,12 @@ $("#mobileFutureLink").onclick=()=>showMobileTravelView("carnet");
 matchMedia("(max-width:899px)").addEventListener("change",()=>{if(accountState==="active")render()});
 showMobileTravelView("home",false);
 
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&accountState==="active"){renderAccessUi();refreshAvatarIfNeeded().catch(()=>{})}});
+function renewHomeMemory(){
+ if(!document.hidden&&accountState==="active"&&mobileTravelLayout()&&$("#app>.w").dataset.mobileView==="home"){
+  window.BEAM_REMEMBER?.renew($("#trips .completedTripsList"),LIFE.today());
+ }
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&accountState==="active"){renderAccessUi();renewHomeMemory();refreshAvatarIfNeeded().catch(()=>{})}});
 window.addEventListener("focus",()=>{if(accountState==="active"){renderAccessUi();refreshAvatarIfNeeded().catch(()=>{})}});
-setInterval(()=>{if(accountState==="active")renderAccessUi()},60000);
+setInterval(()=>{if(accountState==="active"){renderAccessUi();renewHomeMemory()}},60000);
 </script></body></html>

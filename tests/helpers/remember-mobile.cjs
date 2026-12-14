@@ -35,7 +35,7 @@ async function exerciseRemember(page,dir,width){
  assert.ok(first.endsWith("01"));assert.equal(await at(".journeyTrip").count(),3);
  assert.match(await at(".memoryWhen").innerText(),/Il y a un an, jour pour jour/);
  assert.equal(await at(start).innerText(),"Revivre");
- assert.doesNotMatch(await at("#trips").innerHTML,/NOTE_RESERVEE|PRIVATE_FRIENDS/);
+ assert.doesNotMatch(await at("#trips").innerHTML(),/NOTE_RESERVEE|PRIVATE_FRIENDS/);
  assert.equal(await at("#detailSlideshow").isVisible(),false);
  const before=await snap(),requests=()=>page.evaluate(()=>[window.__premiumFixture.signs.length,window.__premiumFixture.requests.length]);
  const visible=await requests();assert.equal(visible[0],3);
@@ -46,6 +46,12 @@ async function exerciseRemember(page,dir,width){
  });
  assert.ok(layout,"The memory's buttons must be on screen, separated from the dates and bottom bar");
  await shot("accueil");
+ await page.clock.setFixedTime(new Date("2026-12-15T07:00:00Z"));
+ await page.evaluate(()=>renewHomeMemory());
+ assert.equal(await at(".memoryWhen").innerText(),"Souvenir du jour");
+ await page.clock.setFixedTime(new Date("2026-12-14T12:00:00Z"));
+ await page.evaluate(()=>renewHomeMemory());
+ assert.equal(await lead(),first);assert.equal(await at(".memoryAnnouncement").count(),1);
  await click(next);assert.notEqual(await lead(),first);
  assert.equal(await at(next).evaluate(el=>document.activeElement===el),true);
  assert.equal(await at(".memoryWhen").innerText(),"Souvenir du jour");
