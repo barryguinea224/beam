@@ -207,10 +207,10 @@ async function checkFilm(page,dir,width){
   if(name.endsWith(".webm"))assert.equal(bytes.toString("hex",0,4),"1a45dfa3");
   else assert.equal(bytes.toString("ascii",4,8),"ftyp");
   assert.equal(await page.evaluate(()=>window.sharedFixture.length),1);
-  const dimensions=await page.evaluate(async()=>{
+  await page.evaluate(()=>{
    const share=navigator.share;
    let resolve;
-   const result=new Promise(ok=>resolve=ok);
+   window.filmDimensions=new Promise(ok=>resolve=ok);
    Object.defineProperty(navigator,"share",{configurable:true,value:x=>{
     const v=document.createElement("video"),url=URL.createObjectURL(x.files[0]);
     v.onloadeddata=()=>{URL.revokeObjectURL(url);resolve([v.videoWidth,v.videoHeight])};
@@ -218,9 +218,12 @@ async function checkFilm(page,dir,width){
     v.playsInline=true;v.muted=true;v.src=url;
     return share(x);
    }});
-   document.querySelector("#filmSend").click();
-   return Promise.race([result,new Promise(ok=>setTimeout(()=>ok([]),5000))]);
   });
+  await click("filmSend");
+  const dimensions=await page.evaluate(()=>Promise.race([
+   window.filmDimensions,new Promise(ok=>setTimeout(()=>ok([]),5000))
+  ]));
+  assert.equal(await page.evaluate(()=>window.sharedFixture.at(-1)[3]),true);
   assert.deepEqual(dimensions,[720,1280]);
   assert.equal(await page.evaluate(()=>window.sharedFixture.pop()[1]),name);
   console.log("PASS decoded silent film",name,bytes.length,dimensions);
@@ -314,7 +317,19 @@ async function main(){
     assert.equal(await page.locator("#detailScrollBack").isVisible(),true);
     assert.equal(await page.locator("#detailPellicule .albumPhotoRetry").count(),0);
     await page.locator("#detailPellicule").scrollIntoViewIfNeeded();
+    await page.locator("#detailPelliculeSection").scrollIntoViewIfNeeded();
     await page.screenshot({path:dir+"/gallery-"+width+".png"});
+    // Without an encoder the direct player must work, without a new share or file.
+    await page.evaluate(()=>{Object.defineProperty(window,"MediaRecorder",{value:undefined,configurable:true})});
+    await page.locator("#detailAlbumFilm").click();
+    await page.waitForFunction(()=>Number(document.querySelector("#filmTime").value)>120);
+    assert.equal(await page.locator("#filmMake").isEnabled(),false);
+    assert.match(await page.locator("#filmStatus").innerText(),/Aperçu uniquement/);
+    assert.equal(await page.locator("#filmWords input").count(),0);
+    assert.equal(await page.evaluate(()=>window.sharedFixture.length),1);
+    await page.locator("#shareCard").click();
+    await page.locator("#detailSharePreview").waitFor({state:"visible"});
+    await page.locator("#detailShareClose").click();
     await page.locator("#detailScrollBack").click();
     assert.equal(await page.locator("#tripDetailModal").isVisible(),false);
     // Small screen without native file sharing and a slow, empty photo list.
@@ -331,6 +346,7 @@ async function main(){
     await page.locator("#detailShare").click();
     await page.locator("#detailSharePreview").waitFor({state:"visible"});
     assert.equal(await page.locator("#shareDates").isChecked(),false);
+    assert.equal(await page.locator("#detailAlbumFilm").isVisible(),false);
     assert.equal(await page.locator("#shareFilm").isVisible(),false);
     assert.match(await page.locator("#detailShareStatus").innerText(),/^Illustration/);
     assert.equal(await page.locator("#detailShareSend").isVisible(),false);

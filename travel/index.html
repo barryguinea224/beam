@@ -579,7 +579,7 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
     <div class="detailPrimaryActions" aria-label="Actions du voyage">
       <button id="detailSlideshowOpen" type="button" class="hidden" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg>Revivre</button>
       <button id="detailNoPhotoAdd" type="button" class="hidden">Ajouter une photo</button>
-      <button id="detailShare" type="button" aria-label="Partager ce voyage sous forme d'image">Partager</button>
+      <button id="detailShare" type="button" aria-label="Partager un souvenir de ce voyage">Partager</button>
       <p id="detailShareHelp" role="status" aria-live="polite"></p>
     </div>
     <div id="detailStats" class="albumStats" aria-label="Chiffres du voyage"></div>
@@ -642,7 +642,9 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
     </section>
     </details>
 <section id="detailPelliculeSection" class="albumSection" aria-labelledby="detailPelliculeTitle" hidden>
-  <div class="albumPhotosHeading"><h3 id="detailPelliculeTitle">Mes photos</h3><span id="detailPhotoTotal"></span></div>
+  <div class="albumPhotosHeading"><h3 id="detailPelliculeTitle">Mes photos</h3><span id="detailPhotoTotal"></span>
+   <button id="detailAlbumFilm" type="button" hidden aria-label="Lire le film de 20 secondes" aria-describedby="detailPhotoTotal"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13L14 8Z" fill="currentColor"/></svg>Film · 20 s</button>
+  </div>
   <div id="detailPellicule" class="albumMosaic" aria-live="polite"></div>
 </section>
 <div class="detailBottomActions" id="detailBottomActions">
@@ -722,10 +724,10 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
    </div>
   </div>
   <div id="filmEditor" hidden>
-   <p id="filmHelp">Touche 2 à 6 photos dans l’ordre du film.</p>
+   <p id="filmHelp">Choisissez 2 à 6 photos dans l’ordre du film. Touchez une photo numérotée pour la retirer.</p>
    <div class="filmCount"><strong id="filmCount" role="status"></strong><button type="button" id="filmClear">Désélectionner</button></div>
    <div id="filmGrid" role="group" aria-label="Ordre des photos" aria-describedby="filmHelp"></div>
-   <p>Une phrase par photo, si tu veux. Ces textes disparaissent à la fermeture de l’aperçu.</p>
+   <p>Textes facultatifs. Ils restent dans le film enregistré et disparaissent de l’appli à la fermeture.</p>
    <div id="filmWords"></div>
    <button id="filmDone" class="filmPrimary" type="button">Voir l’aperçu</button>
   </div>
@@ -2225,6 +2227,7 @@ function detailAlbumRender(trip){
   noPhoto=$("#detailNoPhotoAdd");
  if(stats)stats.innerHTML=ALBUM.statsHTML(trip,detailPhotoRows.length,offlineMode);
  $("#detailPhotoTotal").textContent=FR.count(detailPhotoRows.length,"photo");
+ if(FILM_UI)$("#detailAlbumFilm").hidden=detailPhotoRows.length<2||offlineMode||detailCanEdit();
  if(features){
   features.innerHTML=offlineMode?"":ALBUM.featuredHTML(detailActivitiesRows,detailPhotoRows);
   if(featureSection)featureSection.hidden=!features.childElementCount;
@@ -2373,10 +2376,11 @@ async function updateSharePreview(format){
  clearShareImage();
  $("#shareCard").setAttribute("aria-pressed",String(format==="card"));
  $("#shareStory").setAttribute("aria-pressed",String(format==="status"));
- if(format==="film"){FILM_UI?.open();return}
+ if(format==="film"){FILM_UI?.open(session.playFilm);session.playFilm=false;return}
  FILM_UI?.leave();
  status.textContent="Préparation de l’image…";
  try{
+  session.assets??=session.prepare();
   const assets=await session.assets;
   if(!valid())return;
   const image=await SHARE.render(assets,{format,showDates:$("#shareDates").checked});
@@ -2397,7 +2401,8 @@ async function updateSharePreview(format){
   clearShareImage();status.textContent="Image indisponible. Fermez l’aperçu et réessayez.";
  }
 }
-function detailSharePrepare(selected=null){
+function detailSharePrepare(selected=null,startFilm=false){
+ if(startFilm&&(!FILM_UI||detailPhotoRows.length<2))return;
  if(detailShareSession||!detailTripId||offlineMode||!navigator.onLine||!SHARE)return;
  const id=detailTripId,token=detailRequest,trip=trips.find(t=>t.id===id);
  const single=Number.isInteger(selected);
@@ -2411,7 +2416,8 @@ function detailSharePrepare(selected=null){
  FILM_UI?.configure({count:single?0:detailPhotoRows.length,fields,
   valid:()=>shareCurrent(session)&&session.format==="film",
   url:index=>shareCurrent(session)?detailSignPhoto(index,id,token):""});
- session.assets=(async()=>{
+ session.playFilm=startFilm;
+ session.prepare=async()=>{
   const indexes=single?[selected]:Array.from({length:Math.min(3,detailPhotoRows.length)},(_,i)=>i);
   const photoUrls=(await Promise.all(indexes.map(i=>detailSignPhoto(i,id,token)))).filter(Boolean);
   if(!shareCurrent(session))return null;
@@ -2419,10 +2425,11 @@ function detailSharePrepare(selected=null){
   // Never render the private title, note, captions, people or exact contact details.
   return SHARE.prepare({fields,photoUrls,artUrl:window.BEAM_VISUAL_CARDS.countryArt(trip.country_code),
    flagUrl:window.BEAM_VISUAL_CARDS.flag(trip.country_code),logoUrl:"./assets/brand/jyetais-logo.svg"});
- })();
- void updateSharePreview(single?"status":"card");
+ };
+ void updateSharePreview(startFilm?"film":single?"status":"card");
 }
 $("#detailShare").onclick=()=>detailSharePrepare();
+if(FILM_UI)$("#detailAlbumFilm").onclick=()=>detailSharePrepare(null,true);
 $("#shareCard").onclick=()=>{void updateSharePreview("card")};
 $("#shareStory").onclick=()=>{void updateSharePreview("status")};
 $("#shareDates").onchange=()=>{if(detailShareSession)void updateSharePreview(detailShareSession.format)};

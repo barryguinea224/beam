@@ -80,7 +80,7 @@
   function ready(){
    tell(order.length+" photos · 20 s · Sans son"+(compatible()?"":" · Aperçu uniquement sur ce navigateur"));
   }
-  async function preview(){
+  async function preview(autoPlay=false){
    if(!valid())return;
    release();editor(false);
    const ticket=revision;
@@ -92,15 +92,16 @@
     renderer=Film.painter(canvas,{photos,lines:order.map(i=>lines[i]||""),place:cities||country,
      country,dates:period,showDates:dates.checked},()=>document.createElement("canvas"));
     renderer.paint(0);lock();ready();
+    if(autoPlay&&!document.hidden)play.click();
    }catch{
     if(!active(ticket))return;
-    release();tell("Aperçu indisponible. Choisis d’autres photos ou réessaie.");
+    release();tell("Aperçu indisponible. Choisissez d’autres photos ou réessayez.");
    }
   }
-  function open(){
+  function open(autoPlay=false){
    if(!session||tab.hidden||!panel.hidden)return;
    dialog.dataset.film="";panel.hidden=false;tab.setAttribute("aria-pressed","true");
-   void preview();
+   void preview(autoPlay);
   }
   tab.onclick=choose;
   dates.onchange=()=>{if(!job)void preview()};
@@ -194,7 +195,7 @@
      if(!active(ticket)){job?.abort();return}
      tick(p*Film.DURATION);
      const seconds=Math.ceil((1-p)*20);
-     tell(seconds?"Garde l’écran ouvert · "+seconds+" s":"Finalisation…");
+     tell(seconds?"Gardez l’écran ouvert · "+seconds+" s":"Finalisation…");
     }});
     if(!active(ticket))return;
     fileUrl=URL.createObjectURL(result);file=result;
@@ -205,7 +206,7 @@
    }catch(error){
     if(!active(ticket))return;
     clearFile();
-    tell(error?.name==="AbortError"?"Création interrompue. Tu peux réessayer.":"Création impossible. Essaie un autre navigateur ou partage une carte.");
+    tell(error?.name==="AbortError"?"Création interrompue. Vous pouvez réessayer.":"Création impossible. Essayez un autre navigateur ou partagez une carte.");
    }finally{
     if(ticket===revision){
      job=null;lock();
@@ -222,7 +223,7 @@
    if(!valid()||!file)return;
    const sent=file;
    try{await navigator.share({files:[sent],title:"J’y étais"})}
-   catch(e){if(valid()&&sent===file&&e?.name!=="AbortError")tell("Partage indisponible. Enregistre le film pour le partager.")}
+   catch(e){if(valid()&&sent===file&&e?.name!=="AbortError")tell("Partage indisponible. Enregistrez le film pour le partager.")}
   };
   return {configure,open,leave,reset};
  }

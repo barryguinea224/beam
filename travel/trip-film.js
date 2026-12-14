@@ -90,22 +90,26 @@
   const motion=(1-Math.cos(p*Math.PI))/2;
   ctx.save();ctx.globalAlpha=1;ctx.textBaseline="alphabetic";ctx.textAlign="start";
   ctx.fillStyle=paper;ctx.fillRect(0,0,W,H);
+  const pos=String(i+1).padStart(2,"0")+"   /   "+String(n).padStart(2,"0");
   if(first||last){
    // A wide photograph keeps its horizon. A vertical one fills the opening page.
-   const h=Math.round(Math.min(825,Math.max(340,W/ratio*1.14)));
+   const h=Math.round(Math.min(825,W/ratio*1.14));
    const y=Math.round((825-h)*.62);
-   if(y>118)small(ctx,country,48,Math.min(y-34,122),625,accent);
+   if(y>118){
+    small(ctx,pos,48,Math.min(y-34,122),166,accent,22,1.4);
+    if(first&&line&&place!==country)small(ctx,place,218,Math.min(y-34,122),454,ink,20,2.8);
+    if(last&&place!==country)small(ctx,country,218,Math.min(y-34,122),454,ink,20,2.8);
+   }
    photo(ctx,pic,0,y,W,h,motion,last);
    const label=first?(country||place):place;
    const date=first&&film.showDates?clean(film.dates,55):"";
-   small(ctx,first&&(y>118||(!line&&place===country))?"J’y étais":label,48,890,518,accent);
+   if(!first||line||place!==country)small(ctx,label,48,890,518,accent);
    sun(ctx,632,883,accent);
    const text=line||(first?place||country:"J’y étais.");
    const big=Array.from(text).length<16;
    title(ctx,text,46,date?1050:1096,626,big?104:68,date?34:38,3,ink,last,date?128:169);
    if(date){font(ctx,26);ctx.fillStyle=PAPER;ctx.fillText(date,49,1110,620)}
   }else{
-   const pos=String(i+1).padStart(2,"0")+"   /   "+String(n).padStart(2,"0");
    small(ctx,pos,48,119,166,accent,22,1.4);
    small(ctx,place,218,119,454,ink,20,2.8);
    // Alternate a framed print and an edge-to-edge spread. A short user line
