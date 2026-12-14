@@ -1,0 +1,231 @@
+// Scoped to one open share dialog. Nothing is persisted or sent automatically.
+(function(root){
+ "use strict";
+ const Film=root.BEAM_TRIP_FILM;
+ if(!Film)return;
+ function init(choose){
+  const el=id=>document.getElementById(id);
+  const dialog=el("detailShareDialog"),tab=el("shareFilm"),panel=el("filmPanel");
+  const canvas=el("filmCanvas"),play=el("filmPlay"),time=el("filmTime"),dates=el("filmDates");
+  const make=el("filmMake"),send=el("filmSend"),edit=el("filmEdit"),status=el("filmStatus");
+  const grid=el("filmGrid"),words=el("filmWords"),done=el("filmDone");
+  let session=null,renderer=null,position=0,raf=0,revision=0,job=null,file=null,fileUrl="";
+  let order=[],lines=[],images=new Map();
+  const valid=()=>!!session?.valid()&&!panel.hidden;
+  const active=ticket=>ticket===revision&&valid();
+  const compatible=()=>Film.formats(canvas).length>0;
+  const tell=message=>{if(status.textContent!==message)status.textContent=message};
+  function tick(ms){
+   position=Math.min(Film.DURATION,Math.max(0,ms));time.value=String(position);
+   const clock="0:"+String(Math.floor(position/1000)).padStart(2,"0");
+   el("filmClock").textContent=clock+" / 0:20";
+   time.setAttribute("aria-valuetext",Math.floor(position/1000)+" secondes sur 20");
+  }
+  function pause(){
+   cancelAnimationFrame(raf);raf=0;
+   play.setAttribute("aria-label","Lire le film");play.removeAttribute("data-playing");
+  }
+  function clearFile(){
+   if(fileUrl)URL.revokeObjectURL(fileUrl);
+   fileUrl="";file=null;send.hidden=true;el("filmExport").hidden=true;make.hidden=false;
+  }
+  function lock(){
+   const busy=!!job;
+   play.disabled=time.disabled=busy||!renderer;
+   edit.disabled=dates.disabled=busy;
+   make.disabled=!renderer||(!busy&&!compatible());
+   make.textContent=busy?"Annuler la création":"Créer le film";
+  }
+  function release(){
+   revision++;pause();job?.abort();job=null;
+   renderer?.dispose();renderer=null;canvas.width=canvas.height=0;
+   clearFile();lock();tick(0);
+  }
+  function editor(on){
+   el("filmWatch").hidden=el("shareFormats").hidden=on;
+   el("filmEditor").hidden=!on;
+   el("detailShareTitle").textContent=on?"Photos et textes":"Partager un souvenir";
+   if(!on){grid.replaceChildren();words.replaceChildren()}
+   dialog.scrollTop=0;
+  }
+  function leave(){
+   if(panel.hidden)return;
+   release();editor(false);panel.hidden=true;delete dialog.dataset.film;
+   tab.setAttribute("aria-pressed","false");
+   images.clear();tell("");
+  }
+  function reset(){
+   leave();session=null;order=[];lines=[];dates.checked=false;tab.hidden=true;
+  }
+  function configure(options){
+   reset();session=options;tab.hidden=options.count<2;
+   order=Film.selection(options.count);
+  }
+  function image(index){
+   if(images.has(index))return images.get(index);
+   const owner=session;
+   const request=(async()=>{
+    const url=await owner.url(index);
+    if(!url||session!==owner||!valid())throw Error("Photo indisponible");
+    const img=new Image();
+    img.crossOrigin="anonymous";img.referrerPolicy="no-referrer";img.alt="";
+    img.src=url;await img.decode();
+    if(!img.naturalWidth||session!==owner||!valid())throw Error("Photo indisponible");
+    return img;
+   })();
+   images.set(index,request);
+   request.catch(()=>{if(images.get(index)===request)images.delete(index)});
+   return request;
+  }
+  function ready(){
+   tell(order.length+" photos · 20 s · Sans son"+(compatible()?"":" · Aperçu uniquement sur ce navigateur"));
+  }
+  async function preview(autoPlay=false){
+   if(!valid())return;
+   release();editor(false);
+   const ticket=revision;
+   tell("Préparation de l’aperçu…");
+   try{
+    const photos=await Promise.all(order.map(image));
+    if(!active(ticket))return;
+    const {country,cities,dates:period}=session.fields;
+    renderer=Film.painter(canvas,{photos,lines:order.map(i=>lines[i]||""),place:cities||country,
+     country,dates:period,showDates:dates.checked},()=>document.createElement("canvas"));
+    renderer.paint(0);lock();ready();
+    if(autoPlay&&!document.hidden)play.click();
+   }catch{
+    if(!active(ticket))return;
+    release();tell("Aperçu indisponible. Choisissez d’autres photos ou réessayez.");
+   }
+  }
+  function open(autoPlay=false){
+   if(!session||tab.hidden||!panel.hidden)return;
+   dialog.dataset.film="";panel.hidden=false;tab.setAttribute("aria-pressed","true");
+   void preview(autoPlay);
+  }
+  tab.onclick=choose;
+  dates.onchange=()=>{if(!job)void preview()};
+  play.onclick=()=>{
+   if(!renderer||job||!valid())return;
+   if(raf){pause();return}
+   const start=performance.now()-(position>=Film.DURATION?0:position);
+   const ticket=revision;
+   function frame(now){
+    if(!active(ticket)||document.hidden){pause();return}
+    const ms=now-start;
+    if(Math.floor(ms*Film.FPS/1000)!==Math.floor(position*Film.FPS/1000)||ms>=Film.DURATION){
+     tick(ms);renderer.paint(position);
+    }
+    if(ms>=Film.DURATION)pause();
+    else raf=requestAnimationFrame(frame);
+   }
+   play.dataset.playing="";play.setAttribute("aria-label","Mettre en pause");
+   raf=requestAnimationFrame(frame);
+  };
+  time.oninput=()=>{
+   if(job||!renderer||!valid())return;
+   pause();tick(Number(time.value));renderer.paint(position);
+  };
+  function thumbnail(button,index,ticket){
+   image(index).then(photo=>{
+    if(!active(ticket)||!button.isConnected)return;
+    button.prepend(photo.cloneNode());
+   }).catch(()=>{
+    if(!active(ticket)||!button.isConnected)return;
+    button.dataset.failed="";button.title="Photo indisponible";
+   });
+  }
+  function renderOrder(){
+   const n=order.length;
+   done.disabled=n<2;
+   el("filmCount").textContent=n+" / 6 "+(n>1?"photos":"photo");
+   el("filmClear").disabled=!n;
+   Array.from(grid.children).forEach((button,index)=>{
+    const i=order.indexOf(index);
+    button.setAttribute("aria-pressed",String(i!==-1));
+    button.setAttribute("aria-label","Photo "+(index+1)+(i===-1?"":", position "+(i+1)));
+    button.disabled=i===-1&&n===Film.MAX;
+    button.querySelector("span").textContent=i===-1?"":String(i+1);
+   });
+   words.replaceChildren();
+   order.forEach((index,i)=>{
+    const label=document.createElement("label"),number=document.createElement("span");
+    number.textContent=String(i+1);label.append(number);
+    const input=document.createElement("input");input.type="text";input.autocomplete="off";
+    input.maxLength=76;input.setAttribute("aria-label",(i?"Phrase":"Titre")+" pour la photo "+(i+1));
+    input.placeholder=i?"Une phrase…":"Titre · "+(session.fields.cities||session.fields.country);
+    input.value=lines[index]||"";
+    input.oninput=()=>{if(valid())lines[index]=input.value};
+    label.append(input);words.append(label);
+   });
+  }
+  edit.onclick=()=>{
+   if(!valid()||job)return;
+   release();editor(true);
+   for(let i=0;i<session.count;i++){
+    const button=document.createElement("button");button.type="button";
+    button.append(document.createElement("span"));grid.append(button);
+    thumbnail(button,i,revision);
+    button.onclick=()=>{
+     if(!valid())return;
+     if(order.includes(i))order=order.filter(j=>j!==i);
+     else if(order.length<Film.MAX)order.push(i);
+     renderOrder();
+    };
+   }
+   renderOrder();grid.firstElementChild?.focus({preventScroll:true});
+  };
+  el("filmClear").onclick=()=>{order=[];renderOrder()};
+  done.onclick=()=>{
+   if(order.length<2||!valid())return;
+   // Do not retain any unselected decoded photos outside the editor.
+   for(const i of images.keys())if(!order.includes(i))images.delete(i);
+   void preview();edit.focus({preventScroll:true});
+  };
+  document.addEventListener("visibilitychange",()=>{
+   if(document.hidden){pause();job?.abort()}
+  });
+  make.onclick=async()=>{
+   if(!valid()||!renderer)return;
+   if(job){job.abort();return}
+   pause();job=new AbortController();lock();
+   const ticket=revision;
+   try{
+    const result=await Film.record(canvas,renderer,{signal:job.signal,onTick:p=>{
+     if(!active(ticket)){job?.abort();return}
+     tick(p*Film.DURATION);
+     const seconds=Math.ceil((1-p)*20);
+     tell(seconds?"Gardez l’écran ouvert · "+seconds+" s":"Finalisation…");
+    }});
+    if(!active(ticket))return;
+    fileUrl=URL.createObjectURL(result);file=result;
+    try{send.hidden=!(navigator.share&&navigator.canShare?.({files:[file]}))}catch{send.hidden=true}
+    make.hidden=true;el("filmExport").hidden=false;
+    tell("Film prêt · "+file.name.split(".").pop().toUpperCase()+" · 20 s");
+    el("filmSave").focus({preventScroll:true});
+   }catch(error){
+    if(!active(ticket))return;
+    clearFile();
+    tell(error?.name==="AbortError"?"Création interrompue. Vous pouvez réessayer.":"Création impossible. Essayez un autre navigateur ou partagez une carte.");
+   }finally{
+    if(ticket===revision){
+     job=null;lock();
+     if(valid()){tick(0);renderer.paint(0)}
+    }
+   }
+  };
+  el("filmSave").onclick=()=>{
+   if(!valid()||!file)return;
+   const a=document.createElement("a");
+   a.href=fileUrl;a.download=file.name;document.body.append(a);a.click();a.remove();
+  };
+  send.onclick=async()=>{
+   if(!valid()||!file)return;
+   const sent=file;
+   try{await navigator.share({files:[sent],title:"J’y étais"})}
+   catch(e){if(valid()&&sent===file&&e?.name!=="AbortError")tell("Partage indisponible. Enregistrez le film pour le partager.")}
+  };
+  return {configure,open,leave,reset};
+ }
+ root.BEAM_FILM_PANEL={init};
+})(window);

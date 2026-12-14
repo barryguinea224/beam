@@ -579,7 +579,7 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
     <div class="detailPrimaryActions" aria-label="Actions du voyage">
       <button id="detailSlideshowOpen" type="button" class="hidden" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg>Revivre</button>
       <button id="detailNoPhotoAdd" type="button" class="hidden">Ajouter une photo</button>
-      <button id="detailShare" type="button" aria-label="Partager ce voyage sous forme d'image">Partager</button>
+      <button id="detailShare" type="button" aria-label="Partager un souvenir de ce voyage">Partager</button>
       <p id="detailShareHelp" role="status" aria-live="polite"></p>
     </div>
     <div id="detailStats" class="albumStats" aria-label="Chiffres du voyage"></div>
@@ -642,7 +642,9 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
     </section>
     </details>
 <section id="detailPelliculeSection" class="albumSection" aria-labelledby="detailPelliculeTitle" hidden>
-  <div class="albumPhotosHeading"><h3 id="detailPelliculeTitle">Mes photos</h3><span id="detailPhotoTotal"></span></div>
+  <div class="albumPhotosHeading"><h3 id="detailPelliculeTitle">Mes photos</h3><span id="detailPhotoTotal"></span>
+   <button id="detailAlbumFilm" type="button" hidden aria-label="Lire le film de 20 secondes" aria-describedby="detailPhotoTotal"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13L14 8Z" fill="currentColor"/></svg>Film · 20 s</button>
+  </div>
   <div id="detailPellicule" class="albumMosaic" aria-live="polite"></div>
 </section>
 <div class="detailBottomActions" id="detailBottomActions">
@@ -697,10 +699,39 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
  <header><h2 id="detailShareTitle">Partager un souvenir</h2>
   <button id="detailShareClose" type="button" aria-label="Fermer l’aperçu" autofocus>×</button>
  </header>
- <div id="shareFormats" role="group" aria-label="Format de l’image">
+ <div id="shareFormats" role="group" aria-label="Format du souvenir">
   <button type="button" id="shareCard" aria-pressed="true"><span aria-hidden="true"></span>Carte</button>
-  <button type="button" id="shareStory" aria-pressed="false"><span aria-hidden="true"></span>Statut WhatsApp</button>
+  <button type="button" id="shareStory" aria-pressed="false" aria-label="Statut WhatsApp"><span aria-hidden="true"></span><b>Statut<i> WhatsApp</i></b></button>
+  <button type="button" id="shareFilm" aria-pressed="false" hidden><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="16" height="16" rx="3"/><path d="M8 6.2 14 10 8 13.8Z" stroke="none" fill="currentColor"/></svg>Film</button>
  </div>
+ <section id="filmPanel" hidden aria-label="Film souvenir">
+  <div id="filmWatch">
+   <div class="filmFrame"><canvas id="filmCanvas" width="0" height="0" aria-label="Film vertical de 20 secondes"></canvas></div>
+   <div class="filmControls">
+    <button id="filmPlay" type="button" aria-label="Lire le film" disabled><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M5 3 21 12 5 21Z"/><path d="M5 3H10V21H5ZM14 3H19V21H14Z"/></svg></button>
+    <input id="filmTime" type="range" aria-label="Position dans le film" min="0" max="20000" step="10" value="0" disabled>
+    <output id="filmClock" aria-live="off">0:00 / 0:20</output>
+   </div>
+   <p id="filmStatus" role="status"></p>
+   <div class="filmChoices">
+    <button id="filmEdit" type="button">Photos et textes <span aria-hidden="true">›</span></button>
+    <label><input id="filmDates" type="checkbox" autocomplete="off">Dates</label>
+   </div>
+   <button id="filmMake" class="filmPrimary" type="button" disabled>Créer le film</button>
+   <div id="filmExport" hidden>
+    <button id="filmSave" type="button">Enregistrer</button>
+    <button id="filmSend" class="filmPrimary" type="button" hidden>Partager</button>
+   </div>
+  </div>
+  <div id="filmEditor" hidden>
+   <p id="filmHelp">Choisissez 2 à 6 photos dans l’ordre du film. Touchez une photo numérotée pour la retirer.</p>
+   <div class="filmCount"><strong id="filmCount" role="status"></strong><button type="button" id="filmClear">Désélectionner</button></div>
+   <div id="filmGrid" role="group" aria-label="Ordre des photos" aria-describedby="filmHelp"></div>
+   <p>Textes facultatifs. Ils restent dans le film enregistré et disparaissent de l’appli à la fermeture.</p>
+   <div id="filmWords"></div>
+   <button id="filmDone" class="filmPrimary" type="button">Voir l’aperçu</button>
+  </div>
+ </section>
  <div class="shareFrame"><img id="detailSharePreview" alt="Aperçu de l’image à partager" hidden></div>
  <p id="detailShareStatus" role="status" aria-live="polite"></p>
  <label class="shareDateChoice"><input id="shareDates" type="checkbox" autocomplete="off">Afficher les dates</label>
@@ -742,7 +773,7 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
   <p id="photoActionStatus" role="status" aria-live="polite"></p>
  </section>
 </div>
-<script src="./vendor/supabase.umd.js"></script><script src="./config.js"></script><script src="./pwa.js"></script><script src="./access.js"></script><script src="./fr-accords.js"></script><script src="./photo-utils.js"></script><script src="./photo-upload.js"></script><script src="./avatar.js"></script><script src="./activity-durations.js"></script><script src="./trip-detail.js"></script><script src="./trip-album.js"></script><script src="./trip-share.js"></script><script src="./loyalty-programs.js"></script><script src="./loyalty-ui.js"></script><script src="./visa-guide.js"></script><script src="./countries.js"></script><script src="./trip-stops.js"></script><script src="./day-excursions.js"></script><script src="./date-range-picker.js"></script><script src="./country-picker.js"></script><script src="./factual-pdf.js"></script><script src="./factual-pdf-file.js"></script><script src="./trip-lifecycle.js"></script><script src="./quick-trip.js"></script><script src="./continents.js"></script><script src="./trip-slideshow.js"></script><script src="./journal-stats.js"></script><script src="./dashboard-filters.js"></script><script src="./visual-cards.js"></script><script src="./trip-list.js"></script><script src="./profile-cover.js"></script><script src="./profile-cover-ui.js"></script><script src="./offline-store.js"></script><script src="./flight-connections.js"></script><script src="./printable-journal.js"></script><script src="./direct-book.js"></script><script src="./family-booklet.js"></script><script>
+<script src="./vendor/supabase.umd.js"></script><script src="./config.js"></script><script src="./pwa.js"></script><script src="./access.js"></script><script src="./fr-accords.js"></script><script src="./photo-utils.js"></script><script src="./photo-upload.js"></script><script src="./avatar.js"></script><script src="./activity-durations.js"></script><script src="./trip-detail.js"></script><script src="./trip-album.js"></script><script src="./trip-share.js"></script><script src="./trip-film.js"></script><script src="./trip-film-panel.js"></script><script src="./loyalty-programs.js"></script><script src="./loyalty-ui.js"></script><script src="./visa-guide.js"></script><script src="./countries.js"></script><script src="./trip-stops.js"></script><script src="./day-excursions.js"></script><script src="./date-range-picker.js"></script><script src="./country-picker.js"></script><script src="./factual-pdf.js"></script><script src="./factual-pdf-file.js"></script><script src="./trip-lifecycle.js"></script><script src="./quick-trip.js"></script><script src="./continents.js"></script><script src="./trip-slideshow.js"></script><script src="./journal-stats.js"></script><script src="./dashboard-filters.js"></script><script src="./visual-cards.js"></script><script src="./trip-list.js"></script><script src="./profile-cover.js"></script><script src="./profile-cover-ui.js"></script><script src="./offline-store.js"></script><script src="./flight-connections.js"></script><script src="./printable-journal.js"></script><script src="./direct-book.js"></script><script src="./family-booklet.js"></script><script>
 const C=window.BEAM_TRAVEL_CONFIG||{},ok=C.supabaseUrl&&!C.supabaseUrl.includes("YOUR_")&&C.supabaseAnonKey&&!C.supabaseAnonKey.includes("YOUR_"),S=ok&&typeof supabase!=="undefined"?supabase.createClient(C.supabaseUrl,C.supabaseAnonKey):null,$=s=>document.querySelector(s);let user,trips=[],accountState="loading";
 const LOYALTY=window.BEAM_LOYALTY_UI?.init({supabase:S,user:()=>user,isActive:()=>accountState==="active",canWrite:()=>canWrite(),onChange:()=>renderLoyaltyHint()});
 function view(id){$("#auth").classList.add("hidden");$("#app").classList.add("hidden");$(id).classList.remove("hidden");if(id==="#auth"){resetFinder();showMobileTravelView("home",false)}document.title="J'y étais"}
@@ -1765,6 +1796,7 @@ $("#resend").onclick=async()=>{
   await sendAccess(email);
 };
 async function clearPwaSession(){
+ detailShareReset();
  resetFinder();
  await OFFLINE.clear().catch(()=>{});offlineMode=false;offlineSnapshot=null;offlineActivities=[];
  document.documentElement.classList.remove("travelOfflinePreview");
@@ -2040,6 +2072,7 @@ const DETAIL=window.BEAM_TRIP_DETAIL,ALBUM=window.BEAM_TRIP_ALBUM;
 let detailTripId=null,detailRequest=0,detailActivityBusy=false,detailMediaBusy=false,detailMediaIds=[],detailPhotoRows=[],detailActivitiesRows=[],detailReturnFocus=null;
 let finderReturn=null;
 const SHARE=window.BEAM_TRIP_SHARE;
+const FILM_UI=window.BEAM_FILM_PANEL?.init(()=>{void updateSharePreview("film")});
 let detailGalleryIndex=0,detailGalleryLoads=new Map(),detailLightboxRow=null,detailShareFile=null,detailShareObjectUrl=null,detailShareSession=null,detailEditing=false,detailAlbumObserver=null,detailAlbumScrollUnlocked=false,detailCentroidsPromise=null;
 const SLIDESHOW=window.BEAM_TRIP_SLIDESHOW.init({
  overlay:$("#detailSlideshow"),stage:$("#slideStage"),closeButton:$("#detailSlideshowClose"),
@@ -2194,6 +2227,7 @@ function detailAlbumRender(trip){
   noPhoto=$("#detailNoPhotoAdd");
  if(stats)stats.innerHTML=ALBUM.statsHTML(trip,detailPhotoRows.length,offlineMode);
  $("#detailPhotoTotal").textContent=FR.count(detailPhotoRows.length,"photo");
+ if(FILM_UI)$("#detailAlbumFilm").hidden=detailPhotoRows.length<2||offlineMode||detailCanEdit();
  if(features){
   features.innerHTML=offlineMode?"":ALBUM.featuredHTML(detailActivitiesRows,detailPhotoRows);
   if(featureSection)featureSection.hidden=!features.childElementCount;
@@ -2247,6 +2281,7 @@ function clearShareImage(){
  $("#detailShareSave").disabled=true;$("#detailShareSend").disabled=true;
 }
 function detailShareReset(){
+ FILM_UI?.reset();
  detailShareSession=null;
  if($("#detailShareDialog").open)$("#detailShareDialog").close();
  clearShareImage();
@@ -2341,8 +2376,11 @@ async function updateSharePreview(format){
  clearShareImage();
  $("#shareCard").setAttribute("aria-pressed",String(format==="card"));
  $("#shareStory").setAttribute("aria-pressed",String(format==="status"));
+ if(format==="film"){FILM_UI?.open(session.playFilm);session.playFilm=false;return}
+ FILM_UI?.leave();
  status.textContent="Préparation de l’image…";
  try{
+  session.assets??=session.prepare();
   const assets=await session.assets;
   if(!valid())return;
   const image=await SHARE.render(assets,{format,showDates:$("#shareDates").checked});
@@ -2363,7 +2401,8 @@ async function updateSharePreview(format){
   clearShareImage();status.textContent="Image indisponible. Fermez l’aperçu et réessayez.";
  }
 }
-function detailSharePrepare(selected=null){
+function detailSharePrepare(selected=null,startFilm=false){
+ if(startFilm&&(!FILM_UI||detailPhotoRows.length<2))return;
  if(detailShareSession||!detailTripId||offlineMode||!navigator.onLine||!SHARE)return;
  const id=detailTripId,token=detailRequest,trip=trips.find(t=>t.id===id);
  const single=Number.isInteger(selected);
@@ -2373,19 +2412,24 @@ function detailSharePrepare(selected=null){
  $("#shareDates").checked=false;
  $("#detailShareSend").hidden=true;
  $("#detailShareDialog").showModal();
- session.assets=(async()=>{
+ const fields=SHARE.safeTrip(trip,countryName(trip.country_code),tripCardDates(trip.entry_date,trip.exit_date));
+ FILM_UI?.configure({count:single?0:detailPhotoRows.length,fields,
+  valid:()=>shareCurrent(session)&&session.format==="film",
+  url:index=>shareCurrent(session)?detailSignPhoto(index,id,token):""});
+ session.playFilm=startFilm;
+ session.prepare=async()=>{
   const indexes=single?[selected]:Array.from({length:Math.min(3,detailPhotoRows.length)},(_,i)=>i);
   const photoUrls=(await Promise.all(indexes.map(i=>detailSignPhoto(i,id,token)))).filter(Boolean);
   if(!shareCurrent(session))return null;
   if(indexes.length&&!photoUrls.length)throw new Error("Photo indisponible.");
   // Never render the private title, note, captions, people or exact contact details.
-  const fields=SHARE.safeTrip(trip,countryName(trip.country_code),tripCardDates(trip.entry_date,trip.exit_date));
   return SHARE.prepare({fields,photoUrls,artUrl:window.BEAM_VISUAL_CARDS.countryArt(trip.country_code),
    flagUrl:window.BEAM_VISUAL_CARDS.flag(trip.country_code),logoUrl:"./assets/brand/jyetais-logo.svg"});
- })();
- void updateSharePreview(single?"status":"card");
+ };
+ void updateSharePreview(startFilm?"film":single?"status":"card");
 }
 $("#detailShare").onclick=()=>detailSharePrepare();
+if(FILM_UI)$("#detailAlbumFilm").onclick=()=>detailSharePrepare(null,true);
 $("#shareCard").onclick=()=>{void updateSharePreview("card")};
 $("#shareStory").onclick=()=>{void updateSharePreview("status")};
 $("#shareDates").onchange=()=>{if(detailShareSession)void updateSharePreview(detailShareSession.format)};
