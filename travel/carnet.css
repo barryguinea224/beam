@@ -908,6 +908,33 @@ html:has(#tripFinder[open]){overflow:hidden}
   & .memoryTools .memoryStart .memoryWatch{fill:currentColor;stroke:none;width:15px}
   & .memoryStart:not(.hasPictures) .memoryWatch,& .memoryStart.hasPictures .memoryRead{display:none}
   & .journeyLink:focus-visible{outline-color:#ffdf94!important;outline-offset:-4px!important}
+
+  /* Keep the original crop and colours of a traveller's photo. The same
+     image goes back to a grid thumbnail when another memory is selected. */
+  &:has(.journeyBackdrop[data-is-private="true"]){
+   & .journeyMedia{min-height:0;padding:0 0 65px;gap:0}
+   & .journeyMedia::after,& .journeyMedia .journeyFlagFallback{display:none}
+   & .journeyMedia .memoryWhen{
+    order:-2;margin:0;padding:10px var(--memory-inset);font-size:13px;line-height:18px;text-shadow:none;
+   }
+   & .memoryWhen svg{width:17px;height:17px}
+   & .journeyMedia .journeyBackdrop{
+    order:-1;position:relative;inset:auto;flex:none;width:100%;height:auto;
+    min-height:104px;max-height:clamp(160px,min(92vw,100svh - 440px),390px);
+    object-fit:scale-down;border-radius:0;background:#0a211d;
+   }
+   & .journeyFlagLine,& .journeyMedia>.journeyStatus{
+    margin:11px var(--memory-inset) 0!important;max-width:calc(100% - 2 * var(--memory-inset))!important;
+   }
+   & .journeyMedia .journeyContent{
+    box-sizing:border-box;gap:3px!important;padding:3px var(--memory-inset) 0!important;
+   }
+   & .journeyContent .journeyCountry,&[data-title-is-country="true"] .journeyFlagLine .journeyCode{
+    font-size:clamp(22px,6.6vw,32px)!important;line-height:1.1!important;
+   }
+   & .journeyContent :is(.journeyFooter,.journeyCities){color:#e2eee8!important}
+   & .memoryTools{bottom:11px}
+  }
  }
  /* After a wide lead, an unpaired final memory has a landscape crop. */
  #app>.w[data-mobile-view="home"] #trips .memoryLead~.journeyTrip:last-child:nth-child(even){

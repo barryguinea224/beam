@@ -179,21 +179,33 @@
    const bottom=s.first?s.title.eyebrow-(s.title.origin?58:0):
     s.last?(s.text?748:942):s.text?894:1220;
    const top=60;
-   const zoom=1-.026*(1-u);
-   const free=Math.max(0,bottom-top-704/s.shape);
+   const sourceWidth=s.image.naturalWidth||s.image.width;
+   const landscape=s.shape>1.065;
+   const width=landscape?W:704;
+   const free=Math.max(0,bottom-top-width/s.shape);
    const center=(top+bottom)/2+(s.first||s.last||s.text?Math.min(104,free*.26):0);
    backdrop(g,s);
-   inset(g,s,center,704*zoom,(bottom-top)*zoom);
+   // Reveal a landscape from a closer view only if those pixels exist.
+   // Hold the complete horizon before the cut. Small photos stay steady.
+   if(landscape){
+    const extra=whole||still||s.first||s.last||s.text?0:clamp(sourceWidth/W-1);
+    const zoom=1+Math.min(.34,extra)*(1-ease(u/.78));
+    inset(g,s,center,W*zoom,bottom-top);
+   }else{
+    const zoom=sourceWidth<width||still?1:1-.026*(1-u);
+    inset(g,s,center,width*zoom,(bottom-top)*zoom);
+   }
   }
   function paintScene(g,i,delta){
    const s=scenes[i],edge=s.first||s.last;
    const p=still ? .5 : clamp(delta/s.length);
    const u=still ? .5 : .58*p+.42*ease(p);
    g.save();g.globalAlpha=1;g.textBaseline="alphabetic";g.textAlign="left";
+   g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";
    if(s.first&&!s.title)s.title=titleInfo(g,s);
    if(s.print)snapshot(g,s,i,delta,u);
    else if(s.strip)strip(g,s,i,u);
-   else if(whole||s.wide||(!edge&&!s.text&&s.shape>.72))framed(g,s,u);
+   else if(whole||s.wide||(s.image.naturalWidth||s.image.width)<W||(!edge&&!s.text&&s.shape>.72))framed(g,s,u);
    else if(s.shape>.72){
     // A square print needs its edges. Let the lower part of the photo
     // dissolve into the background instead of cropping it to a narrow 9:16.

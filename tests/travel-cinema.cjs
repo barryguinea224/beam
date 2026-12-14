@@ -7,7 +7,7 @@ const Sound=require("../travel/trip-film-sound.js");
 function checkFraming(){
  const photos=[[1400,800],[500,1200],[950,960],[800,1200],[960,960],[1400,760]]
   .map(([width,height])=>({width,height}));
- const seen=new Set();
+ const seen=new Set(),widths=[];
  function makeCanvas(){
   const ctx={
    fillRect(){},save(){},restore(){},translate(){},rotate(){},beginPath(){},lineTo(){},
@@ -16,6 +16,8 @@ function checkFraming(){
    createLinearGradient(){return {addColorStop(){}}},
    drawImage(source,...args){
     if(!photos.includes(source)||this.canvas.width===6)return; // palette or transition
+    assert.equal(this.imageSmoothingQuality,"high");
+    if(source===photos[1])widths.push(args[2]);
     assert.equal(args.length,4,"A full photo must not use a source crop");
     const [,,w,h]=args;
     assert.ok(Math.abs(w/h-source.width/source.height)<.0001,"Keep the photo's aspect ratio");
@@ -32,6 +34,17 @@ function checkFraming(){
   for(let t=0;t<=Film.DURATION;t+=125)player.paint(t);
   player.dispose();
   assert.equal(seen.size,photos.length,"Every chosen image gets its own frame");
+ }
+ for(const [width,whole,still] of [[360,false,false],[1440,false,false],[1440,true,false],[1440,false,true]]){
+  photos[1]={width,height:width*9/16};
+  const film={style:"cinema",photos,whole,still};
+  const s=plan(film,Film.DURATION)[1],player=Film.painter(makeCanvas(),film,makeCanvas);
+  widths.length=0;
+  player.paint(s.start);player.paint(s.start+s.length*.85);
+  player.dispose();
+  assert.equal(widths[1],Film.W,"The entire landscape must be visible before the cut");
+  if(whole||still||width<Film.W)assert.equal(widths[0],Film.W,"Avoid extra zoom");
+  else assert.ok(widths[0]>Film.W&&widths[0]<=width,"Only use available source pixels");
  }
 }
 function check(){

@@ -2,6 +2,40 @@
 // Extends the isolated editorial-album scenario. Only the synthetic in-memory
 // notebook and the already intercepted fixture.invalid image routes are used.
 const assert=require("node:assert/strict");
+async function checkPictures(page,shot){
+ // Vary only this synthetic cover. Run the real encoder entirely in memory.
+ const sample=process.env.CINEMA_FIXTURES
+  ?"data:image/jpeg;base64,"+await require("node:fs/promises").readFile(require("node:path").join(process.env.CINEMA_FIXTURES,"kassa-cine-1.jpg"),"base64")
+  :null;
+ for(const [name,w,h] of [["paysage",512,288],["portrait",288,512],["petit",180,100]]){
+  const result=await page.locator(".memoryLead").evaluate(async(card,{w,h,sample})=>{
+   const img=card.querySelector(".journeyBackdrop"),canvas=document.createElement("canvas");
+   canvas.width=w;canvas.height=h;
+   const ctx=canvas.getContext("2d");
+   if(sample){
+    const src=new Image();src.src=sample;await src.decode();
+    const scale=Math.max(w/src.width,h/src.height);
+    ctx.drawImage(src,(w-src.width*scale)/2,(h-src.height*scale)/2,src.width*scale,src.height*scale);
+   }else{
+    ctx.fillStyle="#84b3cc";ctx.fillRect(0,0,w,h);ctx.fillStyle="#bc6a41";ctx.fillRect(0,h-12,w,12);
+   }
+   const file=new File([await new Promise(ok=>canvas.toBlob(ok))],"test.png",{type:"image/png"});
+   const {blob}=await window.BEAM_PHOTO.convert(file);
+   img.src=URL.createObjectURL(blob);
+   try{await img.decode()}finally{URL.revokeObjectURL(img.src)}
+   if(w>h)card.querySelector(".journeyCountry").textContent="Un dimanche en famille au large de Conakry";
+   else card.querySelector(".journeyCountry").textContent="Un dimanche à Kassa";
+   window.scrollTo(0,0);
+   const rect=s=>card.querySelector(s).getBoundingClientRect(),r=img.getBoundingClientRect();
+   return [img.naturalWidth,img.naturalHeight,getComputedStyle(img).objectFit,
+    getComputedStyle(img.parentElement,"::after").display,
+    rect(".memoryWhen").bottom<=r.top&&rect(".journeyFlagLine").top>=r.bottom,
+    rect(".journeyFooter").bottom<rect(".memoryStart").top&&card.scrollWidth<=card.clientWidth+1];
+  },{w,h,sample});
+  assert.deepEqual(result,[w,h,"scale-down","none",true,true],name);
+  await shot(name);
+ }
+}
 async function exerciseRemember(page,dir,width){
  const at=s=>page.locator(s),click=s=>at(s).click({timeout:5500});
  const shot=label=>page.screenshot({path:dir+"/souvenir-"+label+"-"+width+".png",animations:"disabled"});
@@ -97,6 +131,7 @@ async function exerciseRemember(page,dir,width){
  await page.evaluate(async()=>{window.__premiumFixture.releaseMedia();await new Promise(requestAnimationFrame)});
  assert.equal(await at("#tripDetailModal").isVisible(),false);
  assert.equal(await at("#detailSlideshow").isVisible(),false);
+ await checkPictures(page,shot);
  await page.evaluate(()=>{window.__premiumFixture.photos.length=0});
  await click(start);await at("#memoryRead").waitFor({state:"visible",timeout:5000});
  assert.equal(await at("#memoryReplay").isVisible(),false);

@@ -58,10 +58,11 @@ async function main() {
 
   // Browser stub: camera EXIF orientation is applied by createImageBitmap,
   // then pixels are copied to a NEW canvas-created WebP, not the original JPEG.
-  let orientation, drawn, closed = false;
+  let orientation, drawn, closed = false, dimensions = [900,1600], oversize = false;
+  const qualities = [];
   global.createImageBitmap = async (_file, options) => {
     orientation = options?.imageOrientation;
-    return { width: 900, height: 1600, close() { closed = true } };
+    return { width: dimensions[0], height: dimensions[1], close() { closed = true } };
   };
   global.document = {
     createElement(tag) {
@@ -69,10 +70,16 @@ async function main() {
       return {
         width: 0, height: 0,
         getContext() {
-          return { drawImage(_source,_x,_y,w,h) { drawn = [w,h] } };
+          return { drawImage(_source,_x,_y,w,h) {
+            assert.equal(this.imageSmoothingEnabled,true);
+            assert.equal(this.imageSmoothingQuality,"high");
+            drawn = [w,h];
+          } };
         },
-        toBlob(callback, mime) {
+        toBlob(callback, mime, quality) {
           assert.equal(mime, "image/webp");
+          qualities.push(quality);
+          if (oversize && quality > .82) return callback({type:mime,size:8*1024*1024+1});
           callback(new Blob(["CANVAS_PIXEL_DATA_ONLY"], {type:"image/webp"}));
         }
       };
@@ -87,6 +94,14 @@ async function main() {
   assert.equal(converted.width,900);
   assert.equal(converted.height,1600);
   assert.ok(!((await converted.blob.text()).includes("GPS")), "Original GPS metadata must never be copied");
+  dimensions = [320,180];
+  await PHOTO.convert(gpsPhoto);
+  assert.deepEqual(drawn, dimensions, "Small photos must never be enlarged on upload");
+  dimensions = [4000,3000];
+  oversize = true;
+  await PHOTO.convert(gpsPhoto);
+  assert.deepEqual(drawn,[1800,1350]);
+  assert.deepEqual(qualities,[.88,.92,.88,.82], "Retry at the previous quality only if the size limit is exceeded");
   console.log("BEAM private photos: format/size/count/portrait/canvas contract PASS");
   console.log("NOTE: true EXIF/GPS removal and device orientation require real phone download test.");
 }

@@ -1,5 +1,7 @@
 name: J'y étais mobile navigation
 on:
+  push:
+    branches: ["qa/jyetais-clarity-93"]
   pull_request:
     branches: [main]
     paths:
@@ -27,8 +29,9 @@ jobs:
       - run: |
           npm install --no-save --no-package-lock playwright@1.56.1
           npx playwright install --with-deps chromium
+      - run: node tests/travel-private-photos.cjs
       - run: node tests/travel-mobile-navigation.cjs
-      - run: node tests/travel-editorial-album.cjs
+      - run: CINEMA_FIXTURES=tests/helpers node tests/travel-editorial-album.cjs
       - run: node tests/travel-cache-name.cjs
       - uses: actions/upload-artifact@v4
         if: always()
