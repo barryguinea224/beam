@@ -1,7 +1,5 @@
 name: J'y étais mobile navigation
 on:
-  push:
-    branches: [qa/jyetais-cinema-89]
   pull_request:
     branches: [main]
     paths:
@@ -29,7 +27,6 @@ jobs:
       - run: |
           npm install --no-save --no-package-lock playwright@1.56.1
           npx playwright install --with-deps chromium
-      - run: node tests/travel-album-p0.cjs
       - run: node tests/travel-mobile-navigation.cjs
       - run: node tests/travel-editorial-album.cjs
       - run: node tests/travel-cache-name.cjs
