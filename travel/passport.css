@@ -112,7 +112,7 @@ html:has(#stampBook[open]){overflow:hidden}
 @media(max-width:380px){
  #travelMapPanel .passportMapHeading{gap:4px}
  #travelMapPanel .mapTitleGroup{gap:0}
- #travelMapPanel .passportMapHeading h2#travelMapTitle{font-size:21px!important}
+ #app #travelMapPanel .passportMapHeading h2#travelMapTitle{font-size:21px!important}
  #travelMapPanel #mapPassport{gap:4px;font-size:13px;padding-inline:7px}
 }
 @media(max-width:339px){
