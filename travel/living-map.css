@@ -51,8 +51,8 @@ html:has(#livingMap[open]){overflow:hidden}
 #lmDrawing [data-spot]{cursor:pointer}
 #lmDrawing .lmCore{fill:#ae6c2b;stroke:#fffdf4;stroke-width:1.6}
 #lmDrawing .lmSpot .lmCore{fill:#da8535;stroke-width:2.5}
-#lmDrawing .lmRing{fill:none;stroke:#fffbef;stroke-width:1.25;opacity:.95}
-#lmDrawing .lmGlow{fill:#eda94d;opacity:.32}
+#lmDrawing .lmRing{fill:none;stroke:#fffbef;stroke-width:1.25;opacity:.95;pointer-events:none}
+#lmDrawing .lmGlow{fill:#eda94d;opacity:.32;pointer-events:none}
 #livingMap .lmYears,#livingMap #lmWorld{
  position:absolute;top:14px;border-radius:12px;background:#fffdf5f2;
  box-shadow:0 1px 5px #27584413;border:1px solid #738f742f;color:var(--lm-ink)
@@ -81,8 +81,10 @@ html:has(#livingMap[open]){overflow:hidden}
 }
 #livingMap .lmSheet{flex:none;padding:20px 5.2% 0}
 #livingMap .lmMemory{display:grid;grid-template-columns:minmax(0,1fr) 31%;align-items:center;gap:5px;min-height:107px}
-#livingMap .lmWhen{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:7px;color:#845b24;font:600 13px/1.45 var(--jy-font-text)}
-#lmPlace::before{content:"·";margin-right:7px}
+#livingMap .lmWhen{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:17px;overflow:hidden;color:#845b24;font:600 13px/1.45 var(--jy-font-text)}
+/* Keep the separator inside the gap, so it disappears when the label wraps. */
+#lmPlace{position:relative}
+#lmPlace::before{content:"·";position:absolute;right:100%;width:17px;text-align:center}
 #livingMap #lmName{font:400 clamp(30px,8.5vw,40px)/1.1 var(--jy-display);margin:5px 0;overflow-wrap:anywhere;text-wrap:balance}
 #livingMap #lmName.lmLong{font-size:27px}
 #livingMap #lmCities{font-size:16px;color:#48645a;overflow-wrap:anywhere}

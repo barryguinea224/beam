@@ -34,6 +34,51 @@ jobs:
         if: always()
       - run: node tests/travel-offline-store.cjs && node tests/travel-pwa-privacy.cjs && node tests/travel-script-load-order.cjs
       - run: node tests/travel-cache-name.cjs
+      - name: Aperçu sur carnet fictif
+        run: |
+          node <<'JS'
+          const {chromium}=require("playwright");
+          const {serve,fictionalSupabase}=require("./tests/travel-day-excursions-mobile.cjs");
+          const {fictionalVisits}=require("./tests/helpers/living-map-mobile.cjs");
+          (async()=>{
+           const server=serve({vendorSdk:"("+fictionalSupabase.toString()+")();"});
+           await new Promise(r=>server.listen(0,"127.0.0.1",r));
+           const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
+           try{
+           const size={width:390,height:800};
+           const ctx=await browser.newContext({viewport:size,isMobile:true,hasTouch:true,deviceScaleFactor:2,serviceWorkers:"block",recordVideo:{dir:"test-artifacts/raw",size:{width:780,height:1600}}});
+           const page=await ctx.newPage();page.setDefaultTimeout(8000);
+           await page.route("**/*",r=>new URL(r.request().url()).hostname==="127.0.0.1"?r.continue():r.abort());
+           await page.clock.setFixedTime(new Date("2026-12-14T12:00:00Z"));
+           await page.goto("http://127.0.0.1:"+server.address().port+"/travel/");
+           await page.waitForFunction(()=>document.querySelector("#dashboardTitle")?.textContent==="Voyageuse Fictive"&&document.querySelector("#trips .journeyTrip"));
+           await page.evaluate(fictionalVisits);
+           await page.locator('#mobileTravelNav [data-mobile-view="map"]').click();
+           await page.locator('#map svg').waitFor({state:"visible"});
+           await page.waitForTimeout(2200);
+           await page.locator('#lmOpen').click();
+           await page.locator('#lmDrawing [data-spot=SN]').waitFor();
+           await page.waitForFunction(()=>document.querySelector("#lmName").textContent==="Allemagne");
+           await page.waitForTimeout(2400);
+           await page.locator("#lmNext").click();
+           await page.waitForTimeout(2600);
+           await page.locator("#lmYear").selectOption("2025");
+           await page.waitForTimeout(2500);
+           await page.locator("#lmNext").click();
+           await page.waitForTimeout(2600);
+           await page.locator("#lmNext").click();
+           await page.waitForTimeout(2050);
+           await page.locator('#lmWorld').click();
+           await page.waitForTimeout(2600);
+           await page.locator('#lmClose').click();
+           await page.waitForTimeout(950);
+           await page.locator('#mapPassport').click();
+           await page.waitForTimeout(2200);await page.locator('#stampNext').click();
+           await page.waitForTimeout(2750);
+           const video=page.video();await ctx.close();await video.saveAs("test-artifacts/mobile-navigation/vivante-demo.webm");
+           }finally{await browser.close();server.close()}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
       - uses: actions/upload-artifact@v4
         if: always()
         with:
