@@ -25,6 +25,19 @@
   }
   return events;
  }
+ // The index is a projection of the existing timeline, not another store.
+ function indexEntries(events,query=""){
+  const normal=value=>String(value??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("fr");
+  const tokens=normal(query).trim().split(/\s+/).filter(Boolean);
+  const groups=new Map();
+  for(const [index,item] of events.entries()){
+   const haystack=normal([item.name,item.code,item.year,item.date,...item.cities].join(" "));
+   if(!tokens.every(token=>haystack.includes(token)))continue;
+   if(!groups.has(item.year))groups.set(item.year,[]);
+   groups.get(item.year).push({index,item});
+  }
+  return [...groups].map(([year,entries])=>({year,entries}));
+ }
  const clamp=(x,min,max)=>Math.min(max,Math.max(x,min));
  function frame(point,ratio,box){
   if(!point||!Number.isFinite(ratio)||ratio<=0)return WORLD.slice();
@@ -106,7 +119,71 @@
   const motion=root.matchMedia("(prefers-reduced-motion: reduce)");
   const year=by("lmYear"),range=by("lmSeek"),play=by("lmPlay"),world=by("lmWorld");
   const prev=by("lmPrev"),next=by("lmNext"),album=by("lmAlbum"),stamp=by("lmStamp");
-  let session=null,painter=null,timer=0,resize=0,gesture=null;
+  let session=null,painter=null,timer=0,resize=0,gesture=null,indexOpen=false;
+  const scroll=dlg.querySelector(".lmScroll"),map=dlg.querySelector(".lmMap"),sheet=dlg.querySelector(".lmSheet"),timeline=by("lmTimeline");
+  const node=(tag,cls,txt)=>{
+   const el=document.createElement(tag);
+   if(cls)el.className=cls;
+   if(txt)el.textContent=txt;
+   return el;
+  };
+  const actions=node("div","lmActions"),indexButton=node("button","lmIndexOpen");
+  indexButton.type="button";indexButton.setAttribute("aria-label","Ouvrir l’index des souvenirs");
+  indexButton.setAttribute("aria-controls","lmIndex");indexButton.setAttribute("aria-expanded","false");
+  indexButton.title="Index des souvenirs";
+  indexButton.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 3v18M11 8h6m-6 4h6m-6 4h4"/></svg>';
+  album.before(actions);actions.append(album,indexButton);
+  const ledger=node("section","lmIndex");ledger.id="lmIndex";ledger.hidden=true;
+  ledger.setAttribute("aria-labelledby","lmIndexTitle");
+  const back=node("button","lmIndexBack","← Retour à la carte");back.type="button";
+  const heading=node("h3","lmIndexTitle","Index des souvenirs");heading.id="lmIndexTitle";
+  const label=node("label","lmIndexLabel","Rechercher une visite");label.htmlFor="lmIndexSearch";
+  const search=node("input","lmIndexSearch");search.id="lmIndexSearch";search.type="search";search.placeholder="Pays, ville ou année";search.autocomplete="off";
+  const count=node("p","lmIndexCount");count.setAttribute("role","status");
+  const list=node("div","lmIndexList");
+  ledger.append(back,heading,label,search,count,list);scroll.append(ledger);
+  function renderIndex(){
+   if(!fits(session)||!indexOpen)return;
+   const groups=indexEntries(session.events,search.value);
+   const total=groups.reduce((n,g)=>n+g.entries.length,0);
+   count.textContent=total?fr.count(total,"visite"):"Aucun souvenir ne correspond.";
+   list.replaceChildren();
+   for(const group of groups){
+    const section=node("section","lmIndexYear");
+    const title=node("h4","",group.year);
+    const entries=node("ol","lmIndexEntries");
+    for(const {index,item} of group.entries){
+     const li=node("li",""),button=node("button","lmIndexEntry");
+     button.type="button";button.dataset.visitIndex=String(index);
+     if(index===session.index)button.setAttribute("aria-current","true");
+     const date=node("span","lmIndexDate",dates.short(item.date));
+     const description=node("span","lmIndexDescription");
+     description.append(node("strong","",item.name));
+     if(item.cities.length)description.append(node("small","",item.cities.join(", ")));
+     const detail=node("span","lmIndexDetail",item.stop?"Étape":item.visit===1?"Première visite":item.visit+"ᵉ visite");
+     description.append(detail);
+     const arrow=node("span","lmIndexArrow","›");arrow.setAttribute("aria-hidden","true");
+     button.append(date,description,arrow);li.append(button);entries.append(li);
+     button.onclick=()=>{if(!fits(session))return;leaveIndex(false);jump(index,false);album.focus({preventScroll:true})};
+    }
+    section.append(title,entries);list.append(section);
+   }
+  }
+  function enterIndex(){
+   if(!fits(session)||indexOpen)return;
+   stop();indexOpen=true;search.value="";
+   map.hidden=sheet.hidden=timeline.hidden=true;ledger.hidden=false;
+   scroll.classList.add("lmIndexMode");indexButton.setAttribute("aria-expanded","true");
+   renderIndex();scroll.scrollTop=0;back.focus({preventScroll:true});
+  }
+  function leaveIndex(focus=true){
+   indexOpen=false;ledger.hidden=true;map.hidden=sheet.hidden=false;
+   timeline.hidden=!session||session.events.length===1;
+   scroll.classList.remove("lmIndexMode");indexButton.setAttribute("aria-expanded","false");
+   list.replaceChildren();search.value="";count.textContent="";scroll.scrollTop=0;
+   if(focus&&fits(session)){paint(false);indexButton.focus({preventScroll:true})}
+  }
+  indexButton.onclick=enterIndex;back.onclick=()=>leaveIndex();search.oninput=renderIndex;
   function fits(s){return !!s&&s===session&&get()?.owner===s.owner&&dlg.open}
   function stop(){
    clearTimeout(timer);timer=0;
@@ -116,7 +193,7 @@
    play.setAttribute("aria-label",play.dataset.mode==="again"?"Relire depuis le début":"Lire le parcours");
   }
   function close(){
-   stop();session=null;gesture=null;
+   stop();leaveIndex(false);session=null;gesture=null;
    cancelAnimationFrame(resize);painter?.stop();painter=null;
    if(dlg.open)dlg.close();
    holder.replaceChildren();year.replaceChildren();stamp.replaceChildren();
@@ -130,7 +207,7 @@
   }
   function paint(animate=false){
    const s=session;
-   if(!fits(s)||!painter)return;
+   if(!fits(s)||!painter||indexOpen)return;
    const here=s.events[s.index],located=painter.has(here.code);
    painter.draw(s.events,s.index,s.whole||!located,animate&&!motion.matches);
    world.hidden=!located;
@@ -191,7 +268,7 @@
    year.parentElement.classList.toggle("lmFixed",year.disabled);
    const last=years[years.length-1];
    by("lmStart").textContent=years[0];by("lmEnd").textContent=last;
-   by("lmTimeline").hidden=events.length===1;
+   timeline.hidden=indexOpen||events.length===1;
    range.max=String(events.length-1);
   }
   function remember(s){
@@ -209,7 +286,7 @@
    launch.hidden=false;
    if(session){
     const saved=remember(session);
-    stop();fill(events,saved);show(false);
+    stop();fill(events,saved);show(false);if(indexOpen)renderIndex();
    }
   }
   function open(saved){
@@ -237,7 +314,7 @@
   launch.onclick=()=>open();
   by("lmClose").onclick=close;
   dlg.onclose=()=>{if(!dlg.open)close()};
-  dlg.oncancel=()=>stop();
+  dlg.oncancel=e=>{if(indexOpen){e.preventDefault();leaveIndex()}else stop()};
   prev.onclick=()=>jump(session.index-1);
   next.onclick=()=>jump(session.index+1);
   play.onclick=()=>session.running?stop():start();
@@ -255,7 +332,7 @@
    openTrip(saved.id,()=>open(saved));
   };
   dlg.onkeydown=e=>{
-   if(e.target===range||e.target===year||e.metaKey||e.ctrlKey||e.altKey||!session)return;
+   if(indexOpen||e.target===range||e.target===year||e.metaKey||e.ctrlKey||e.altKey||!session)return;
    if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
     e.preventDefault();jump(session.index+(e.key==="ArrowRight"?1:-1));
    }
@@ -287,7 +364,7 @@
   else root.addEventListener("resize",redraw);
   return {sync,reset};
  }
- const api=Object.freeze({journey,frame,init});
+ const api=Object.freeze({journey,frame,indexEntries,init});
  if(root)root.BEAM_LIVING_MAP=api;
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:undefined);

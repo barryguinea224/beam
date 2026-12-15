@@ -1,7 +1,7 @@
 "use strict";
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
-const {journey,frame}=require("../travel/living-map.js");
+const {journey,frame,indexEntries}=require("../travel/living-map.js");
 const coords=require("../travel/assets/world-centroids.json");
 const day="2026-06-20";
 const row=(id,country_code,entry_date,extra={})=>({id,country_code,entry_date,cities:[],...extra});
@@ -36,6 +36,12 @@ for(const point of Object.values(coords)){
   assert.ok(Math.abs(w/h-ratio)<.001);
  }
 }
+assert.deepEqual(indexEntries(events).map(g=>[g.year,g.entries.map(e=>e.index)]),[["2021",[0,1]],["2026",[2,3]]]);
+assert.deepEqual(indexEntries(events,"france 2026").flatMap(g=>g.entries.map(e=>e.index)),[2]);
+assert.deepEqual(indexEntries(events,"LONDRES").flatMap(g=>g.entries.map(e=>e.index)),[1]);
+assert.deepEqual(indexEntries(events,"  Guinee  ").flatMap(g=>g.entries.map(e=>e.index)),[3]);
+assert.deepEqual(indexEntries(events,"inexistant"),[]);
+assert.deepEqual(indexEntries([]),[]);
 const sw=fs.readFileSync("travel/sw.js","utf8");
 for(const f of ["living-map.js","living-map.css"]){
  assert.ok(sw.includes('"./'+f+'"'));
