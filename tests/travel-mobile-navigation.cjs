@@ -5,6 +5,7 @@ const fs=require("node:fs/promises");
 const {chromium}=require("playwright");
 const {serve,fictionalSupabase}=require("./travel-day-excursions-mobile.cjs");
 const {exerciseQuickTrip}=require("./helpers/quick-trip-mobile.cjs");
+const {exercisePassport,exerciseOfflinePassport}=require("./helpers/passport-mobile.cjs");
 async function exerciseFinder(page,width){
  const shot=label=>page.screenshot({path:"test-artifacts/mobile-navigation/"+label+"-"+width+".png"});
  const get=s=>page.locator(s),field=get("#finderQuery"),rows=get("#finderResults .finderRow");
@@ -130,6 +131,7 @@ async function main(){
     },expected,{timeout:8500});
     const nav=page.locator("#mobileTravelNav");
     await exerciseFinder(page,width);
+    await exercisePassport(page,width);
     if(width>=900){
      assert.equal(await nav.isVisible(),false);
      for(const sel of ["#mobileAllTrips","#mobileNavProfile","#mobileMemories","#mobileProfileBack"])assert.equal(await vis(sel),false);
@@ -269,6 +271,7 @@ async function main(){
       trips:[{...window.__excursionFixture.rows[0],note:null}],activities:[]
     }));
     assert.equal(await vis("#offlineBanner"),true);
+    await exerciseOfflinePassport(page);
     await page.locator("#mobileFindTrip").click();
     await page.locator("#finderQuery").fill("ParIs");
     await page.locator("#finderResults .finderRow").click();

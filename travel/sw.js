@@ -1,7 +1,7 @@
 // J'y étais PWA — PRIVATE BY DEFAULT.
 // Cache only audited public assets; the shell itself never contains private data.
 // Never cache Supabase, signed links, personal trips, photos or API responses.
-const CACHE_NAME = "beam-travel-shell-v1-20261215-jyetais-v98-mon-annee";
+const CACHE_NAME = "beam-travel-shell-v1-20261215-jyetais-v99-mon-passeport";
 const SCOPE_PATH = "/travel/";
 const PUBLIC_SHELL = [
   "./index.html", "./config.js", "./offline-bootstrap.js", "./pwa.js", "./offline-store.js", "./offline-readonly.css",
@@ -10,7 +10,7 @@ const PUBLIC_SHELL = [
   "./access.js", "./fr-accords.js", "./avatar.js", "./photo-utils.js", "./photo-upload.js", "./trip-detail.js", "./trip-album.js", "./trip-album.css", "./trip-share.js", "./trip-cinema.js", "./trip-film.js", "./trip-film-sound.js", "./trip-film-panel.js", "./trip-premium.css", "./visa-guide.js",
   "./countries.js", "./country-picker.js", "./factual-pdf.js", "./factual-pdf-file.js",
   "./journal-stats.js", "./dashboard-filters.js", "./dashboard-filters.css", "./home-simple.css", "./printable-journal.js", "./family-booklet.js", "./direct-book.js",
-  "./visual-cards.js", "./visual-cards.css", "./trip-list.js", "./remember.js", "./year-review.js", "./year-cinema.js", "./trip-list.css", "./photo-sheet.css",
+  "./visual-cards.js", "./visual-cards.css", "./trip-list.js", "./remember.js", "./year-review.js", "./year-cinema.js", "./passport-art.js", "./passport.js", "./passport.css", "./trip-list.css", "./photo-sheet.css",
   "./profile-cover.js", "./profile-cover-ui.js", "./profile-cover.css",
   "./flight-connections.js", "./flight-connections.css",
   "./continents.js", "./trip-slideshow.js", "./passport-home.css", "./carnet.css", "./vendor/supabase.umd.js",
