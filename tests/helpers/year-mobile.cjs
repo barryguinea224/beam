@@ -43,7 +43,7 @@ async function exerciseYear(page,dir,width){
  await page.waitForFunction(()=>document.querySelector(".memoryLead+.yearInvitation"));
  await page.evaluate(()=>scrollTo(0,0));await shot("carnet");
  // Change year before the first request returns. Do not let old pictures through.
- await page.evaluate(()=>__premiumFixture.holdMedia=new Promise(ok=>__premiumFixture.releaseYear=ok).then(()=>undefined));
+ await page.evaluate(()=>{__premiumFixture.holdMedia=new Promise(ok=>{__premiumFixture.releaseYear=ok})});
  await open();
  await el("filmYear").selectOption("2025");
  await page.evaluate(()=>__premiumFixture.releaseYear());
