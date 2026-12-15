@@ -56,12 +56,15 @@ async function exerciseMap(page,width){
  await click("lmClose");
  const fixtureUrl=await page.evaluate(()=>{
   const uid=user.id,id=trips.find(t=>t.country_code==="SN").id;
+  const de=trips.find(t=>t.country_code==="DE").id,ae=trips.find(t=>t.country_code==="AE").id;
   const url=new URL("/storage/v1/object/sign/media/fixture-first.webp?token=fake",C.supabaseUrl).href;
   window.__lifePhotoFixture={from:S.from,storageFrom:S.storage.from,paths:[]};
   const rows=[
    {id:"foreign",user_id:"someone-else",trip_id:id,storage_path:"other.webp"},
    {id:"favorite",user_id:uid,trip_id:id,storage_path:"favorite.webp",is_favorite:true},
-   {id:"cover",user_id:uid,trip_id:id,storage_path:"cover.webp"}
+   {id:"cover",user_id:uid,trip_id:id,storage_path:"cover.webp"},
+   {id:"de-photo",user_id:uid,trip_id:de,storage_path:"de.webp"},
+   {id:"ae-photo",user_id:uid,trip_id:ae,storage_path:"ae.webp"}
   ];
   trips.find(t=>t.id===id).cover_media_id="cover";
   const previous=window.__lifePhotoFixture;
@@ -70,7 +73,7 @@ async function exerciseMap(page,width){
    if(table!=="media")return q;
    const filters={};
    const query={select(){return query},eq(k,v){filters[k]=v;return query},order(){return query},
-    then(ok,fail){return Promise.resolve({data:filters.trip_id===id?rows:[],error:null}).then(ok,fail)}};
+    then(ok,fail){return Promise.resolve({data:[id,de,ae].includes(filters.trip_id)?rows:[],error:null}).then(ok,fail)}};
    return query;
   };
   S.storage.from=()=>({createSignedUrl:async path=>{previous.paths.push(path);return {data:{signedUrl:url},error:null}}});
@@ -81,10 +84,24 @@ async function exerciseMap(page,width){
  await el(".lmLifeWithPhoto img").waitFor({state:"visible",timeout:6000});
  assert.equal(await el(".lmLifeWithPhoto").count(),1);
  assert.ok(await el(".lmLifeMemory").first().locator("img").evaluate(img=>img.complete&&img.naturalWidth===900&&getComputedStyle(img).objectFit==="contain"));
- assert.deepEqual(await page.evaluate(()=>window.__lifePhotoFixture.paths),["cover.webp"]);
+ assert.deepEqual(await page.evaluate(()=>window.__lifePhotoFixture.paths.filter(p=>p==="cover.webp")),["cover.webp"]);
  assert.ok(await el("#livingMap .lmScroll").evaluate(e=>e.scrollWidth<=e.clientWidth+1));
  await shot("ma-vie-photo");
+ const horizons=el(".lmHorizons .lmLifeMemory");
+ assert.equal(await horizons.count(),3);
+ await horizons.nth(0).scrollIntoViewIfNeeded();
+ await horizons.nth(0).locator(".lmHorizonPhoto img").waitFor({state:"visible",timeout:6000});
+ await horizons.nth(1).scrollIntoViewIfNeeded();
+ await horizons.nth(1).locator(".lmHorizonPhoto img").waitFor({state:"visible",timeout:6000});
+ assert.equal(await horizons.nth(1).evaluate(b=>getComputedStyle(b).gridTemplateAreas),'"info plate"');
+ assert.ok(await horizons.nth(0).locator(".lmHorizonPhoto img").evaluate(img=>img.naturalWidth===900&&getComputedStyle(img).objectFit==="contain"));
+ await horizons.nth(2).scrollIntoViewIfNeeded();
+ assert.equal(await horizons.nth(2).locator(".lmHorizonPhoto").count(),0);
+ assert.deepEqual((await page.evaluate(()=>window.__lifePhotoFixture.paths)).sort(),["ae.webp","cover.webp","de.webp"]);
+ assert.ok(await el("#livingMap .lmScroll").evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+ await shot("horizons-photo");
  await click("lmClose");
+ assert.equal(await el(".lmHorizonPhoto img").count(),0);
  assert.equal(await el(".lmLifePhoto img").count(),0);
  await page.evaluate(()=>{
   S.from=window.__lifePhotoFixture.from;S.storage.from=window.__lifePhotoFixture.storageFrom;
