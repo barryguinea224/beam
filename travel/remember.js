@@ -139,7 +139,7 @@
  // chronological position. Keep loaded covers, intersection observers and links.
  function show(list,rows,today){
   if(!list)return;
-  const cells=new Map([...list.children].map(node=>[node.dataset.id,node]));
+  const cells=new Map([...list.children].filter(node=>node.dataset.id).map(node=>[node.dataset.id,node]));
   const state={day:today,dates:rows.filter(r=>cells.has(r.id)).map(({id,entry_date,exit_date,deleting})=>({id,entry_date,exit_date,deleting}))};
   feeds.set(list,state);
   const choicesToday=choices(state.dates,today);

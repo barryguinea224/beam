@@ -10,6 +10,8 @@
   const make=el("filmMake"),send=el("filmSend"),edit=el("filmEdit"),status=el("filmStatus");
   const grid=el("filmGrid"),words=el("filmWords"),done=el("filmDone");
   const style=el("filmStyle"),sound=el("filmSound"),expand=el("filmExpand"),whole=el("filmWhole");
+  const bar=el("filmYearBar"),year=el("filmYear"),help=el("filmHelp"),tripHelp=help.textContent;
+  const annual=()=>session?.annual;
   const reduced=()=>!!root.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   let track=null,playRequest=0;
   let session=null,renderer=null,position=0,raf=0,revision=0,job=null,file=null,fileUrl="";
@@ -44,7 +46,8 @@
   function lock(){
    const busy=!!job;
    play.disabled=time.disabled=expand.disabled=busy||!renderer;
-   edit.disabled=dates.disabled=style.disabled=busy;
+   edit.disabled=dates.disabled=style.disabled=busy||!!annual()?.loading;
+   year.disabled=busy;
    sound.disabled=busy||!Sound?.available;
    make.disabled=!renderer||(!busy&&!compatible());
    make.textContent=busy?"Annuler la création":"Créer le film";
@@ -70,9 +73,11 @@
    clearFile();lock();tick(0);
   }
   function editor(on){
-   el("filmWatch").hidden=el("shareFormats").hidden=on;
+   el("filmWatch").hidden=on;
+   el("shareFormats").hidden=on||!!annual();
+   bar.hidden=on||!annual();
    el("filmEditor").hidden=!on;
-   el("detailShareTitle").textContent=on?"Photos et textes":"Partager un souvenir";
+   el("detailShareTitle").textContent=on?"Photos et textes":annual()?"Mon année en voyages":"Partager un souvenir";
    if(!on){grid.replaceChildren();words.replaceChildren()}
    dialog.scrollTop=0;
   }
@@ -83,11 +88,31 @@
    images.clear();tell("");
   }
   function reset(){
+   if(annual()?.map)annual().map.bg.width=0;
    leave();session=null;order=[];lines=[];dates.checked=whole.checked=false;tab.hidden=true;
+   delete dialog.dataset.annual;
+   year.replaceChildren();year.onchange=null;el("filmStats").textContent="";bar.hidden=true;
+   help.textContent=tripHelp;el("filmDateLabel").textContent="Dates";
+   el("filmFrameChoice").hidden=edit.hidden=el("filmDateChoice").hidden=false;
+   el("shareFormats").hidden=false;el("detailShareTitle").textContent="Partager un souvenir";
+   canvas.setAttribute("aria-label","Aperçu du film vertical de 20 secondes");
    style.value=root.BEAM_TRIP_CINEMA?"cinema":"book";sound.value="none";
   }
   function configure(options){
-   reset();session=options;tab.hidden=options.count<2;
+   reset();session=options;
+   if(annual()){
+    const info=annual();
+    dialog.dataset.annual="";bar.hidden=false;
+    for(const y of info.years)year.add(new Option(y,y,false,y===info.year));
+    year.onchange=()=>{if(valid()&&!job)info.change(year.value)};
+    el("filmStats").textContent=info.line;
+    canvas.setAttribute("aria-label","Mon année "+info.year+" en voyages · "+info.line+" · 20 secondes");
+    el("filmDateLabel").textContent="Mois";
+    el("filmFrameChoice").hidden=true;
+    help.textContent="Jusqu’à 6 photos, dans l’ordre des voyages. Retirez toutes les photos pour un film de cachets.";
+    return;
+   }
+   tab.hidden=options.count<2;
    order=Film.selection(options.count);
   }
   function image(index){
@@ -109,7 +134,8 @@
   function ready(){
    const format=Film.formats(canvas,audible())[0];
    if(format){
-    tell(order.length+" photos · 20 s · "+(format.startsWith("video/mp4")?"MP4":"WebM"));
+    const label=order.length?order.length+(order.length===1?" photo":" photos"):"Sans photos";
+    tell((annual()?.partial?"Sélection incomplète · ":"")+label+" · 20 s · "+(format.startsWith("video/mp4")?"MP4":"WebM"));
    }else if(audible()&&Film.formats(canvas).length){
     tell("Pour exporter, choisissez « Sans son ».");
    }else tell("Aperçu uniquement sur ce navigateur.");
@@ -120,11 +146,27 @@
    const ticket=revision;
    tell("Préparation de l’aperçu…");
    try{
-    const photos=await Promise.all(order.map(image));
+    if(annual()?.loading){
+     const data=await session.prepare();
+     if(!active(ticket))return;
+     session.count=data.places.length;
+     Object.assign(annual(),{loading:false,places:data.places,map:data.map,partial:data.partial});
+     order=data.order;edit.hidden=el("filmDateChoice").hidden=!session.count;
+    }
+    const decoded=await Promise.all(order.map(i=>annual()?image(i).catch(()=>null):image(i)));
     if(!active(ticket))return;
-    const {country,cities,dates:period}=session.fields;
-    renderer=Film.painter(canvas,{photos,lines:order.map(i=>lines[i]||""),place:cities||country,
-     country,dates:period,showDates:dates.checked,style:style.value,whole:whole.checked,still:reduced()},()=>document.createElement("canvas"));
+    if(annual()&&decoded.includes(null)){
+     annual().partial=true;order=order.filter((_,i)=>decoded[i]);
+    }
+    const film={photos:decoded.filter(Boolean),lines:order.map(i=>lines[i]||""),showDates:dates.checked,
+     style:style.value,whole:whole.checked,still:reduced()};
+    if(annual()){
+     const {year,stats,codes,map,places}=annual();
+     renderer=root.BEAM_YEAR_CINEMA.painter(canvas,{...film,year,stats,codes,map,places:order.map(i=>places[i])});
+    }else{
+     const {country,cities,dates:period}=session.fields;
+     renderer=Film.painter(canvas,{...film,place:cities||country,country,dates:period},()=>document.createElement("canvas"));
+    }
     tick(at);renderer.paint(position);lock();ready();
     if(autoPlay&&!document.hidden)play.click();
    }catch{
@@ -133,7 +175,7 @@
    }
   }
   function open(autoPlay=false){
-   if(!session||tab.hidden||!panel.hidden)return;
+   if(!session||(tab.hidden&&!annual())||!panel.hidden)return;
    dialog.dataset.film="";panel.hidden=false;tab.setAttribute("aria-pressed","true");
    void preview(autoPlay);
   }
@@ -192,7 +234,7 @@
   }
   function renderOrder(){
    const n=order.length;
-   done.disabled=n<2;
+   done.disabled=!annual()&&n<2;
    el("filmCount").textContent=n+" / 6 "+(n>1?"photos":"photo");
    el("filmClear").disabled=!n;
    Array.from(grid.children).forEach((button,index)=>{
@@ -208,7 +250,8 @@
     number.textContent=String(i+1);label.append(number);
     const input=document.createElement("input");input.type="text";input.autocomplete="off";
     input.maxLength=76;input.setAttribute("aria-label",(i?"Phrase":"Titre")+" pour la photo "+(i+1));
-    input.placeholder=i?"Une phrase…":"Titre · "+(session.fields.cities||session.fields.country);
+    input.placeholder=annual()?(annual().places[index].city||"Une phrase…"):
+     i?"Une phrase…":"Titre · "+(session.fields.cities||session.fields.country);
     input.value=lines[index]||"";
     input.onfocus=()=>input.scrollIntoView({block:"nearest"});
     input.oninput=()=>{if(valid())lines[index]=input.value};
@@ -226,6 +269,7 @@
      if(!valid())return;
      if(order.includes(i))order=order.filter(j=>j!==i);
      else if(order.length<Film.MAX)order.push(i);
+     if(annual())order.sort((a,b)=>a-b);
      renderOrder();
     };
    }
@@ -233,7 +277,7 @@
   };
   el("filmClear").onclick=()=>{order=[];renderOrder()};
   done.onclick=()=>{
-   if(order.length<2||!valid())return;
+   if((!annual()&&order.length<2)||!valid())return;
    // Do not retain any unselected decoded photos outside the editor.
    for(const i of images.keys())if(!order.includes(i))images.delete(i);
    void preview();edit.focus({preventScroll:true});
@@ -260,7 +304,8 @@
      tell(seconds?"Gardez l’écran ouvert · "+seconds+" s":"Finalisation…");
     }});
     if(!active(ticket))return;
-    fileUrl=URL.createObjectURL(result);file=result;
+    file=annual()?new File([result],"jyetais-"+annual().year+"."+result.name.split(".").pop(),{type:result.type}):result;
+    fileUrl=URL.createObjectURL(file);
     try{send.hidden=!(navigator.share&&navigator.canShare?.({files:[file]}))}catch{send.hidden=true}
     make.hidden=true;el("filmExport").hidden=false;
     tell("Film prêt · "+file.name.split(".").pop().toUpperCase()+" · 20 s");
