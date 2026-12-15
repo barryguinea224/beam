@@ -159,10 +159,16 @@ async function checkYears(page,shot){
  assert.equal(await page.locator(".completedTripsList .journeyTrip").count(),7);
  assert.equal(await page.locator(".memoryWide").count(),2);
  await years.first().selectOption("2023");
+ // Wait for the native select and sticky header to settle; keep both assertions.
+ await page.waitForFunction(()=>{
+  const el=document.querySelectorAll(".memoryYear select")[2],brand=document.querySelector("#mobileHomeBrand");
+  return el&&el===document.activeElement&&el.getBoundingClientRect().top>=brand.getBoundingClientRect().bottom;
+ },null,{timeout:2500});
  assert.ok(await years.nth(2).evaluate(el=>el===document.activeElement&&
   el.getBoundingClientRect().top>=document.querySelector("#mobileHomeBrand").getBoundingClientRect().bottom));
  assert.equal(await years.first().inputValue(),"2026");
  await years.nth(2).selectOption("2025");
+ await page.waitForFunction(()=>document.querySelector(".memoryLead .tripOpen")===document.activeElement,null,{timeout:2500});
  assert.ok(await page.locator(".memoryLead .tripOpen").evaluate(el=>el===document.activeElement));
  await years.first().selectOption("2024");
  await page.waitForFunction(()=>[...document.querySelectorAll(".memoryWide .journeyBackdrop")].some(im=>im.dataset.isPrivate==="true"&&im.naturalWidth),null,{timeout:5000});
