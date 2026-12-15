@@ -38,6 +38,27 @@
   }
   return [...groups].map(([year,entries])=>({year,entries}));
  }
+ // The biography uses recorded visits, never guesses about a person's life.
+ function lifeChapters(events){
+  if(!events.length)return null;
+  const places=new Map(),continents=new Map(),years=new Map(),trips=new Set();
+  for(const [index,item] of events.entries()){
+   const ref={index,item};
+   trips.add(item.id);
+   if(!places.has(item.code))places.set(item.code,[]);
+   places.get(item.code).push(ref);
+   const region=regions.BY_CODE[item.code];
+   if(region&&!continents.has(region))continents.set(region,ref);
+   if(!years.has(item.year))years.set(item.year,{year:item.year,entries:[],trips:new Set(),countries:new Set()});
+   const y=years.get(item.year);y.entries.push(ref);y.trips.add(item.id);y.countries.add(item.code);
+  }
+  return {
+   first:{index:0,item:events[0]},last:{index:events.length-1,item:events[events.length-1]},
+   trips:trips.size,countries:places.size,visits:events.length,continents:[...continents].map(([name,ref])=>({name,...ref})),
+   returns:[...places.values()].filter(p=>p.length>1).map(p=>({first:p[0],last:p[p.length-1],visits:p.length})),
+   years:[...years.values()].map(y=>({year:y.year,trips:y.trips.size,countries:y.countries.size,visits:y.entries.length,first:y.entries[0]}))
+  };
+ }
  const clamp=(x,min,max)=>Math.min(max,Math.max(x,min));
  function frame(point,ratio,box){
   if(!point||!Number.isFinite(ratio)||ratio<=0)return WORLD.slice();
@@ -119,7 +140,7 @@
   const motion=root.matchMedia("(prefers-reduced-motion: reduce)");
   const year=by("lmYear"),range=by("lmSeek"),play=by("lmPlay"),world=by("lmWorld");
   const prev=by("lmPrev"),next=by("lmNext"),album=by("lmAlbum"),stamp=by("lmStamp");
-  let session=null,painter=null,timer=0,resize=0,gesture=null,indexOpen=false;
+  let session=null,painter=null,timer=0,resize=0,gesture=null,indexOpen=false,storyOpen=false;
   const scroll=dlg.querySelector(".lmScroll"),map=dlg.querySelector(".lmMap"),sheet=dlg.querySelector(".lmSheet"),timeline=by("lmTimeline");
   const node=(tag,cls,txt)=>{
    const el=document.createElement(tag);
@@ -142,8 +163,90 @@
   const count=node("p","lmIndexCount");count.setAttribute("role","status");
   const list=node("div","lmIndexList");
   ledger.append(back,heading,label,search,count,list);scroll.append(ledger);
+  const storyLaunch=node("button","lmStoryLaunch");storyLaunch.id="lmStoryOpen";storyLaunch.type="button";storyLaunch.hidden=true;
+  storyLaunch.setAttribute("aria-haspopup","dialog");storyLaunch.setAttribute("aria-controls","livingMap");
+  storyLaunch.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M16 7C12 4 6 4 3 6v21c4-2 9-2 13 1 4-3 9-3 13-1V6c-3-2-9-2-13 1ZM16 7v21M7 11l5 1m-5 4 5 1m8-5 5-1m-5 6 5-1"/></svg><span><strong>Ma vie en voyages</strong><small>Feuilleter mon histoire</small></span><span aria-hidden="true" class="lmStoryChevron">›</span>';
+  launch.after(storyLaunch);
+  const storyLink=node("button","lmStoryLink","Feuilleter ma vie en voyages ›");storyLink.type="button";ledger.insertBefore(storyLink,label);
+  const story=node("section","lmStory");story.id="lmStory";story.hidden=true;
+  story.setAttribute("aria-labelledby","lmStoryTitle");
+  const storyBack=node("button","lmIndexBack","← Retour à la carte");storyBack.type="button";
+  const storyContent=node("div","lmStoryContent");story.append(storyBack,storyContent);scroll.append(story);
+  function renderStory(){
+   if(!fits(session)||!storyOpen)return;
+   const data=lifeChapters(session.events);
+   if(!data)return;
+   storyContent.replaceChildren();
+   const cover=node("header","lmLifeCover");
+   const title=node("h3","lmLifeTitle","Ma vie en voyages");title.id="lmStoryTitle";
+   const span=data.first.item.year===data.last.item.year?data.first.item.year:data.first.item.year+" — "+data.last.item.year;
+   cover.append(node("p","lmLifeKicker","J’Y ÉTAIS · MON HISTOIRE"),title,node("p","lmLifePeriod",span));
+   const stats=node("div","lmLifeStats");
+   for(const [value,name] of [[data.trips,fr.word(data.trips,"voyage")],[data.countries,"pays"],[data.continents.length,fr.word(data.continents.length,"continent")]]){
+    const stat=node("div","");stat.append(node("strong","",String(value)),node("span","",name));stats.append(stat);
+   }
+   cover.append(stats);storyContent.append(cover);
+   let chapterNumber=0;
+   function chapter(title,subtitle){
+    const section=node("section","lmLifeChapter");
+    section.append(node("p","lmLifeChapterNo","CHAPITRE "+String(++chapterNumber).padStart(2,"0")),node("h4","",title),node("p","lmLifeSubtitle",subtitle));
+    storyContent.append(section);return section;
+   }
+   function memory(ref,subtitle=""){
+    const item=ref.item,button=node("button","lmLifeMemory");button.type="button";
+    const seal=node("span","lmLifeSeal");seal.setAttribute("aria-hidden","true");
+    const mark=art.design(item.code,item.date);if(mark){seal.innerHTML=mark.svg;seal.style.setProperty("--lm-life-tilt",mark.tilt+"deg")}
+    const info=node("span","lmLifeInfo");
+    if(subtitle)info.append(node("small","lmLifeMeta",subtitle));
+    info.append(node("strong","",item.name),node("small","",dates.short(item.date)));
+    if(item.cities.length)info.append(node("small","",item.cities.join(", ")));
+    info.append(node("span","lmLifeRead","Ouvrir le souvenir ›"));
+    button.append(seal,info);
+    button.onclick=()=>{
+     if(!fits(session)||!storyOpen)return;
+     const saved={...remember(session),id:item.id,code:item.code,index:ref.index,storyY:scroll.scrollTop};
+     close();openTrip(item.id,()=>open(saved,true));
+    };
+    return button;
+   }
+   const first=chapter("Mes premiers pas","Le premier voyage inscrit dans mon carnet.");
+   first.append(memory(data.first));
+   if(data.continents.length>1){
+    const horizons=chapter("De nouveaux horizons","Mes premières visites sur de nouveaux continents.");
+    for(const ref of data.continents.slice(1))horizons.append(memory(ref,ref.name));
+   }
+   if(data.returns.length){
+    const returns=chapter("Les lieux où je suis retourné","Les pays visités lors de plusieurs voyages enregistrés.");
+    for(const ref of data.returns)returns.append(memory(ref.last,fr.count(ref.visits,"visite")+" · dernière visite"));
+   }
+   const years=chapter("Au fil des années","Les années de départ de mes visites enregistrées.");
+   const yearList=node("div","lmLifeYears");
+   for(const entry of data.years){
+    const button=node("button","lmLifeYear");button.type="button";
+    const info=node("span","");info.append(node("strong","",entry.year),node("small","",fr.count(entry.trips,"voyage")+" · "+entry.countries+" pays"));
+    button.append(info,node("span","lmLifeYearArrow","›"));
+    button.onclick=()=>{
+     if(!fits(session)||!storyOpen)return;
+     leaveIndex(false);enterIndex();search.value=entry.year;renderIndex();search.focus({preventScroll:true});
+    };
+    yearList.append(button);
+   }
+   years.append(yearList);
+   const end=chapter("L’histoire continue…","Chaque nouveau voyage ajoute une page à mon histoire.");
+   if(data.last.index!==data.first.index)end.append(memory(data.last,"Dernier souvenir enregistré"));
+   end.append(node("p","lmLifeSignature","J’y étais"));
+  }
+  function enterStory(){
+   if(!fits(session)||storyOpen)return;
+   stop();indexOpen=true;storyOpen=true;ledger.hidden=true;story.hidden=false;
+   list.replaceChildren();search.value="";count.textContent="";
+   map.hidden=sheet.hidden=timeline.hidden=true;
+   scroll.classList.add("lmIndexMode");by("lmTitle").textContent="Ma vie en voyages";
+   renderStory();scroll.scrollTop=0;storyBack.focus({preventScroll:true});
+  }
+  storyLaunch.onclick=()=>open(null,true);storyLink.onclick=enterStory;storyBack.onclick=()=>leaveIndex();
   function renderIndex(){
-   if(!fits(session)||!indexOpen)return;
+   if(!fits(session)||!indexOpen||storyOpen)return;
    const groups=indexEntries(session.events,search.value);
    const total=groups.reduce((n,g)=>n+g.entries.length,0);
    count.textContent=total?fr.count(total,"visite"):"Aucun souvenir ne correspond.";
@@ -177,7 +280,8 @@
    renderIndex();scroll.scrollTop=0;back.focus({preventScroll:true});
   }
   function leaveIndex(focus=true){
-   indexOpen=false;ledger.hidden=true;map.hidden=sheet.hidden=false;
+   indexOpen=false;storyOpen=false;ledger.hidden=story.hidden=true;storyContent.replaceChildren();
+   by("lmTitle").textContent="Ma carte vivante";map.hidden=sheet.hidden=false;
    timeline.hidden=!session||session.events.length===1;
    scroll.classList.remove("lmIndexMode");indexButton.setAttribute("aria-expanded","false");
    list.replaceChildren();search.value="";count.textContent="";scroll.scrollTop=0;
@@ -203,7 +307,7 @@
    world.setAttribute("aria-pressed","false");
   }
   function reset(){
-   close();launch.hidden=true;by("lmPeriod").textContent="";
+   close();launch.hidden=storyLaunch.hidden=true;by("lmPeriod").textContent="";
   }
   function paint(animate=false){
    const s=session;
@@ -283,13 +387,13 @@
    if(!events.length){reset();return}
    const from=events[0].year,last=events[events.length-1];
    by("lmPeriod").textContent=(from===last.year?from:from+" – "+last.year)+" · "+last.countries+" pays";
-   launch.hidden=false;
+   launch.hidden=storyLaunch.hidden=false;
    if(session){
     const saved=remember(session);
-    stop();fill(events,saved);show(false);if(indexOpen)renderIndex();
+    stop();fill(events,saved);show(false);if(storyOpen)renderStory();else if(indexOpen)renderIndex();
    }
   }
-  function open(saved){
+  function open(saved,asStory=false){
    const data=get();
    if(!data||saved&&data.owner!==saved.owner||dlg.open)return;
    const events=journey(data);
@@ -309,7 +413,8 @@
    }).catch(()=>{
     if(fits(s))by("lmMessage").textContent="Fond de carte indisponible. Les souvenirs restent accessibles.";
    });
-   if(!saved&&!motion.matches)start();
+   if(asStory){enterStory();if(saved?.storyY)scroll.scrollTop=saved.storyY}
+   else if(!saved&&!motion.matches)start();
   }
   launch.onclick=()=>open();
   by("lmClose").onclick=close;
@@ -364,7 +469,7 @@
   else root.addEventListener("resize",redraw);
   return {sync,reset};
  }
- const api=Object.freeze({journey,frame,indexEntries,init});
+ const api=Object.freeze({journey,frame,indexEntries,lifeChapters,init});
  if(root)root.BEAM_LIVING_MAP=api;
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:undefined);
