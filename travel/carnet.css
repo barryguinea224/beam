@@ -1072,7 +1072,7 @@ html:has(#tripFinder[open]){overflow:hidden}
 #trips .memoryLead+.yearInvitation{margin-top:-6px}
 #trips .completedTripsList+.yearInvitation{margin-top:20px}
 #trips .yearInvitation+.memoryYear{margin-top:-16px!important}
-#detailShareDialog[data-annual]{
+#detailShareDialog[data-annual]:not([data-theater]){
  background:var(--jy-paper,#fbfaf6);color:#123f35;
  & header{margin:0}
  & h2{font:400 clamp(20px,5.9vw,26px)/1.15 var(--jy-display);letter-spacing:-.025em}
@@ -1096,6 +1096,7 @@ html:has(#tripFinder[open]){overflow:hidden}
  background:#092721;margin-top:9px;height:clamp(145px,min(55dvh,94dvh - 353px),522px);
 }
 #detailShareDialog[data-theater] #filmYearBar{display:none}
+#detailShareDialog[data-annual][data-theater] .filmControls{background:#061411}
 @media(max-width:359px){
  #detailShareDialog[data-annual] #filmStats{font-size:12px}
  #trips .yearInvitation{gap:9px}

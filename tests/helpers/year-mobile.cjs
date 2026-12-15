@@ -22,6 +22,7 @@ async function exerciseYear(page,dir,width){
   trips=[trip(1,"GN","Kassa","2026-01-11"),trip(2,"SN","Dakar","2026-03-05"),
    trip(3,"GN","Îles de Loos","2026-05-14"),trip(4,"MA","Rabat","2026-09-20"),
    trip(5,"GN","Conakry","2026-10-01"),trip(6,"FR","Paris","2025-12-15")];
+  trips[2].title="Les pieds dans le sable";
   const photo=mock.photos[0];
   mock.photos.splice(0,mock.photos.length,...Array.from({length:6},(_,i)=>({...photo,id:"p"+i,
    trip_id:trips[i-i%2].id,user_id:user.id,storage_path:"fictional/trip/cine-"+(i+1)+".webp",
@@ -41,7 +42,11 @@ async function exerciseYear(page,dir,width){
  await page.waitForFunction(()=>document.querySelector(".memoryNext"));
  await page.locator(".memoryNext").click();
  await page.waitForFunction(()=>document.querySelector(".memoryLead+.yearInvitation"));
- await page.evaluate(()=>scrollTo(0,0));await shot("carnet");
+ await page.waitForFunction(()=>document.querySelector('.memoryLead img[data-is-private="true"]')?.naturalWidth>0,null,{timeout:6000});
+ await page.locator(".yearInvitation").evaluate(e=>e.scrollIntoView({block:"center"}));
+ await page.waitForFunction(()=>document.querySelector(".yearInvitation").getBoundingClientRect().bottom<innerHeight-80);
+ assert.ok(await page.locator(".yearInvitation").evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+ await shot("carnet");
  // Change year before the first request returns. Do not let old pictures through.
  await page.evaluate(()=>{__premiumFixture.holdMedia=new Promise(ok=>{__premiumFixture.releaseYear=ok})});
  await open();
@@ -63,7 +68,9 @@ async function exerciseYear(page,dir,width){
  const first=await trace();await move(5900);
  assert.notEqual(await trace(),first);
  assert.ok(await page.evaluate(()=>window.annualText.has("D’un pays à l’autre")));
+ assert.ok(await page.evaluate(()=>window.annualText.has("Maroc")),"show final country at arrival");
  await shot("carte");await click("filmExpand");await shot("grand");
+ assert.equal(await page.locator("#filmWatch .filmControls").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(6, 20, 17)");
  await click("filmExpand");await click("filmEdit");
  assert.equal(await page.locator("#filmGrid button").count(),6);
  await click("filmClear");
@@ -78,7 +85,7 @@ async function exerciseYear(page,dir,width){
  await move(19400);await shot("fin");
  const words=await page.evaluate(()=>[...annualText].join(" "));
  assert.match(words,/En 2026,/);assert.match(words,/j’y étais\./);assert.match(words,/Le temps d’une marée/);
- assert.doesNotMatch(words,/NEVER_DRAW|SYNTHETIC|fictional|PRIVATE|@|janvier|octobre/i);
+ assert.doesNotMatch(words,/NEVER_DRAW|SYNTHETIC|fictional|PRIVATE|Les pieds dans le sable|@|janvier|octobre/i);
  if(width===390){
   await click("filmDates");await wait();await move(7400);
   assert.ok(await page.evaluate(()=>window.annualText.has("JANVIER 2026")));

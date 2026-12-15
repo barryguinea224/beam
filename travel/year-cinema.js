@@ -87,7 +87,10 @@
  function drawRoute(g,map,p,still){
   const {points,bg}=map;
   g.save();g.translate(0,270);g.drawImage(bg,0,0);g.lineCap="round";
-  const t=(still?1:clamp((p-.045)/.81))*(points.length-1);
+  // Rest briefly at each country. Switch the caption when the next point
+  // is closer and let the last name linger before the first photograph.
+  const beat=(still?1:clamp((p-.09)/.69))*(points.length-1);
+  const t=Math.floor(beat)+ease((beat%1)/.8);
   const last=Math.floor(t);let head=points[0];
   for(let i=1;i<=Math.ceil(t);i++){
    const a=points[i-1],b=points[i],q=clamp(t-i+1);
@@ -103,7 +106,7 @@
   }
   g.beginPath();g.arc(head.x,head.y,still?17:16+10*(Math.sin(p*5*Math.PI)**2),0,Math.PI*2);
   g.lineWidth=3;g.strokeStyle="#b26624";g.stroke();g.restore();
-  return points[last].code;
+  return points[Math.round(t)].code;
  }
  // Always show the whole original, with matte borders for very wide or tall prints.
  function photo(g,img,y,height,wide,progress){
@@ -150,7 +153,7 @@
      code=codes[Math.min(codes.length-1,Math.floor(p*codes.length))];
      stamp(g,360,602,215,accent,code,impact);
     }
-    print(g,Names[code],360,1041,72,ink);ornament(g,1117,accent);
+    print(g,codes.length>6?stats.countries+" pays":Names[code],360,1041,72,ink);ornament(g,1117,accent);
    }else if(isPage){
     const spot=scenes[printIndex],pic=photos[printIndex],line=film.lines[printIndex];
     const heading=film.showDates&&spot.month?months[spot.month-1]+" "+year:year;
@@ -159,15 +162,16 @@
     else stamp(g,360,497,238,tint,spot.code,impact);
     const title=line||spot.city||Names[spot.code];
     const trimmed=Array.from(title);
-    if(trimmed.length>30){
+    g.font="italic 58px Georgia,serif";
+    if(g.measureText(title).width>466){
      const mid=Math.floor(trimmed.length/2);
      const split=trimmed.findIndex((ch,i)=>i>=mid-5&&i<=mid+5&&ch===" ");
      const at=split<0?mid:split;
-     print(g,trimmed.slice(0,at).join(""),301,984,52,text,"italic",490);
-     print(g,trimmed.slice(at).join("").trim(),301,1040,52,text,"italic",490);
-    }else print(g,title,301,1010,72,text,"italic",490);
-    if(title!==Names[spot.code])print(g,Names[spot.code],301,1095,30,tint,"sans",472,2);
-    if(pic)stamp(g,607,1012,72,tint,spot.code,impact);
+     print(g,trimmed.slice(0,at).join(""),286,976,53,text,"italic",466);
+     print(g,trimmed.slice(at).join("").trim(),286,1034,53,text,"italic",466);
+    }else print(g,title,286,1010,72,text,"italic",466);
+    if(title!==Names[spot.code])print(g,Names[spot.code],286,1095,30,tint,"sans",466,2);
+    if(pic)stamp(g,609,1012,68,tint,spot.code,impact);
     else star(g,606,993,31,tint);
     const w=490/scenes.length;
     for(let i=0;i<scenes.length;i++){
