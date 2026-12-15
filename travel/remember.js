@@ -86,8 +86,25 @@
     const target=targets.get(picker.value);
     picker.value=year;
     if(!target)return;
-    target.focus({preventScroll:true});
-    target.scrollIntoView({block:"start"});
+    // Measure the actual sticky header rather than a fixed margin.
+    const brand=doc.getElementById("mobileHomeBrand"),win=doc.defaultView;
+    const navigate=()=>{
+     if(!target.isConnected)return;
+     if(brand&&brand.getClientRects().length&&win.getComputedStyle(brand).position==="sticky"){
+      const top=parseFloat(win.getComputedStyle(brand).top)||0;
+      const margin=parseFloat(win.getComputedStyle(target).scrollMarginTop)||0;
+      target.style.scrollMarginTop=Math.ceil(Math.max(margin,brand.getBoundingClientRect().height+top+8))+"px";
+     }
+     target.scrollIntoView({block:"start",inline:"nearest",behavior:"instant"});
+     target.focus({preventScroll:true});
+    };
+    navigate();
+    // Recheck after the native select closes, without stealing focus.
+    win.requestAnimationFrame(()=>{
+     if(!target.isConnected||![target,picker,doc.body].includes(doc.activeElement))return;
+     const hidden=brand&&brand.getClientRects().length&&target.getBoundingClientRect().top<brand.getBoundingClientRect().bottom;
+     if(doc.activeElement!==target||hidden)navigate();
+    });
    };
    targets.set(year,picker);
    heading.append(picker);
