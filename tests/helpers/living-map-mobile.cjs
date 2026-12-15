@@ -1,0 +1,116 @@
+"use strict";
+const assert=require("node:assert/strict");
+function fictionalVisits(){
+ window.__beforeLivingMap=trips;
+ const rows=[
+  ["SN","Dakar","2014-02-19"],["DE","Berlin","2018-04-08"],["GB","Londres","2019-08-02"],
+  ["AE","Dubaï","2021-05-11"],["US","New York","2023-05-05"],["CA","Montréal","2024-08-18"],
+  ["JP","Kyoto","2025-10-03"],["GN","Île de Kassa","2026-06-14"],["GN","Kindia","2026-10-03"],
+  ["IT","Rome","2027-03-14"]
+ ];
+ trips=rows.map(([country_code,city,entry_date],i)=>({...trips[0],id:"00000000-5777-4111-8777-00000000000"+i,
+  title:"",country_code,cities:[city],entry_date,exit_date:i===1?"2018-04-16":entry_date,
+  duration_days:i===1?9:1,is_domestic:country_code==="GN",note:null,
+  stops:i===1?[{country_code:"FR",entry_date:"2018-04-11",exit_date:"2018-04-12",cities:["Paris"]}]:[]}));
+ render();
+}
+async function exerciseMap(page,width){
+ const el=s=>page.locator(s);
+ const click=id=>el("#"+id).click({timeout:5500});
+ const shot=label=>page.screenshot({path:"test-artifacts/mobile-navigation/vivante-"+label+"-"+width+".png",animations:"disabled"});
+ const storage=()=>page.evaluate(()=>[location.href,JSON.stringify(localStorage),JSON.stringify(sessionStorage)]);
+ const original=await storage();
+ await page.evaluate(fictionalVisits);
+ if(width<900)await click('mobileTravelNav [data-mobile-view="map"]');
+ await el("#map svg").waitFor({state:"visible",timeout:6000});
+ if(width===390){
+  await page.setViewportSize({width:389,height:739});
+  await click("mapPassport");await shot("six");
+  const two=await el("#stampGrid button:nth-child(5) span").boundingBox(),one=await el("#stampGrid button:nth-child(6) span").boundingBox();
+  assert.ok(Math.abs(two.y-one.y)<1,"Long country names align with their neighbours");
+  await click("stampNext");await shot("trois");await click("stampClose");
+  await page.setViewportSize({width:390,height:800});
+ }
+ await el("#lmOpen").scrollIntoViewIfNeeded();
+ await shot("carte");
+ assert.equal(await el("#lmPeriod").innerText(),"2014 – 2026 · 9 pays");
+ await page.emulateMedia({reducedMotion:"reduce"});
+ await click("lmOpen");
+ await el("#lmDrawing [data-spot=SN]").waitFor({timeout:5000});
+ await shot("dakar");
+ assert.equal(await el("#lmPlay").getAttribute("data-mode"),"start");
+ assert.equal(await el("#lmCount").innerText(),"1 sur 10");
+ assert.equal(await el("#lmName").innerText(),"Sénégal");
+ assert.equal(await el("#lmDrawing [data-land=IT].lmPast").count(),0);
+ assert.equal(await el("#lmYear option[value='2027']").count(),0);
+ assert.equal(await el("#lmDrawing [id]").count(),0);
+ await el("#lmYear").selectOption("2018");
+ assert.equal(await el("#lmName").innerText(),"Allemagne");
+ await click("lmNext");
+ assert.equal(await el("#lmCities").innerText(),"Paris");
+ assert.equal(await el("#lmPlace").innerText(),"Étape");
+ assert.equal(await el("#lmDrawing .lmPast").count(),3);
+ await shot("paris");
+ await click("lmAlbum");
+ assert.ok(await el("#tripDetailModal").isVisible());
+ assert.equal(await el("#detailCountryTitle").innerText(),"Berlin");
+ await click("detailClose");
+ assert.equal(await el("#lmCities").innerText(),"Paris");
+ assert.equal(await el("#lmCount").innerText(),"3 sur 10");
+ assert.equal(await el("#lmPlay").getAttribute("data-mode"),"start");
+ await el("#lmDrawing [data-spot=FR]").waitFor({timeout:4000});
+ await page.keyboard.press("ArrowRight");
+ assert.equal(await el("#lmCities").innerText(),"Londres");
+ await el("#lmSeek").press("End");
+ await shot("retour");
+ assert.equal(await el("#lmCount").innerText(),"10 sur 10");
+ assert.equal(await el("#lmPlace").innerText(),"2ᵉ visite");
+ assert.equal(await el("#lmStats").innerText(),"9 pays · 4 continents");
+ assert.equal(await el("#lmPlay").getAttribute("data-mode"),"again");
+ await click("lmWorld");
+ assert.equal(await el("#lmDrawing svg").getAttribute("viewBox"),"0 0 1000 445");
+ await shot("monde");
+ assert.ok(await el("#livingMap .lmScroll").evaluate(b=>b.scrollWidth<=b.clientWidth+1));
+ await click("lmPlay");
+ assert.equal(await el("#lmCount").innerText(),"1 sur 10");
+ assert.equal(await el("#lmPlay").getAttribute("data-mode"),"pause");
+ await click("lmPlay");
+ await page.keyboard.press("Escape");
+ await page.waitForFunction(()=>!document.querySelector("#livingMap").open&&!document.querySelector("#lmName").textContent,null,{timeout:3500});
+ assert.equal(await el("#lmDrawing svg").count(),0);
+ await page.emulateMedia({reducedMotion:"no-preference"});
+ if(width===390){
+  await click("lmOpen");
+  await page.waitForFunction(()=>document.querySelector("#lmCount").textContent==="2 sur 10",null,{timeout:6600});
+  await click("lmPlay");
+  assert.equal(await el("#lmPlay").getAttribute("data-mode"),"start");
+  await click("lmClose");
+ }
+ if(width===320){
+  await page.setViewportSize({width,height:568});
+  await click("lmOpen");await el("#lmYear").selectOption("2021");await shot("compact");
+  await page.evaluate(()=>{trips=[];render()});
+  assert.equal(await el("#lmOpen").isVisible(),false);
+  assert.equal(await el("#lmName").textContent(),"");
+  assert.equal(await el("#livingMap").isVisible(),false);
+  await page.setViewportSize({width,height:800});
+ }
+ await page.evaluate(()=>{
+  trips=window.__beforeLivingMap;delete window.__beforeLivingMap;
+  showMobileTravelView("home",false);render();window.scrollTo(0,0);
+ });
+ assert.deepEqual(await storage(),original);
+ console.log("PASS living map controls, year, country, privacy and return",width);
+}
+async function exerciseMapOffline(page){
+ await page.locator('#mobileTravelNav [data-mobile-view="map"]').click();
+ await page.locator("#lmOpen").click();
+ await page.locator("#lmDrawing [data-spot=FR]").waitFor({timeout:4000});
+ assert.equal(await page.locator("#lmTimeline").isVisible(),false);
+ await page.locator("#lmAlbum").click();
+ assert.ok(await page.locator("#detailShare").isDisabled());
+ await page.locator("#detailClose").click();
+ await page.locator("#lmClose").click();
+ await page.locator('#mobileTravelNav [data-mobile-view="home"]').click();
+}
+module.exports={exerciseMap,exerciseMapOffline,fictionalVisits};

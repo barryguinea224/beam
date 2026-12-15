@@ -58,6 +58,15 @@ html:has(#stampBook[open]){overflow:hidden}
  padding:12px 3.5%;gap:10px 4px;min-height:100%;box-sizing:border-box;touch-action:pan-y pinch-zoom
 }
 #stampBook #stampGrid button{flex-direction:column;gap:4px;padding:3px 0;min-width:0;-webkit-tap-highlight-color:transparent}
+#stampBook #stampGrid button:not(:only-child){justify-content:flex-start}
+/* A final unpaired stamp keeps a single cell's width, centred under both columns. */
+#stampBook #stampGrid button:last-child:nth-child(odd):not(:only-child){
+ grid-column:1/-1;width:calc(50% - 2px);justify-self:center
+}
+#stampGrid:has(button:nth-child(3):last-child){
+ align-content:center;row-gap:clamp(16px,5dvh,42px)
+}
+#stampBook #stampGrid button:nth-child(3):last-child{width:58%}
 #stampGrid button>span{display:block;width:min(97%,183px,calc(42dvh - 164px));min-width:min(95%,144px)}
 #stampBook #stampGrid button:only-child{grid-column:1/-1}
 #stampGrid button:only-child>span{width:min(83%,280px,56vh)}
@@ -139,7 +148,7 @@ html:has(#stampBook[open]){overflow:hidden}
    On very short screens preserve ink legibility and let the paper scroll. */
 @supports (height:1cqh){
  #stampBody{container-type:size}
- #stampGrid button>span{width:min(97%,clamp(136px,calc(42cqh - 61px),183px));min-width:0}
+ #stampGrid button>span{width:min(97%,clamp(130px,calc(42cqh - 68px),183px));min-width:0}
  #stampGrid:not(:has(button:nth-child(5))) button:not(:only-child)>span{width:min(97%,208px)}
 }
 @media(prefers-reduced-motion:no-preference){

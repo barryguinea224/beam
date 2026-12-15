@@ -346,7 +346,7 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
 .detailMomentActions{display:flex;gap:9px;flex-wrap:wrap;margin:8px 0}
 .detailMomentActions .btn,#detailAddMoment{min-height:44px;white-space:normal}
 @media(max-width:390px){.upcomingTripsSection{padding:10px}.detailMomentActions>*{flex:1 1 100%;max-width:100%}}
-</style><link rel="stylesheet" href="./trip-premium.css"><link rel="stylesheet" href="./trip-album.css"><link rel="stylesheet" href="./photo-sheet.css"><link rel="stylesheet" href="./loyalty.css"><link rel="stylesheet" href="./account-settings.css"><link rel="stylesheet" href="./activity-duration.css"><link rel="stylesheet" href="./trip-stops.css"><link rel="stylesheet" href="./day-excursions.css"><link rel="stylesheet" href="./date-range-picker.css"><link rel="stylesheet" href="./flight-connections.css"><link rel="stylesheet" href="./visual-cards.css"><link rel="stylesheet" href="./dashboard-filters.css"><link rel="stylesheet" href="./home-simple.css"><link rel="stylesheet" href="./profile-cover.css"><link rel="stylesheet" href="./offline-readonly.css"><link rel="stylesheet" href="./trip-list.css"><link rel="stylesheet" href="./passport-home.css"><link rel="stylesheet" href="./carnet.css"><link rel="stylesheet" href="./passport.css">
+</style><link rel="stylesheet" href="./trip-premium.css"><link rel="stylesheet" href="./trip-album.css"><link rel="stylesheet" href="./photo-sheet.css"><link rel="stylesheet" href="./loyalty.css"><link rel="stylesheet" href="./account-settings.css"><link rel="stylesheet" href="./activity-duration.css"><link rel="stylesheet" href="./trip-stops.css"><link rel="stylesheet" href="./day-excursions.css"><link rel="stylesheet" href="./date-range-picker.css"><link rel="stylesheet" href="./flight-connections.css"><link rel="stylesheet" href="./visual-cards.css"><link rel="stylesheet" href="./dashboard-filters.css"><link rel="stylesheet" href="./home-simple.css"><link rel="stylesheet" href="./profile-cover.css"><link rel="stylesheet" href="./offline-readonly.css"><link rel="stylesheet" href="./trip-list.css"><link rel="stylesheet" href="./passport-home.css"><link rel="stylesheet" href="./carnet.css"><link rel="stylesheet" href="./passport.css"><link rel="stylesheet" href="./living-map.css">
 <link rel="stylesheet" href="./quick-trip.css">
 <script src="/travel/offline-bootstrap.js"></script></head><body>
 <section id="offline" role="status" aria-live="polite"><div class="ey">J&#39;y étais</div><h1>Connexion nécessaire pour consulter votre carnet</h1><p>Vos voyages et photos sont privés et indisponibles hors ligne. Reconnectez-vous à Internet pour continuer.</p></section>
@@ -412,7 +412,15 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
 <p id="finishDeletionMessage" class="notice hidden" role="status" aria-live="polite"></p>
 </section>
 <section id="accountStatusUnavailable" class="panel hidden" role="alert"><h2>État du compte indisponible</h2><p>Impossible de vérifier si votre compte est en cours de suppression. Les modifications restent désactivées. Réessayez, ou déconnectez-vous puis reconnectez-vous.</p><button id="retryAccountStatus" type="button" class="btn ghost">Réessayer</button></section>
-<p id="appMsg" class="notice hidden"></p><div id="filterAnchor" class="filterAnchor"><button id="toggleFilters" class="btn ghost" type="button" aria-expanded="false" aria-controls="filterPanel">Filtrer les voyages</button><div id="activeFilterChips" class="activeFilterChips" aria-label="Filtres actifs"></div><section id="filterPanel" class="panel" aria-labelledby="filterTitle" role="dialog" aria-modal="false" aria-hidden="true" tabindex="-1"><div class="top"><h2 id="filterTitle">Filtrer mon carnet</h2><button id="closeFilters" class="btn ghost" type="button" aria-label="Fermer les filtres">✕</button></div><div class="dashboardFilters"><div class="field"><label for="filterCountry">Pays</label><select id="filterCountry"><option value="">Tous les pays</option></select></div><div class="field"><label for="filterYear">Année d’entrée</label><select id="filterYear"><option value="">Toutes les années</option></select></div><div class="field"><label for="filterPurpose">Motif</label><select id="filterPurpose"><option value="">Tous les motifs</option><option value="tourisme">Tourisme</option><option value="affaires">Affaires</option><option value="etudes">Études</option><option value="famille">Famille</option><option value="sante">Santé</option><option value="transit">Transit</option><option value="autre">Autre</option></select></div><div class="field"><label for="filterScope">Type de voyage</label><select id="filterScope"><option value="">Tous les types</option><option value="foreign">Voyages à l’étranger</option><option value="domestic">Séjours nationaux</option></select></div></div><div class="dashboardFiltersActions"><button id="applyFilters" type="button" class="btn">Voir les voyages</button><button id="resetFilters" type="button" class="btn ghost">Tout afficher</button><p id="filterStatus" role="status" aria-live="polite">Tous les voyages sont affichés.</p></div></section></div><section id="travelMapPanel" class="panel" aria-labelledby="travelMapTitle"><div class="passportMapHeading"><div class="mapTitleGroup"><h2 id="travelMapTitle" tabindex="-1">Ma carte</h2><details id="mapArcNote" class="mapArcNote" hidden><summary aria-label="Signification des arcs sur la carte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></summary><p>Les arcs relient votre pays de résidence à chaque destination. Ce ne sont pas vos trajets réels.</p></details></div><span id="continentCount" hidden></span><button id="mapPassport" type="button" aria-haspopup="dialog" aria-controls="stampBook" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2.5"/><circle cx="12" cy="10" r="4.6"/><path d="M7.5 10h9M9 18h6M12 5.4q-4 4.6 0 9.2 4-4.6 0-9.2Z"/></svg><span>Mon passeport</span></button></div><div class="map" id="map" aria-live="polite">Chargement de la carte…</div><p id="mapInfo" class="mapInfo hidden"></p><span id="plannedLegend" class="travelMapLegend hidden">À venir</span></section>
+<p id="appMsg" class="notice hidden"></p><div id="filterAnchor" class="filterAnchor"><button id="toggleFilters" class="btn ghost" type="button" aria-expanded="false" aria-controls="filterPanel">Filtrer les voyages</button><div id="activeFilterChips" class="activeFilterChips" aria-label="Filtres actifs"></div><section id="filterPanel" class="panel" aria-labelledby="filterTitle" role="dialog" aria-modal="false" aria-hidden="true" tabindex="-1"><div class="top"><h2 id="filterTitle">Filtrer mon carnet</h2><button id="closeFilters" class="btn ghost" type="button" aria-label="Fermer les filtres">✕</button></div><div class="dashboardFilters"><div class="field"><label for="filterCountry">Pays</label><select id="filterCountry"><option value="">Tous les pays</option></select></div><div class="field"><label for="filterYear">Année d’entrée</label><select id="filterYear"><option value="">Toutes les années</option></select></div><div class="field"><label for="filterPurpose">Motif</label><select id="filterPurpose"><option value="">Tous les motifs</option><option value="tourisme">Tourisme</option><option value="affaires">Affaires</option><option value="etudes">Études</option><option value="famille">Famille</option><option value="sante">Santé</option><option value="transit">Transit</option><option value="autre">Autre</option></select></div><div class="field"><label for="filterScope">Type de voyage</label><select id="filterScope"><option value="">Tous les types</option><option value="foreign">Voyages à l’étranger</option><option value="domestic">Séjours nationaux</option></select></div></div><div class="dashboardFiltersActions"><button id="applyFilters" type="button" class="btn">Voir les voyages</button><button id="resetFilters" type="button" class="btn ghost">Tout afficher</button><p id="filterStatus" role="status" aria-live="polite">Tous les voyages sont affichés.</p></div></section></div><section id="travelMapPanel" class="panel" aria-labelledby="travelMapTitle"><div class="passportMapHeading"><div class="mapTitleGroup"><h2 id="travelMapTitle" tabindex="-1">Ma carte</h2><details id="mapArcNote" class="mapArcNote" hidden><summary aria-label="Signification des arcs sur la carte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></summary><p>Les arcs relient votre pays de résidence à chaque destination. Ce ne sont pas vos trajets réels.</p></details></div><span id="continentCount" hidden></span><button id="mapPassport" type="button" aria-haspopup="dialog" aria-controls="stampBook" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2.5"/><circle cx="12" cy="10" r="4.6"/><path d="M7.5 10h9M9 18h6M12 5.4q-4 4.6 0 9.2 4-4.6 0-9.2Z"/></svg><span>Mon passeport</span></button></div><div class="map" id="map" aria-live="polite">Chargement de la carte…</div><p id="mapInfo" class="mapInfo hidden"></p><span id="plannedLegend" class="travelMapLegend hidden">À venir</span>
+<button type="button" id="lmOpen" aria-controls="livingMap" aria-haspopup="dialog" hidden><svg viewBox="-25 -25 50 50" aria-hidden="true" class="lmCompass" fill="none" stroke="currentColor" stroke-linejoin="round">
+ <circle r="19.5" stroke-width=".85"/><circle r="15.5" stroke-dasharray="1 3.06" stroke-width="1.5"/>
+ <path d="M-11-11L0-5 11-11 5 0 11 11 0 5-11 11-5 0Z" fill="currentColor" opacity=".45"/>
+ <path d="M0-24 4-4 24 0 4 4 0 24-4 4-24 0-4-4Z" fill="none" stroke-width="1.1"/>
+ <path d="M0-24V0l-4-4ZM24 0H0l4-4ZM0 24V0l4 4ZM-24 0H0l-4 4Z" stroke="none" fill="currentColor"/>
+</svg>
+ <span><strong>Ma carte vivante</strong><small id="lmPeriod"></small></span><span class="lmLaunchPlay"><svg class="lmStartGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M6 4a1 1 0 0 1 1.5-.86l14 8a1 1 0 0 1 0 1.72l-14 8A1 1 0 0 1 6 20Z"/></svg></span>
+</button></section>
 <section id="mobileMapStats" aria-label="Statistiques de tous vos voyages">
  <div><strong id="mobileMapCountries">0</strong><span>Pays visités</span></div>
  <div><strong id="mobileMapContinents">0</strong><span>Continents</span></div>
@@ -706,6 +714,49 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
   </div>
  </div>
 </div>
+<dialog id="livingMap" aria-labelledby="lmTitle">
+ <header><svg viewBox="-25 -25 50 50" aria-hidden="true" class="lmCompass" fill="none" stroke="currentColor" stroke-linejoin="round">
+ <circle r="19.5" stroke-width=".85"/><circle r="15.5" stroke-dasharray="1 3.06" stroke-width="1.5"/>
+ <path d="M-11-11L0-5 11-11 5 0 11 11 0 5-11 11-5 0Z" fill="currentColor" opacity=".45"/>
+ <path d="M0-24 4-4 24 0 4 4 0 24-4 4-24 0-4-4Z" fill="none" stroke-width="1.1"/>
+ <path d="M0-24V0l-4-4ZM24 0H0l4-4ZM0 24V0l4 4ZM-24 0H0l-4 4Z" stroke="none" fill="currentColor"/>
+</svg><h2 id="lmTitle">Ma carte vivante</h2>
+  <button type="button" id="lmClose" aria-label="Fermer la carte vivante" autofocus><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+ </header>
+ <div class="lmScroll">
+  <div class="lmMap">
+   <div id="lmDrawing" aria-hidden="true"></div>
+   <div class="lmYears"><select id="lmYear" aria-label="Aller à la première visite de l’année"></select><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+   <button type="button" id="lmWorld" aria-pressed="false" hidden><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M3 12h18"/></svg><span id="lmWorldLabel">Monde</span></button>
+   <span id="lmMessage" role="status"></span>
+   <span id="lmStats"></span>
+   <div class="lmNorth" aria-hidden="true"><b>N</b><svg viewBox="-25 -25 50 50" aria-hidden="true" class="lmCompass" fill="none" stroke="currentColor" stroke-linejoin="round">
+ <circle r="19.5" stroke-width=".85"/><circle r="15.5" stroke-dasharray="1 3.06" stroke-width="1.5"/>
+ <path d="M-11-11L0-5 11-11 5 0 11 11 0 5-11 11-5 0Z" fill="currentColor" opacity=".45"/>
+ <path d="M0-24 4-4 24 0 4 4 0 24-4 4-24 0-4-4Z" fill="none" stroke-width="1.1"/>
+ <path d="M0-24V0l-4-4ZM24 0H0l4-4ZM0 24V0l4 4ZM-24 0H0l-4 4Z" stroke="none" fill="currentColor"/>
+</svg></div>
+  </div>
+  <section class="lmSheet">
+   <div class="lmMemory" aria-live="polite" aria-atomic="true">
+    <div><p class="lmWhen"><span id="lmDate"></span><span id="lmPlace"></span></p>
+     <h3 id="lmName"></h3><p id="lmCities"></p>
+    </div>
+    <div id="lmStamp" aria-hidden="true"></div>
+   </div>
+   <button type="button" id="lmAlbum">Ouvrir le souvenir <svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+  </section>
+ </div>
+ <div id="lmTimeline" role="group" aria-label="Lecture du parcours">
+  <div class="lmTrack"><span id="lmStart"></span><input type="range" id="lmSeek" min="0" max="0" step="1" value="0" aria-label="Parcourir les visites"><span id="lmEnd"></span></div>
+  <div class="lmButtons">
+   <button type="button" id="lmPrev" aria-label="Visite précédente"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14M18 5 8 12l10 7Z" fill="currentColor"/></svg></button>
+   <button type="button" id="lmPlay" data-mode="start" aria-label="Lire le parcours"><svg class="lmStartGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M6 4a1 1 0 0 1 1.5-.86l14 8a1 1 0 0 1 0 1.72l-14 8A1 1 0 0 1 6 20Z"/></svg><svg class="lmPauseGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M5 4h5v16H5ZM14 4h5v16h-5Z"/></svg><svg class="lmAgainGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v6h6M4 11a8.5 8.5 0 1 1 1 6"/></svg></button>
+   <button type="button" id="lmNext" aria-label="Visite suivante"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14M6 5l10 7-10 7Z" fill="currentColor"/></svg></button>
+  </div>
+  <span id="lmCount"></span>
+ </div>
+</dialog>
 <dialog id="stampBook" aria-label="Mon passeport">
  <header>
   <button id="stampBack" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Mon passeport</button>
@@ -888,13 +939,14 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
   <p id="photoActionStatus" role="status" aria-live="polite"></p>
  </section>
 </div>
-<script src="./vendor/supabase.umd.js"></script><script src="./config.js"></script><script src="./pwa.js"></script><script src="./access.js"></script><script src="./fr-accords.js"></script><script src="./photo-utils.js"></script><script src="./photo-upload.js"></script><script src="./avatar.js"></script><script src="./activity-durations.js"></script><script src="./trip-detail.js"></script><script src="./trip-album.js"></script><script src="./trip-share.js"></script><script src="./trip-cinema.js"></script><script src="./trip-film.js"></script><script src="./trip-film-sound.js"></script><script src="./trip-film-panel.js"></script><script src="./loyalty-programs.js"></script><script src="./loyalty-ui.js"></script><script src="./visa-guide.js"></script><script src="./countries.js"></script><script src="./trip-stops.js"></script><script src="./day-excursions.js"></script><script src="./date-range-picker.js"></script><script src="./country-picker.js"></script><script src="./factual-pdf.js"></script><script src="./factual-pdf-file.js"></script><script src="./trip-lifecycle.js"></script><script src="./quick-trip.js"></script><script src="./photo-selection.js"></script><script src="./continents.js"></script><script src="./trip-slideshow.js"></script><script src="./journal-stats.js"></script><script src="./dashboard-filters.js"></script><script src="./visual-cards.js"></script><script src="./trip-list.js"></script><script src="./remember.js"></script><script src="./profile-cover.js"></script><script src="./profile-cover-ui.js"></script><script src="./offline-store.js"></script><script src="./flight-connections.js"></script><script src="./year-review.js"></script><script src="./year-cinema.js"></script><script src="./passport-art.js"></script><script src="./passport.js"></script><script src="./printable-journal.js"></script><script src="./direct-book.js"></script><script src="./family-booklet.js"></script><script>
+<script src="./vendor/supabase.umd.js"></script><script src="./config.js"></script><script src="./pwa.js"></script><script src="./access.js"></script><script src="./fr-accords.js"></script><script src="./photo-utils.js"></script><script src="./photo-upload.js"></script><script src="./avatar.js"></script><script src="./activity-durations.js"></script><script src="./trip-detail.js"></script><script src="./trip-album.js"></script><script src="./trip-share.js"></script><script src="./trip-cinema.js"></script><script src="./trip-film.js"></script><script src="./trip-film-sound.js"></script><script src="./trip-film-panel.js"></script><script src="./loyalty-programs.js"></script><script src="./loyalty-ui.js"></script><script src="./visa-guide.js"></script><script src="./countries.js"></script><script src="./trip-stops.js"></script><script src="./day-excursions.js"></script><script src="./date-range-picker.js"></script><script src="./country-picker.js"></script><script src="./factual-pdf.js"></script><script src="./factual-pdf-file.js"></script><script src="./trip-lifecycle.js"></script><script src="./quick-trip.js"></script><script src="./photo-selection.js"></script><script src="./continents.js"></script><script src="./trip-slideshow.js"></script><script src="./journal-stats.js"></script><script src="./dashboard-filters.js"></script><script src="./visual-cards.js"></script><script src="./trip-list.js"></script><script src="./remember.js"></script><script src="./profile-cover.js"></script><script src="./profile-cover-ui.js"></script><script src="./offline-store.js"></script><script src="./flight-connections.js"></script><script src="./year-review.js"></script><script src="./year-cinema.js"></script><script src="./passport-art.js"></script><script src="./passport.js"></script><script src="./living-map.js"></script><script src="./printable-journal.js"></script><script src="./direct-book.js"></script><script src="./family-booklet.js"></script><script>
 const C=window.BEAM_TRAVEL_CONFIG||{},ok=C.supabaseUrl&&!C.supabaseUrl.includes("YOUR_")&&C.supabaseAnonKey&&!C.supabaseAnonKey.includes("YOUR_"),S=ok&&typeof supabase!=="undefined"?supabase.createClient(C.supabaseUrl,C.supabaseAnonKey):null,$=s=>document.querySelector(s);let user,trips=[],accountState="loading";
 const LOYALTY=window.BEAM_LOYALTY_UI?.init({supabase:S,user:()=>user,isActive:()=>accountState==="active",canWrite:()=>canWrite(),onChange:()=>renderLoyaltyHint()});
 function view(id){$("#auth").classList.add("hidden");$("#app").classList.add("hidden");$(id).classList.remove("hidden");if(id==="#auth"){resetFinder();showMobileTravelView("home",false)}document.title="J'y étais"}
 let profile={country_of_residence:null,display_name:null,access_until:null,avatar_id:null,cover_media_id:null};
 const FR=window.BEAM_FR_ACCORDS;
 let stampBookController=null;
+let livingMapController=null;
 const AVATAR=window.BEAM_TRAVEL_AVATAR;
 let avatarSigned=null,avatarSignedUntil=0,avatarBusy=false;
 const ACCESS=window.BEAM_TRAVEL_ACCESS,OFFLINE=window.JYETAIS_OFFLINE;
@@ -1385,6 +1437,7 @@ async function fetchOwnedStops(rows,uid){
 function render(){
  const api=window.BEAM_DASHBOARD_FILTERS;renderFilterOptions();
  stampBookController?.sync();
+ livingMapController?.sync();
  // The passport headline always covers the whole history, never map/list filters.
  const visible=api.apply(trips,dashboardFilters),asOf=LIFE.today(),stats=api.summary(trips,api.EMPTY,asOf),country=countryState(),counts=country.visited,active=Object.values(dashboardFilters).some(Boolean);
  const name=typeof profile.display_name==="string"?profile.display_name.trim().replace(/\s+/g," "):"";
@@ -1482,6 +1535,7 @@ function fitFinder(){
 }
 function resetFinder(){
  stampBookController?.reset();
+ livingMapController?.reset();
  finderSession=null;detailResume=null;
  const dialog=$("#tripFinder");
  window.visualViewport?.removeEventListener("resize",fitFinder);
@@ -2205,12 +2259,25 @@ $("#trips").onclick=e=>{
 const DETAIL=window.BEAM_TRIP_DETAIL,ALBUM=window.BEAM_TRIP_ALBUM;
 let detailTripId=null,detailRequest=0,detailActivityBusy=false,detailMediaBusy=false,detailMediaIds=[],detailPhotoRows=[],detailActivitiesRows=[],detailReturnFocus=null;
 let detailResume=null;
-stampBookController=window.BEAM_PASSPORT?.init({
+const carnetNavigation={
  get:()=>accountState==="active"&&user?.id?{owner:user.id,rows:trips,today:LIFE.today()}:null,
  openTrip:(id,resume)=>{
   if(!trips.some(t=>t.id===id&&!t.deleting))return;
   openTripDetail(id);
   if(detailTripId===id)detailResume=resume;
+ }
+};
+stampBookController=window.BEAM_PASSPORT?.init(carnetNavigation);
+livingMapController=window.BEAM_LIVING_MAP?.init({
+ ...carnetNavigation,
+ async loadGeometry(){
+  let source=$("#map svg");
+  if(!source){
+   const response=await publicMapAsset("./assets/world-map.svg");
+   if(!response.ok)throw Error("Carte indisponible");
+   source=new DOMParser().parseFromString(await response.text(),"image/svg+xml");
+  }
+  return {source,points:await loadWorldCentroids()};
  }
 });
 const SHARE=window.BEAM_TRIP_SHARE;
