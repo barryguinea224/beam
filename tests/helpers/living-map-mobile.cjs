@@ -31,6 +31,36 @@ async function exerciseMap(page,width){
   await click("stampNext");await shot("trois");await click("stampClose");
   await page.setViewportSize({width:390,height:800});
  }
+ // Regression: deliberately simulate an older CSS response during an update.
+ await page.evaluate(()=>{
+  for(const sheet of document.styleSheets){
+   if(!sheet.href?.endsWith("/living-map.css"))continue;
+   for(let i=sheet.cssRules.length-1;i>=0;i--){
+    const rule=sheet.cssRules[i];
+    if(/lm(?:Life|Story)/.test(rule.cssText))sheet.deleteRule(i);
+   }
+  }
+ });
+ await click("lmStoryOpen");
+ assert.equal(await el("#lmTitle").innerText(),"Ma vie en voyages");
+ assert.ok(await el("#lmStory").isVisible());
+ assert.equal(await el(".lmLifeCover").evaluate(e=>getComputedStyle(e).display),"block");
+ assert.equal(await el(".lmLifeStats").evaluate(e=>getComputedStyle(e).display),"grid");
+ assert.equal(await el(".lmLifeMemory").first().evaluate(e=>getComputedStyle(e).display),"grid");
+ assert.ok(await el(".lmLifeSeal").first().evaluate(e=>e.getBoundingClientRect().width>=55));
+ assert.ok(await el("#livingMap .lmScroll").evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+ await shot("ma-vie");
+ await el(".lmLifeMemory").first().click();
+ assert.ok(await el("#tripDetailModal").isVisible());
+ await click("detailClose");
+ assert.ok(await el("#lmStory").isVisible());
+ await el(".lmLifeYear").first().click();
+ assert.ok(await el("#lmIndex").isVisible());
+ assert.equal(await el("#lmIndexSearch").inputValue(),"2014");
+ await el(".lmIndexEntry").first().click();
+ assert.equal(await el("#lmName").innerText(),"Sénégal");
+ await click("lmClose");
+ await page.waitForFunction(()=>!document.querySelector("#livingMap").open);
  await el("#lmOpen").scrollIntoViewIfNeeded();
  await shot("carte");
  assert.equal(await el("#lmPeriod").innerText(),"2014 – 2026 · 9 pays");
