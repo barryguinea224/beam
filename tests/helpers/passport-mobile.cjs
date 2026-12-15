@@ -65,6 +65,11 @@ async function exercisePassport(page,width){
  await el("#stampRegion").selectOption("Afrique");
  await el("#stampOrder").selectOption("name");
  assert.deepEqual(await el("#stampGrid strong").allTextContents(),["Guinée","Maroc","Sénégal"]);
+ await shot("trio");
+ assert.ok(await el("#stampGrid button:last-child").evaluate(last=>{
+  const cell=last.getBoundingClientRect(),grid=last.parentElement.getBoundingClientRect();
+  return Math.abs(cell.left+cell.width/2-grid.left-grid.width/2)<1;
+ }),"Last odd stamp is centred and keeps its place in the chronology");
  await click("#stampClose");
  assert.equal(await el("#stampGrid").textContent(),"");
  assert.deepEqual(await storage(),original);
