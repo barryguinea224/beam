@@ -1056,3 +1056,50 @@ html:has(#tripFinder[open]){overflow:hidden}
  #memoryEnd:not([hidden]){animation:recallEnd .48s ease-out both}
  @keyframes recallEnd{from{opacity:0}to{opacity:1}}
 }
+
+/* Annual film invitation between the cover and the chronological prints. */
+#trips .yearInvitation{
+ grid-column:1/-1;display:flex;align-items:center;text-align:left;width:100%;min-width:0;gap:clamp(10px,3.4vw,18px);
+ margin:0;padding:14px 0;border:0;border-block:1px solid #ddcfb2;border-radius:0;
+ background:transparent;color:#123f35;cursor:pointer;
+ & .yearNumber{font:400 clamp(29px,8.6vw,36px)/1.12 var(--jy-display);letter-spacing:-.045em;color:#91652c}
+ & .yearName{flex:1;min-width:0;font:400 clamp(17px,5.1vw,22px)/1.12 var(--jy-display);letter-spacing:-.022em}
+ & small{display:block;margin-top:5px;font:500 clamp(11px,3vw,13px)/1.4 var(--jy-font-text);letter-spacing:0;color:#52645c}
+ & svg{flex:none;width:32px;height:32px}
+ &:focus-visible{outline:var(--jy-focus);outline-offset:3px}
+ &:hover svg{color:#966729}
+}
+#trips .memoryLead+.yearInvitation{margin-top:-6px}
+#trips .completedTripsList+.yearInvitation{margin-top:20px}
+#trips .yearInvitation+.memoryYear{margin-top:-16px!important}
+#detailShareDialog[data-annual]:not([data-theater]){
+ background:var(--jy-paper,#fbfaf6);color:#123f35;
+ & header{margin:0}
+ & h2{font:400 clamp(20px,5.9vw,26px)/1.15 var(--jy-display);letter-spacing:-.025em}
+ & #filmYearBar{display:flex;align-items:center;gap:12px;border-block:1px solid #dfd4bf;padding:5px 0}
+ & #filmYearBar label{display:block;position:relative;flex:none;margin:0;padding:0}
+ & #filmYearBar label::after{
+  content:"";position:absolute;right:5px;top:16px;width:7px;height:7px;pointer-events:none;
+  border:solid #81561f;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);
+ }
+ & #filmYear{
+  cursor:pointer;appearance:none;border:0;background:transparent;border-radius:0;color:#81561f;
+  font:400 26px/1.2 var(--jy-display);letter-spacing:-.03em;padding:0 21px 0 0;margin:0;min-height:44px;width:auto;
+ }
+ & #filmYear:focus-visible{outline:var(--jy-focus);outline-offset:1px}
+ & #filmStats{
+  flex:1;text-align:right;min-width:0;font:500 13px/1.5 var(--jy-font-text);
+  color:#385349;text-wrap:balance;
+ }
+}
+#detailShareDialog[data-annual]:not([data-theater]) .filmFrame{
+ background:#092721;margin-top:9px;height:clamp(145px,min(55dvh,94dvh - 353px),522px);
+}
+#detailShareDialog[data-theater] #filmYearBar{display:none}
+#detailShareDialog[data-annual][data-theater] .filmControls{background:#061411}
+@media(max-width:359px){
+ #detailShareDialog[data-annual] #filmStats{font-size:12px}
+ #trips .yearInvitation{gap:9px}
+ #trips .yearInvitation svg{width:28px;height:28px}
+}
+@media print{#trips .yearInvitation{display:none}}

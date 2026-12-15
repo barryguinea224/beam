@@ -41,6 +41,7 @@ function seeded(){
    if(table!=="media"&&table!=="activities")return original(table);
    const filters=[];
    const q={select(){return q},eq(key,value){filters.push([key,value]);return q},
+    in(key,values){filters.push([key,values]);return q},
     async order(){
      if(table==="media")await window.__premiumFixture.holdMedia;
      return {data:fetchRows(),error:null};
@@ -52,7 +53,7 @@ function seeded(){
     if(filters.some(([k,v])=>k==="user_id"&&v!==uid))return [];
     const collection=table==="media"?photos:activities;
     const match=filters.find(([k])=>k==="trip_id")?.[1];
-    return collection.filter(p=>!match||p.trip_id===match).map(row=>({...row}));
+    return collection.filter(p=>!match||(Array.isArray(match)?match.includes(p.trip_id):p.trip_id===match)).map(row=>({...row}));
    }
    return q;
   };
@@ -418,6 +419,7 @@ async function main(){
     await page.locator("#tripDetailModal").waitFor({state:"hidden"});
     await require("./helpers/remember-mobile.cjs").exerciseRemember(page,dir,width);
     await require("./helpers/cinema-mobile.cjs").exerciseCinema(page,dir,width);
+    await require("./helpers/year-mobile.cjs").exerciseYear(page,dir,width);
     assert.deepEqual(errors,[]);
     console.log("PASS editorial album "+width+"px");
    }finally{await context.close()}
