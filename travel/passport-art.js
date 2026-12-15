@@ -9,11 +9,17 @@
  const sun='<circle cx="32" cy="-14" r="7" fill="currentColor" stroke="none"/>';
  const sea='<path d="M-50 17q8-5 16 0t16 0 16 0 16 0 16 0 16 0M-37 24q6-4 12 0t12 0 12 0 12 0 12 0 12 0"/>';
  const palm='<path d="M-33 14Q-32-5-19-17M-28 14Q-29-5-19-17M-19-17Q-36-27-44-8Q-34-17-19-17Q-6-29 6-15Q-6-20-19-17Q-11-16-8-4Q-6-17-19-17Q-23-29-35-29Q-25-27-19-17Q-40-13-37 0Q-31-12-19-17Q-16-28-6-30Q-16-30-19-17Z" fill="currentColor" stroke-width="1.4"/>';
- const canoe='<path d="M-9 4q19 7 51-2l-10 9H1Z" fill="currentColor"/><path d="M9-9 22 9M8-10l-4-4"/>';
+ const canoe='<path d="M-9 4q19 7 51-2l-10 9H1Z" fill="currentColor"/><path d="M14-9 26 9M14-9l-3-4"/>';
  const mountains='<path d="M-52 14-15-21 0-6 10-15 41 14M-30-6l10-2 5-6 5 6 8 0M-6 0 8-15 16-7 24-11 51 14M-47 15H49M-31 21H29"/>';
  const roofs='<path d="M-49 9h14V-4l11-8 11 8v13h12v-28l9-9 9 9V9h9V-2l10-6 10 6V9M-49 15H49M-29 21H32M-25-4V2M6-16h4M6-8h4M36-1v3"/>';
  const star='<path d="M0-6 1.6-1.6 6 0 1.6 1.6 0 6-1.6 1.6-6 0-1.6-1.6Z" fill="currentColor" stroke="none"/>';
  const motifs={
+  compass:'<circle r="26"/><path d="M-32 0h11M21 0H32M0-32v11M0 21v11M-47 0h8M39 0h8"/><path d="M-14 15-5-6 14-15 5 6Z"/><path d="M14-15-5-6 5 6Z" fill="currentColor"/>',
+  globe:'<circle r="27"/><ellipse rx="12" ry="27"/><path d="M-27 0H27M-22-15Q0-9 22-15M-22 15Q0 9 22 15M-39-6h-9m0 12h9M39-6h9m0 12h-9"/>',
+  suitcase:'<rect x="-37" y="-16" width="74" height="39" rx="5"/><path d="M-10-17v-8h20v8M-24-16v39M24-16v39M-31-4v7M31-4v7"/><path d="M-12 6 10-6 8 3-12 6l7 3M-1 4l-3 7" fill="currentColor"/>',
+  camera:'<path d="M-38-12h20l6-10h24l6 10h20V22h-76ZM23-6h8M-31-18h7M-37 0h19M18 0h19"/><circle cy="4" r="16"/><circle cy="4" r="10"/><path d="M-5 4q0-5 5-5"/>',
+  plane:'<path d="M-35 16-46 5-41 3-29 8-10-2-34-18-25-21 3-10 30-23Q48-27 39-15L9 0-3 26-10 28-3 5-30 16Z" fill="currentColor"/><path d="M-47 22h17M24 10h19M18 18h30"/>',
+  map:'<path d="M-40-18-13-25 13-16 40-23V17L13 24-13 15-40 22ZM-13-25V15M13-16V24"/><path d="M-33 10Q-15-14-5-3T24-5" stroke-dasharray="3 6"/><circle cx="28" cy="-8" r="4" fill="currentColor"/>',
   islands:palm+canoe+sea+sun,
   tree:'<path fill="currentColor" d="M-17 21Q-9 15-10 0L-21-8-40-12-35-16-23-13-28-20-21-20-16-11-5-6-6-19-15-25-9-26-1-20 4-29 8-28 5-18 3-7 17-14 21-24 27-22 23-15 40-19 42-16 22-10 10 0Q8 15 17 21Z"/><path d="M-49 21q23-4 42 0t55 0"/><path d="M-48-11Q-52-19-40-19Q-35-28-23-23Q-15-26-14-18ZM-19-24Q-19-30-10-30Q-3-35 7-31Q17-32 19-25ZM13-20Q15-29 27-26Q33-30 41-24Q53-24 50-17Z" fill="currentColor" stroke-width="1"/>',
   bridge:'<path d="M-53 9H53M-40 8V-15h5V8M35 8V-15h5V8M-51 6Q-43-2-40-13M-35-12Q0 25 35-12M40-13Q43-2 51 6M-23-1V8M23-1V8M-14 4V8M14 4V8"/> '+sea+sun,
@@ -38,6 +44,9 @@
   GN:[0,0,"islands"],SN:[5,1,"tree"],MA:[1,2,"medina"],FR:[2,0,"tower"],DE:[0,1,"gate"],
   GB:[6,2,"clock"],US:[2,1,"skyline"],JP:[3,3,"fuji"],CA:[3,1,"maple"],CI:[1,3,"bridge"],
   ML:[5,2,"dunes"],TR:[4,3,"dome"],EG:[5,0,"pyramid"],AE:[6,1,"spire"],SA:[0,2,"dome"],
+  GW:[0,3,"islands"],CV:[4,1,"sail"],GM:[2,0,"sail"],LR:[5,1,"islands"],NE:[1,0,"dunes"],
+  MR:[5,3,"dunes"],DZ:[4,0,"dunes"],TN:[6,1,"medina"],AT:[5,1,"peak"],NP:[2,2,"peak"],
+  BE:[6,3,"town"],NL:[1,1,"town"],ES:[1,3,"town"],GR:[2,2,"sail"],MV:[4,0,"islands"],
   IT:[1,0,"arches"],CN:[3,2,"china"],SL:[4,2,"sail"],PT:[4,0,"sail"],CH:[3,3,"peak"]
  };
  const frames=[
@@ -46,12 +55,12 @@
   '<path d="M38 169V89a82 78 0 0 1 164 0v80Z"/><path d="M45 162V89a75 71 0 0 1 150 0v73Z" stroke-width="1.6"/>',
   '<ellipse cx="120" cy="95" rx="109" ry="78"/><ellipse cx="120" cy="95" rx="102" ry="72" stroke-width="1.6"/>'
  ];
- const generic=["peak","town","islands","bridge","sail","dunes"];
+ const generic=["compass","globe","suitcase","camera","plane","map"];
  const mark=(x,y)=>'<g transform="translate('+x+' '+y+')">'+star+'</g>';
  function design(code,date,onlyYear=false){
   if(!ISO.valid(code)||!DAY.validDate(date))return null;
   const n=(code.charCodeAt(0)-65)*26+code.charCodeAt(1)-65;
-  const [ink,shape,scene]=places[code]||[n%7,Math.floor(n/7)%4,generic[(n+Math.floor(n/5))%generic.length]];
+  const [ink,shape,scene]=places[code]||[n%7,Math.floor(n/7)%4,generic[(n+Math.floor(n/28))%generic.length]];
   const color=colors[ink],box=shape===1,arch=shape===2,circle=shape===0;
   const dateLine=onlyYear?date.slice(0,4):date.slice(8)+" "+months[+date.slice(5,7)-1]+" "+date.slice(0,4);
   const arc='J’Y ÉTAIS'.split("").map((c,i)=>{

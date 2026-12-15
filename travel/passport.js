@@ -199,10 +199,11 @@
   }
   function turn(d){
    if(!state||state.code||state.page+d<0||state.page+d>=pages)return;
+   const origin=document.activeElement,fromStamp=grid.contains(origin);
    state.page+=d;
    gridView();body.scrollTop=0;
-   if(grid.contains(document.activeElement)||document.activeElement===document.body)focus(grid.firstElementChild);
-   if(document.activeElement?.disabled)focus(el(d>0?"stampPrev":"stampNext"));
+   if(fromStamp)focus(grid.firstElementChild);
+   else if(origin?.disabled)focus(el(d>0?"stampPrev":"stampNext"));
   }
   function goBack(){
    const code=state.code;

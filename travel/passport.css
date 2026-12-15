@@ -59,6 +59,8 @@ html:has(#stampBook[open]){overflow:hidden}
 }
 #stampBook #stampGrid button{flex-direction:column;gap:4px;padding:3px 0;min-width:0;-webkit-tap-highlight-color:transparent}
 #stampGrid button>span{display:block;width:min(97%,183px,calc(42dvh - 164px));min-width:min(95%,144px)}
+#stampBook #stampGrid button:only-child{grid-column:1/-1}
+#stampGrid button:only-child>span{width:min(83%,280px,56vh)}
 #stampGrid svg,#stampLarge svg{display:block;width:100%;height:auto;overflow:visible;transform:rotate(var(--tilt))}
 #stampGrid strong{
  font:400 20px/1.1 var(--jy-display);text-wrap:balance;overflow-wrap:anywhere;
@@ -107,8 +109,16 @@ html:has(#stampBook[open]){overflow:hidden}
 @media(max-width:600px){
  #stampBook{width:100%;height:100vh;height:100dvh;border-radius:0}
 }
-@media(max-width:355px){
+@media(max-width:380px){
+ #travelMapPanel .passportMapHeading{gap:4px}
+ #travelMapPanel .mapTitleGroup{gap:0}
+ #travelMapPanel .passportMapHeading h2#travelMapTitle{font-size:21px!important}
  #travelMapPanel #mapPassport{gap:4px;font-size:13px;padding-inline:7px}
+}
+@media(max-width:339px){
+ #travelMapPanel #mapPassport svg{display:none}
+}
+@media(max-width:355px){
  #stampBook #stampTools select{font-size:13px}
  #stampGrid strong{font-size:18px}
 }
@@ -124,6 +134,13 @@ html:has(#stampBook[open]){overflow:hidden}
  #stampBook #stampHead h2{font-size:24px}
  #stampBook #stampHead{padding-block:6px}
  #stampBook #stampTotals{font-size:12px}
+}
+/* Fit six stamps to the actual paper left after the controls and safe insets.
+   On very short screens preserve ink legibility and let the paper scroll. */
+@supports (height:1cqh){
+ #stampBody{container-type:size}
+ #stampGrid button>span{width:min(97%,clamp(136px,calc(42cqh - 61px),183px));min-width:0}
+ #stampGrid:not(:has(button:nth-child(5))) button:not(:only-child)>span{width:min(97%,208px)}
 }
 @media(prefers-reduced-motion:no-preference){
  @keyframes jyStampIn{from{opacity:.1;scale:1.07}to{opacity:1;scale:1}}

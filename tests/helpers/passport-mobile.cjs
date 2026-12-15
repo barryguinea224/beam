@@ -23,12 +23,18 @@ async function exercisePassport(page,width){
  if(width<900)await click("#mobileTravelNav [data-mobile-view=map]");
  await el("#mapPassport").scrollIntoViewIfNeeded();
  await shot("carte");
+ assert.ok(await el("#mapPassport").evaluate(button=>{
+  const heading=document.getElementById("travelMapTitle").getBoundingClientRect();
+  const rect=button.getBoundingClientRect();
+  return rect.top<heading.bottom&&rect.bottom>heading.top;
+ }),"Map title and passport should share one line");
  await click("#mapPassport");
  await shot("collection");
  assert.equal(await el("#stampTotals").innerText(),"8 pays · 4 continents · 8 voyages");
  assert.equal(await el("#stampGrid button").count(),6);
  assert.equal(await el("#stampGrid [data-stamp=IT]").count(),0);
  assert.ok(await el("#stampBody").evaluate(b=>b.scrollWidth<=b.clientWidth+1));
+ assert.ok(await el("#stampBody").evaluate(b=>b.scrollHeight<=b.clientHeight+1),"All six labels fit on the page at 800px");
  await click("[data-stamp=GN]");
  await shot("fiche");
  assert.equal(await el("#stampVisits button").count(),2);
@@ -69,6 +75,20 @@ async function exercisePassport(page,width){
   await page.evaluate(()=>{trips=[];render()});
   assert.ok(await el("#stampEmpty").isVisible());
   await click("#stampClose");
+  if(width===320){
+   await page.setViewportSize({width,height:568});
+   await page.evaluate(()=>{trips=window.__beforeStampBook.slice(0,1);render()});
+   await click("#profilePassport");
+   await shot("premier");
+   assert.equal(await el("#stampGrid button").count(),1);
+   await el("#stampGrid button").click();
+   await page.evaluate(()=>{setAccountState("unavailable")});
+   assert.ok(await el("#stampBook").isHidden());
+   assert.equal(await el("#stampVisits").textContent(),"");
+   assert.equal(await el("#stampCountry").textContent(),"");
+   await page.evaluate(()=>{setAccountState("active")});
+   await page.setViewportSize({width,height:800});
+  }
  }
  await page.evaluate(()=>{
   trips=window.__beforeStampBook;delete window.__beforeStampBook;
