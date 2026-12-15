@@ -152,3 +152,27 @@ html:has(#livingMap[open]){overflow:hidden}
  #livingMap button:enabled:hover:not(#lmPlay){background:#dbc88d33}
  #livingMap #lmPlay:hover,#travelMapPanel #lmOpen:hover{filter:brightness(1.1)}
 }
+
+/* V101 — the atlas index, typeset like the contents of a travel book. */
+#livingMap .lmActions{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:8px;margin-top:17px}
+#livingMap .lmActions #lmAlbum{margin-top:0;min-width:0}
+#livingMap .lmIndexOpen{border:1px solid #97aa9c;border-radius:12px}
+#livingMap .lmScroll.lmIndexMode{display:block}
+#livingMap .lmIndex{padding:18px 5.2% calc(26px + env(safe-area-inset-bottom,0px));min-width:0}
+#livingMap .lmIndexBack{font-size:14px;font-weight:600;padding:0 5px}
+#livingMap .lmIndexTitle{font:400 32px/1.12 var(--jy-display);margin:12px 0 20px}
+#livingMap .lmIndexLabel{display:block;color:#48645a;font-size:13px;font-weight:600;margin:0 0 6px}
+#livingMap .lmIndexSearch{box-sizing:border-box;width:100%;min-height:48px;border:1px solid #97aa9c;border-radius:10px;background:#fffdf7;color:var(--lm-ink);padding:10px 12px;font:inherit}
+#livingMap .lmIndexCount{margin:12px 0 20px;color:#48645a;font-size:14px}
+#livingMap .lmIndexYear h4{display:flex;align-items:center;gap:12px;margin:20px 0 4px;font:400 25px/1.2 var(--jy-display);color:#845b24}
+#livingMap .lmIndexYear h4::after{content:"";height:1px;background:var(--lm-edge);flex:1}
+#livingMap .lmIndexEntries{padding:0;margin:0;list-style:none}
+#livingMap .lmIndexEntries li{border-bottom:1px solid var(--lm-edge)}
+#livingMap .lmIndexEntry{display:grid;grid-template-columns:minmax(68px,26%) minmax(0,1fr) 14px;width:100%;gap:12px;justify-items:start;text-align:left;padding:12px 8px;min-height:64px;border-radius:8px}
+#livingMap .lmIndexEntry[aria-current="true"]{background:#e3eee5;box-shadow:inset 3px 0 var(--lm-ink)}
+#livingMap .lmIndexDate{font-size:12px;font-weight:600;color:#845b24;overflow-wrap:anywhere}
+#livingMap .lmIndexDescription{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+#livingMap .lmIndexDescription strong{font:600 16px/1.3 var(--jy-font-text)}
+#livingMap .lmIndexDescription small,#livingMap .lmIndexDetail{font:400 13px/1.35 var(--jy-font-text);color:#48645a}
+#livingMap .lmIndexArrow{font-size:23px;justify-self:end}
+@media(max-height:700px){#livingMap .lmActions{margin-top:10px}}
