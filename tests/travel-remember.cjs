@@ -1,7 +1,7 @@
 "use strict";
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
-const {choices}=require("../travel/remember.js");
+const {choices,chapters}=require("../travel/remember.js");
 function check(){
  const row=(id,start,end=start,extra={})=>Object.freeze({id,entry_date:start,exit_date:end,...extra});
  const today="2026-12-14",at=(...rows)=>choices(rows,today);
@@ -10,6 +10,11 @@ function check(){
  const inputs=Object.freeze([older,recent,kassa]);
  assert.deepEqual(choices(inputs,today),[{id:"GN",label:"Il y a un an, jour pour jour"},{id:"MA",label:"Souvenir du jour"}]);
  assert.deepEqual(at(kassa,kassa),at(kassa));
+ const ordered=Object.freeze([recent,kassa,older,row("SN2","2022-03-02")]);
+ assert.deepEqual([...chapters(ordered,"GN")],[["2026",["SN"]],["2025",[]],["2022",["MA","SN2"]]]);
+ assert.deepEqual([...chapters(ordered,"MA")],[["2026",["SN"]],["2025",["GN"]],["2022",["SN2"]]]);
+ assert.deepEqual([...chapters([row("two","2023-12-30","2024-01-06")])],[["2023",["two"]]]);
+ assert.equal([...chapters(ordered)].flatMap(([,ids])=>ids).join(","),"SN,GN,MA,SN2");
  assert.deepEqual(at(older),[]);
  assert.deepEqual(at(recent),[]);
  assert.deepEqual(at(kassa,row("now","2026-12-11",today)),[]);

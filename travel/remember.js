@@ -49,32 +49,130 @@
   current.restore?.();
   show(list,current.dates,today);
  }
+ // Keep a single copy of each trip. The cover still belongs to its year
+ // in the index, even when it is the only journey from that year.
+ function chapters(rows,lead){
+  const years=new Map();
+  for(const {id,entry_date} of rows){
+   const year=typeof entry_date==="string"&&/^\d{4}-/.test(entry_date)?entry_date.slice(0,4):"";
+   if(!years.has(year))years.set(year,[]);
+   if(id!==lead)years.get(year).push(id);
+  }
+  return years;
+ }
+ function layOutYears(list,cells,rows,lead){
+  const years=chapters(rows,lead),targets=new Map(),doc=list.ownerDocument;
+  const indexed=years.size>1&&!years.has("")&&cells.size>=3;
+  if(!indexed){
+   const prints=[...cells].filter(([id])=>id!==lead);
+   if(prints.length%2)prints.at(lead?-1:0)[1].classList.add("memoryWide");
+   return;
+  }
+  for(const [year,ids] of years){
+   if(!ids.length){targets.set(year,cells.get(lead).querySelector(".tripOpen"));continue}
+   // An odd print uses the full row. Never pair entries across a year break.
+   if(ids.length%2)cells.get(lead?ids.at(-1):ids[0]).classList.add("memoryWide");
+   const heading=doc.createElement("h2"),picker=doc.createElement("select");
+   heading.className="memoryYear";
+   heading.setAttribute("aria-label",year);
+   picker.setAttribute("aria-label","Aller à une année");
+   for(const y of years.keys()){
+    const option=doc.createElement("option");
+    option.value=option.textContent=y;
+    option.defaultSelected=y===year;
+    picker.append(option);
+   }
+   picker.onchange=()=>{
+    const target=targets.get(picker.value);
+    picker.value=year;
+    if(!target)return;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:"start"});
+   };
+   targets.set(year,picker);
+   heading.append(picker);
+   cells.get(ids[0]).before(heading);
+  }
+ }
+ // Share the album artwork, without reusing its live IDs or its selected trip.
+ function stampCover(media,date){
+  const seal=media.ownerDocument.querySelector("#tripDetailModal .albumStamp")?.cloneNode(true);
+  if(!seal)return;
+  seal.setAttribute("class","memoryStamp");
+  seal.querySelector("#albumStampArc").id="memoryStampArc";
+  seal.querySelector("textPath").setAttribute("href","#memoryStampArc");
+  const year=seal.querySelector("#detailStampYear");
+  year.removeAttribute("id");
+  year.textContent=date.slice(0,4);
+  media.append(seal);
+ }
+ // A vertical scroll or a two-finger zoom must never turn the page.
+ function enablePaging(open,turn){
+  let start;
+  const controller=new AbortController(),{signal}=controller;
+  open.addEventListener("touchstart",e=>{
+   start=e.touches.length===1?e.touches[0]:null;
+  },{signal,passive:true});
+  open.addEventListener("touchmove",e=>{
+   if(!start||e.touches.length!==1){start=null;return}
+   const t=e.touches[0],dy=Math.abs(t.clientY-start.clientY);
+   if(dy>10&&dy>=Math.abs(t.clientX-start.clientX))start=null;
+  },{signal,passive:true});
+  open.addEventListener("touchcancel",()=>{start=null},{signal,passive:true});
+  open.addEventListener("touchend",e=>{
+   const from=start,to=e.changedTouches[0];
+   start=null;
+   if(!from||e.touches.length||from.identifier!==to.identifier)return;
+   const dx=to.clientX-from.clientX,dy=to.clientY-from.clientY;
+   if(Math.abs(dx)<Math.max(44,Math.min(80,open.clientWidth*.15))||Math.abs(dx)<1.6*Math.abs(dy))return;
+   if(e.cancelable)e.preventDefault();
+   turn(dx<0?1:-1,"touch");
+  },{signal,passive:false});
+  open.addEventListener("keydown",e=>{
+   if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||!["ArrowLeft","ArrowRight"].includes(e.key))return;
+   e.preventDefault();
+   turn(e.key==="ArrowRight"?1:-1,"keys");
+  },{signal});
+  return ()=>controller.abort();
+ }
  // Promote an actual card and move the previous one back into its original
  // chronological position. Keep loaded covers, intersection observers and links.
  function show(list,rows,today){
   if(!list)return;
-  const state={day:today,dates:rows.map(({id,entry_date,exit_date,deleting})=>({id,entry_date,exit_date,deleting}))};
+  const cells=new Map([...list.children].map(node=>[node.dataset.id,node]));
+  const state={day:today,dates:rows.filter(r=>cells.has(r.id)).map(({id,entry_date,exit_date,deleting})=>({id,entry_date,exit_date,deleting}))};
   feeds.set(list,state);
   const choicesToday=choices(state.dates,today);
-  const cells=new Map([...list.children].map(node=>[node.dataset.id,node]));
   const deck=choicesToday.filter(item=>cells.has(item.id));
-  if(!deck.length)return;
+  function clearYears(){
+   for(const h of list.querySelectorAll(".memoryYear"))h.remove();
+   for(const c of list.querySelectorAll(".memoryWide"))c.classList.remove("memoryWide");
+  }
+  if(!deck.length){
+   layOutYears(list,cells,state.dates);
+   state.restore=clearYears;
+   return;
+  }
   const slot=list.ownerDocument.createComment("");
-  let position=-1;
+  let position=-1,stopPaging;
   function restore(){
    const card=cells.get(deck[position].id);
+   stopPaging?.();
+   clearYears();
    card.classList.remove("memoryLead");
    card.querySelector(".memoryWhen").remove();
+   card.querySelector(".memoryStamp")?.remove();
    card.querySelector(".memoryTools").remove();
    card.querySelector(".tripOpen").removeAttribute("aria-description");
    slot.replaceWith(card);
   }
-  function advance(){
+  function advance(step=1,source="button"){
    const returning=position!==-1;
    if(returning)restore();
-   position=(position+1)%deck.length;
+   position=(position+step+deck.length)%deck.length;
    const {id,label}=deck[position],card=cells.get(id);
    card.before(slot);list.prepend(card);card.classList.add("memoryLead");
+   layOutYears(list,cells,state.dates,id);
    const when=list.ownerDocument.createElement("span");
    when.className="memoryWhen";
    when.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3.4 10A9 9 0 1 1 5 18M12 7v5l3 2"/></svg>';
@@ -82,7 +180,10 @@
    when.insertAdjacentHTML("beforeend",'<svg class="memoryFlight" aria-hidden="true" viewBox="0 0 86 22">'+
     '<path d="M2 16C22 17 27 3 41 4S46 21 39 16 51 5 65 11" stroke-width="1.25" stroke-dasharray="2 3"/>'+
     '<path fill="currentColor" stroke="none" d="m67 11 4 1 11-5q4-1 2 2l-6 4-2 7-2 1 .1-6-4 1-4-4ZM72 11l-5-5 2-1 8 4Z"/></svg>');
-   card.querySelector(".journeyMedia").prepend(when);
+   const media=card.querySelector(".journeyMedia");
+   media.prepend(when);
+   const heading=card.querySelector(".journeyCountry").textContent;
+   if(heading.length<=32)stampCover(media,state.dates.find(r=>r.id===id).entry_date);
    const tools=list.ownerDocument.createElement("div");
    tools.className="memoryTools";
    tools.innerHTML='<button type="button" class="memoryStart">'+
@@ -90,7 +191,6 @@
     '<svg class="memoryWatch" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8a1 1 0 0 1 1.5-.85l13 8.2a1 1 0 0 1 0 1.7l-13 8.2A1 1 0 0 1 6 20.2Z"/></svg>'+
     '<span>Ouvrir le récit</span></button>';
    card.append(tools);
-   const heading=card.querySelector(".journeyCountry").textContent;
    const open=card.querySelector(".tripOpen");
    open.setAttribute("aria-description",label);
    sync(card);
@@ -98,11 +198,17 @@
     const next=list.ownerDocument.createElement("button");
     next.type="button";next.className="memoryNext";
     next.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h2q4 0 7 6t7 6h2m-3-3 3 3-3 3M3 18h2q2 0 4-3M15 8q2-2 4-2h2m-3-3 3 3-3 3"/></svg>Autre souvenir';
-    next.onclick=advance;
+    next.onclick=()=>advance();
     tools.append(next);
+    when.dataset.position=(position+1)+" / "+deck.length;
+    const progress="Souvenir "+(position+1)+" sur "+deck.length;
+    open.setAttribute("aria-description",label+". "+progress);
+    stopPaging=enablePaging(open,advance);
     if(returning){
-     next.focus({preventScroll:true});
-     status.textContent=label+" · "+heading+" · "+card.querySelector(".journeyFooter").textContent;
+     if(source!=="touch")(source==="keys"?open:next).focus({preventScroll:true});
+     status.textContent=progress+" · "+heading+" · "+card.querySelector(".journeyFooter").textContent;
+     if(root.matchMedia("(prefers-reduced-motion:no-preference)").matches)
+      media.animate([{translate:step*12+"px 0",opacity:.72},{translate:"0 0",opacity:1}],{duration:200,easing:"ease-out"});
     }
    }
   }
@@ -122,7 +228,7 @@
   start.querySelector("span").textContent=text;
   start.setAttribute("aria-label",text+" · "+card.querySelector(".journeyCountry").textContent);
  }
- const api=Object.freeze({choices,show,sync,renew});
+ const api=Object.freeze({choices,chapters,show,sync,renew});
  if(root)root.BEAM_REMEMBER=api;
  if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:undefined);

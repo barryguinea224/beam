@@ -70,6 +70,7 @@ async function checkAlbum(page,shot){
  });
  await page.waitForFunction(()=>[...document.querySelectorAll('#trips img[data-is-private="true"]')].filter(im=>im.complete&&im.naturalWidth).length===3,null,{timeout:6000});
  await shot("carnet");
+ await checkYears(page,shot);
  for(const long of [false,true]){
   if(long)await page.evaluate(()=>{
    trips[0].title="Le jour où nous avons fait le tour de l’île en pirogue";
@@ -90,6 +91,93 @@ async function checkAlbum(page,shot){
   await page.locator("#detailClose").click({timeout:5000});
  }
  if(process.env.CINEMA_FIXTURES)await page.unroute(route);
+}
+async function checkPaging(page){
+ const session=await page.context().newCDPSession(page);
+ const lead=page.locator(".memoryLead .tripOpen");
+ const id=()=>lead.getAttribute("data-id");
+ const first=await id();
+ async function swipe(direction){
+  const {x,y,width,height}=await lead.boundingBox();
+  const touch=(type,progress)=>session.send("Input.dispatchTouchEvent",{
+   type,touchPoints:type==="touchEnd"?[]:[{x:x+width*(.5+direction*progress),y:y+height*.3}]
+  });
+  await touch("touchStart",-.25);
+  for(const p of [-.15,0,.15,.25])await touch("touchMove",p);
+  await touch("touchEnd");
+ }
+ try{
+  await swipe(-1);
+  assert.notEqual(await id(),first);
+  assert.equal(await page.locator("#tripDetailModal").isVisible(),false);
+  assert.equal(await page.locator(".memoryWhen").getAttribute("data-position"),"2 / 2");
+  await swipe(1);
+  assert.equal(await id(),first);
+ }finally{await session.detach()}
+ await lead.press("ArrowLeft");
+ assert.notEqual(await id(),first);
+ assert.ok(await lead.evaluate(el=>document.activeElement===el));
+ await lead.press("ArrowRight");
+ assert.equal(await id(),first);
+ await lead.evaluate(open=>{
+  const fire=(type,x,y,n=1)=>{
+   const touches=[new Touch({identifier:4,target:open,clientX:x,clientY:y})];
+   if(n===2)touches.push(new Touch({identifier:5,target:open,clientX:x+30,clientY:y}));
+   open.dispatchEvent(new TouchEvent(type,{touches:type==="touchend"?[]:touches,changedTouches:touches}));
+  };
+  for(const [x,y,n] of [[140,205,1],[40,190,2],[40,320,1]]){
+   fire("touchstart",150,200);
+   fire("touchmove",x,y,n);
+   fire("touchend",x,y);
+  }
+ });
+ assert.equal(await id(),first);
+ assert.equal(await page.locator("#memoryStampArc").count(),1);
+ assert.equal(await page.locator("#detailStampYear").count(),1);
+ assert.equal(await page.locator(".memoryStamp text").last().textContent(),"2025");
+ assert.ok(await lead.evaluate(open=>{
+  const r=s=>open.querySelector(s).getBoundingClientRect(),stamp=r(".memoryStamp");
+  return stamp.width>0&&stamp.left>r(".journeyCountry").right&&
+    stamp.top>=r(".journeyBackdrop").bottom&&stamp.bottom<=open.parentElement.querySelector(".memoryTools").getBoundingClientRect().top;
+ }));
+}
+async function checkYears(page,shot){
+ await page.evaluate(()=>{
+  const mock=window.__premiumFixture;
+  const extra=["2024-12-28","2023-05-11","2023-04-01","2021-11-07"].map((date,i)=>({
+   ...trips[0],id:"33333333-3333-4333-8333-"+String(i+1).padStart(12,"0"),
+   title:["Le retour à la maison","Escapade à Paris","Un soir à Dakar","Rabat"][i],
+   country_code:["GN","FR","SN","MA"][i],cities:[],entry_date:date,exit_date:date
+  }));
+  trips.push(...extra);
+  mock.photos.push(...extra.map((trip,i)=>({...mock.photos[0],trip_id:trip.id,id:"77777777-3333-4333-8333-"+String(i+1).padStart(12,"0"),
+   storage_path:"fictional/journal-"+[3,2,4,1][i]+".webp"})));
+  render();window.scrollTo(0,0);
+ });
+ const years=page.locator(".memoryYear select");
+ assert.deepEqual(await years.evaluateAll(nodes=>nodes.map(n=>n.value)),["2026","2024","2023","2021"]);
+ assert.equal(await page.locator(".completedTripsList .journeyTrip").count(),7);
+ assert.equal(await page.locator(".memoryWide").count(),2);
+ await years.first().selectOption("2023");
+ assert.ok(await years.nth(2).evaluate(el=>el===document.activeElement&&
+  el.getBoundingClientRect().top>=document.querySelector("#mobileHomeBrand").getBoundingClientRect().bottom));
+ assert.equal(await years.first().inputValue(),"2026");
+ await years.nth(2).selectOption("2025");
+ assert.ok(await page.locator(".memoryLead .tripOpen").evaluate(el=>el===document.activeElement));
+ await years.first().selectOption("2024");
+ await page.waitForFunction(()=>[...document.querySelectorAll(".memoryWide .journeyBackdrop")].some(im=>im.dataset.isPrivate==="true"&&im.naturalWidth),null,{timeout:5000});
+ await page.evaluate(()=>document.activeElement.blur());
+ await shot("annees");
+ await page.evaluate(()=>window.scrollTo(0,0));
+ await page.locator(".memoryLead .memoryNext").click();
+ const remaining=await page.locator(".journeyTrip:not(.memoryLead) .journeyFooter").allTextContents();
+ assert.deepEqual(await years.evaluateAll(nodes=>nodes.map(n=>n.value)),[...new Set(remaining.map(s=>s.slice(-4)))]);
+ assert.equal(await page.locator(".journeyTrip").count(),7);
+ assert.equal(await page.locator(".memoryLead").count(),1);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await page.evaluate(()=>{
+  trips.splice(3);window.__premiumFixture.photos.splice(4);render();window.scrollTo(0,0);
+ });
 }
 async function exerciseRemember(page,dir,width){
  const at=s=>page.locator(s),click=s=>at(s).click({timeout:5500});
@@ -136,6 +224,8 @@ async function exerciseRemember(page,dir,width){
  });
  assert.ok(layout,"The memory's buttons must be on screen, separated from the dates and bottom bar");
  await shot("accueil");
+ await checkPaging(page);
+ assert.deepEqual(await requests(),visible);
  await page.clock.setFixedTime(new Date("2026-12-15T07:00:00Z"));
  await page.evaluate(()=>renewHomeMemory());
  assert.equal(await at(".memoryWhen").innerText(),"Souvenir du jour");
@@ -193,6 +283,7 @@ async function exerciseRemember(page,dir,width){
  assert.equal(await at("#memoryReplay").isVisible(),false);
  await click("#detailSlideshowClose");
  await click("#mobileAllTrips");assert.equal(await at(".memoryLead").count(),0);
+ assert.equal(await at(".memoryYear,.memoryStamp").count(),0);
  assert.match(await at(".journeyTrip").first().innerText(),/Room/);
  await click("#mobileMemories");
  await page.evaluate(()=>{
