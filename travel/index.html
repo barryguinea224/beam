@@ -2270,6 +2270,22 @@ const carnetNavigation={
 stampBookController=window.BEAM_PASSPORT?.init(carnetNavigation);
 livingMapController=window.BEAM_LIVING_MAP?.init({
  ...carnetNavigation,
+ async loadFirstPhoto(id,visible){
+  const uid=user?.id,trip=trips.find(t=>t.id===id&&!t.deleting);
+  const current=()=>visible()&&accountState==="active"&&user?.id===uid&&!offlineMode&&navigator.onLine&&trips.some(t=>t.id===id&&!t.deleting);
+  if(!S||!uid||!trip||!current())return "";
+  try{
+   const {data,error}=await S.from("media").select("id,trip_id,user_id,storage_path,is_favorite,created_at")
+    .eq("trip_id",id).eq("user_id",uid).order("created_at",{ascending:true});
+   if(error||!Array.isArray(data)||!current())return "";
+   const owned=data.filter(p=>p?.user_id===uid&&p.trip_id===id&&typeof p.storage_path==="string"&&p.storage_path.length);
+   const row=owned.find(p=>p.id===trip.cover_media_id)||owned.find(p=>p.is_favorite===true)||owned[0];
+   if(!row)return "";
+   const {data:signed,error:signError}=await S.storage.from("media").createSignedUrl(row.storage_path,300);
+   if(signError||!current())return "";
+   return window.BEAM_VISUAL_CARDS.trustedSignedUrl(signed?.signedUrl,C.supabaseUrl);
+  }catch{return ""}
+ },
  async loadGeometry(){
   let source=$("#map svg");
   if(!source){

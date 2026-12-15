@@ -50,6 +50,48 @@ async function exerciseMap(page,width){
  assert.ok(await el(".lmLifeSeal").first().evaluate(e=>e.getBoundingClientRect().width>=55));
  assert.ok(await el("#livingMap .lmScroll").evaluate(e=>e.scrollWidth<=e.clientWidth+1));
  await shot("ma-vie");
+ // Synthetic private photo, no real backend requests. Preserve the stamp-only
+ // version when no owned photo exists, then test one selected cover.
+ assert.equal(await el(".lmLifeWithPhoto").count(),0);
+ await click("lmClose");
+ const fixtureUrl=await page.evaluate(()=>{
+  const uid=user.id,id=trips.find(t=>t.country_code==="SN").id;
+  const url=new URL("/storage/v1/object/sign/media/fixture-first.webp?token=fake",C.supabaseUrl).href;
+  window.__lifePhotoFixture={from:S.from,storageFrom:S.storage.from,paths:[]};
+  const rows=[
+   {id:"foreign",user_id:"someone-else",trip_id:id,storage_path:"other.webp"},
+   {id:"favorite",user_id:uid,trip_id:id,storage_path:"favorite.webp",is_favorite:true},
+   {id:"cover",user_id:uid,trip_id:id,storage_path:"cover.webp"}
+  ];
+  trips.find(t=>t.id===id).cover_media_id="cover";
+  const previous=window.__lifePhotoFixture;
+  S.from=table=>{
+   const q=previous.from.call(S,table);
+   if(table!=="media")return q;
+   const filters={};
+   const query={select(){return query},eq(k,v){filters[k]=v;return query},order(){return query},
+    then(ok,fail){return Promise.resolve({data:filters.trip_id===id?rows:[],error:null}).then(ok,fail)}};
+   return query;
+  };
+  S.storage.from=()=>({createSignedUrl:async path=>{previous.paths.push(path);return {data:{signedUrl:url},error:null}}});
+  return url;
+ });
+ await page.route(fixtureUrl,route=>route.fulfill({status:200,contentType:"image/svg+xml",headers:{"cache-control":"no-store"},body:'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><rect width="900" height="600" fill="#497660"/><circle cx="450" cy="260" r="140" fill="#c9ac74"/></svg>'}));
+ await click("lmStoryOpen");
+ await el(".lmLifeWithPhoto img").waitFor({state:"visible",timeout:6000});
+ assert.equal(await el(".lmLifeWithPhoto").count(),1);
+ assert.ok(await el(".lmLifeMemory").first().locator("img").evaluate(img=>img.complete&&img.naturalWidth===900&&getComputedStyle(img).objectFit==="contain"));
+ assert.deepEqual(await page.evaluate(()=>window.__lifePhotoFixture.paths),["cover.webp"]);
+ assert.ok(await el("#livingMap .lmScroll").evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+ await shot("ma-vie-photo");
+ await click("lmClose");
+ assert.equal(await el(".lmLifePhoto img").count(),0);
+ await page.evaluate(()=>{
+  S.from=window.__lifePhotoFixture.from;S.storage.from=window.__lifePhotoFixture.storageFrom;
+  delete window.__lifePhotoFixture;delete trips.find(t=>t.country_code==="SN").cover_media_id;
+ });
+ await page.unroute(fixtureUrl);
+ await click("lmStoryOpen");
  await el(".lmLifeMemory").first().click();
  assert.ok(await el("#tripDetailModal").isVisible());
  await click("detailClose");
