@@ -54,11 +54,13 @@ function featuredHTML(activities,photos){
     '<span class="albumPhotoWait" aria-hidden="true"></span></button>').join("");
   const gallery=linked.length===1?buttons:
    '<div class="albumMomentGallery albumMomentGallery-'+linked.length+'">'+buttons+'</div>';
+  const duration=Number(activity.duration_days);
+  const meta=[activity.place?String(activity.place):"",Number.isInteger(duration)&&duration>=2&&duration<=30?FR.count(duration,"jour"):""].filter(Boolean).map(esc).join(" · ");
   return '<article class="albumMoment" data-activity-id="'+esc(activity.id)+'">'+gallery+
    '<div class="albumMomentStory">'+
     (activity.happened_on?'<time datetime="'+esc(activity.happened_on)+'">'+esc(date(activity.happened_on))+'</time>':"")+
     '<h4>'+esc(activity.title||"Souvenir")+'</h4>'+
-    (activity.place?'<p>'+esc(activity.place)+'</p>':"")+
+    (meta?'<p>'+meta+'</p>':"")+
    '</div></article>';
  }).join("");
 }
@@ -66,13 +68,17 @@ function orientation(row){
  const w=Number(row?.width),h=Number(row?.height);
  return w>0&&h>0?(h>w*1.15?"portrait":w>h*1.3?"landscape":"square"):"square";
 }
+function printRatio(row){
+ const w=Number(row?.width),h=Number(row?.height);
+ return Number.isFinite(w)&&Number.isFinite(h)&&w>0&&h>0?Math.max(.45,Math.min(3,w/h)):1;
+}
 function mosaicHTML(photos,canEdit=false){
  const rows=Array.isArray(photos)?photos:[];
  // Preserve chronology. Pair close-ups with wider shots in the same row,
  // fitting the photos to each other instead of leaving gaps under landscapes.
  function tile(row){
   const shape=orientation(row);
-  return '<figure class="albumTile albumTile-'+shape+'" data-media-id="'+esc(row.id)+'">'+
+  return '<figure class="albumTile albumTile-'+shape+'" style="--print-ratio:'+printRatio(row).toFixed(4)+'" data-media-id="'+esc(row.id)+'">'+
    '<button type="button" class="albumTilePhoto photoTap" data-id="'+esc(row.id)+
     '" data-album-photo-id="'+esc(row.id)+'" aria-label="Voir cette photo'+
     (canEdit?' et choisir comme couverture':'')+'">'+
@@ -81,9 +87,18 @@ function mosaicHTML(photos,canEdit=false){
   '</figure>';
  }
  const strips=[];
+ function strip(items){
+  const single=items.length===1;
+  const ratio=items.reduce((sum,row)=>sum+printRatio(row),0);
+  return '<div class="albumStrip'+(single?' albumLead':'')+'" style="--strip-ratio:'+ratio.toFixed(4)+'">'+items.map(tile).join("")+'</div>';
+ }
  let i=0;
- if(rows.length%2)strips.push('<div class="albumStrip albumLead">'+tile(rows[i++])+'</div>');
- for(;i<rows.length;i+=2)strips.push('<div class="albumStrip">'+tile(rows[i])+tile(rows[i+1])+'</div>');
+ // Two wide anchor prints frame a longer sequence when both ends suit it.
+ const anchors=rows.length>=6&&rows.length%2===0&&orientation(rows[0])==="landscape"&&orientation(rows[rows.length-1])==="landscape";
+ if(rows.length%2||anchors)strips.push(strip([rows[i++]]));
+ const end=anchors?rows.length-1:rows.length;
+ for(;i<end;i+=2)strips.push(strip(rows.slice(i,i+2)));
+ if(anchors)strips.push(strip([rows[rows.length-1]]));
  return strips.join("");
 }
 function statsHTML(trip,photoCount,offline=false){

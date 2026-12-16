@@ -227,3 +227,31 @@
  #photoChoice .choiceCaption{padding-inline:8px}
  #photoChoice #choiceWhen{font-size:12px}
 }
+
+/* V105.1 — a new chapter, without a compulsory wizard.
+   Keep the existing form, fields, validation, focus, and photo flow. */
+#tripForm .tripCreateEditorial{display:none}
+#tripForm[data-mode="create"]{--trip-paper:#faf8f0;--trip-ink:#143e35;--trip-brass:#81602c;background:var(--trip-paper);color:var(--trip-ink)}
+#tripForm[data-mode="create"] .tripCreateEditorial{display:block}
+#tripForm[data-mode="create"] .top{background:var(--trip-paper);padding:14px 0 8px;align-items:center;gap:8px}
+#tripForm .tripEditorialHeading{min-width:0}
+#tripForm[data-mode="create"] .tripChapterLabel{font:600 10px/1.4 system-ui,sans-serif;letter-spacing:.11em;color:var(--trip-brass);margin:0 0 4px}
+#tripForm[data-mode="create"] #tripTitle{font:400 clamp(24px,6.4vw,31px)/1.1 Georgia,"Times New Roman",serif;letter-spacing:-.03em;color:var(--trip-ink)}
+#tripForm[data-mode="create"] .tripEditorIntro{margin:2px 0 17px;font:400 13px/1.45 system-ui,sans-serif;color:#52645b}
+#tripForm[data-mode="create"] .tripPhotoOptional{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;font:600 14px/1.4 system-ui,sans-serif}
+#tripForm .tripPhotoOptional span,#tripForm .tripExtrasOptional{font:400 12px/1.35 system-ui,sans-serif;color:#52645b}
+#tripForm[data-mode="create"] #photoField .tripPhotoPick{min-height:62px;background:#edf2e9;border:1px solid #a8b9a9;border-radius:8px;color:var(--trip-ink)}
+#tripForm[data-mode="create"] #photoInfo{font-size:12px}
+#tripForm[data-mode="create"] #tripSkipPhoto{min-height:44px;font-size:13px}
+#tripForm[data-mode="create"] .tripEditorSection{border-top:1px solid #ddd9ca;padding-top:14px;margin:9px 0 4px;font:400 23px/1.2 Georgia,"Times New Roman",serif;color:var(--trip-ink)}
+#tripForm[data-mode="create"] .tripLocation{margin:8px 0 14px;gap:10px}
+#tripForm[data-mode="create"] .field :is(input:not([type="file"]),select,textarea),#tripForm[data-mode="create"] #tripCalendar>summary{border-color:#b2b9ad;background:#fffefa;border-radius:8px}
+#tripForm[data-mode="create"] .tripDatesHeading{border-top:1px solid #ddd9ca;padding-top:9px;margin-top:2px}
+#tripForm[data-mode="create"] #tripExtras{border-color:#ddd9ca;margin-top:14px}
+#tripForm[data-mode="create"] #tripExtras>summary{gap:8px}
+#tripForm[data-mode="create"] #tripExtras>summary .tripExtrasOptional{margin-left:auto}
+#tripForm[data-mode="create"] #tripExtras>summary::after{margin-left:0}
+#tripForm[data-mode="create"] .tripSubmit{background:var(--trip-paper);border-color:#ddd9ca;padding-top:10px}
+#tripForm[data-mode="create"] #saveTrip{background:var(--trip-ink);border-radius:8px}
+#tripForm[data-mode="create"] .tripSaveHint{margin:6px 0 0;text-align:center;font:400 11px/1.4 system-ui,sans-serif;color:#52645b}
+@media(max-width:359px){#tripForm[data-mode="create"] .tripChapterLabel{font-size:9px;letter-spacing:.06em}#tripForm[data-mode="create"] #tripTitle{font-size:24px}#tripForm[data-mode="create"] .tripEditorIntro{margin-bottom:12px}}

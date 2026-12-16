@@ -167,9 +167,9 @@ async function main(){
     assert.equal(await page.locator("#detailPellicule .albumTile-portrait").count()>0,true);
     assert.equal(await page.locator("#detailPellicule .albumTile-landscape").count()>0,true);
     const albumImages=await page.locator(".albumMomentPhoto img,.albumTilePhoto img").evaluateAll(nodes=>
-     nodes.map(el=>getComputedStyle(el).objectFit));
-    assert.ok(albumImages.length>=2&&albumImages.every(fit=>fit==="cover"),
-     "Moments forts and pellicule should fill their frames without grey letterboxing");
+     nodes.map(el=>({fit:getComputedStyle(el).objectFit,mosaic:!!el.closest(".albumTilePhoto")})));
+    assert.ok(albumImages.length>=2&&albumImages.every(({fit,mosaic})=>fit===(mosaic?"contain":"cover")),
+     "Gallery preserves complete photographs; featured moments retain their editorial crop");
     assert.match(await page.locator("#detailIntro").innerText(),/2026/);
     assert.match(await page.locator("#detailStops").innerText(),/Allemagne/);
     assert.equal(await page.locator(".albumRoute").count(),0,"No itinerary/Étapes duplicate");

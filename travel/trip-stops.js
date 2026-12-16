@@ -90,9 +90,22 @@ function renderList(target,trip,editable,onEdit,onRemove){
   dates.append(" · ",duration);
   const stamp=doc.createElement("span");stamp.className="tripStopStamp";
   stamp.setAttribute("aria-hidden","true");
+  // Use the same dated, country-specific artwork as the album cover.
+  // Standalone SVG image avoids shared IDs and inherited SVG rules.
   const art=root?.BEAM_VISUAL_CARDS?.countryArt(stop.country_code);
-  if(art){
-   const image=doc.createElement("img");image.alt="";image.src=art;
+  const design=root?.BEAM_STAMP_ART?.design?.(stop.country_code,stop.entry_date);
+  if(design||art){
+   const image=doc.createElement("img");image.alt="";
+   if(design){
+    stamp.classList.add("tripStopDatedStamp");
+    stamp.style.setProperty("--stop-stamp-tilt",design.tilt+"deg");
+    image.addEventListener("error",()=>{
+     stamp.classList.remove("tripStopDatedStamp");
+     stamp.style.removeProperty("--stop-stamp-tilt");
+     if(art)image.src=art;else image.remove();
+    },{once:true});
+    image.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(design.svg);
+   }else image.src=art;
    stamp.append(image);
   }
   summary.append(info,stamp,dates);card.append(summary);

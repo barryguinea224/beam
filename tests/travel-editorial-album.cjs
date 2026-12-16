@@ -258,6 +258,12 @@ async function checkRoute(page,dir,width){
  });
  assert.ok(frame.width<300&&frame.inside&&!frame.overlap,JSON.stringify(frame));
  assert.equal(await at("#detailAlbumMap .flightDestination").count(),2);
+ assert.match(await at("#detailMapCaption").innerText(),/liaisons indicatives/);
+ assert.equal(await at("#detailMomentCount").innerText(),"2 moments");
+ const stopStamp=at("#detailStops .tripStopDatedStamp img").first();
+ await stopStamp.evaluate(img=>img.decode());
+ const stampSource=decodeURIComponent(await stopStamp.getAttribute("src"));
+ assert.match(stampSource,/>DE<\/text>/);assert.match(stampSource,/12 NOV 2026/);
  assert.match(await at("#detailStops").innerText(),/12 → 13 nov\. 2026 · 2 jours/);
  assert.equal(await at("#detailFacts").isVisible(),false);
  await page.screenshot({path:dir+"/route-"+width+".png"});
@@ -334,6 +340,12 @@ async function main(){
     assert.equal(await page.locator("#detailStats + #detailNoteSection + #detailPelliculeSection + #detailFeaturedSection").count(),1);
     assert.equal(await page.locator("#detailNoteToggle").isVisible(),false);
     assert.ok(await page.locator("#detailSheet").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    const coverImage=page.locator("#detailPhotos .detailPhoto:first-child img");
+    await coverImage.evaluate(img=>img.decode());
+    assert.ok(await coverImage.evaluate(img=>{
+     const gallery=img.closest("#detailPhotos").getBoundingClientRect(),r=img.getBoundingClientRect();
+     return Math.abs(gallery.bottom-r.bottom)<=1&&Math.abs(gallery.top-r.top)<=1&&getComputedStyle(img).objectFit==="scale-down";
+    }),"Cover must have no residual vertical band");
     await page.screenshot({path:dir+"/detail-"+width+".png"});
     await page.locator("#detailNoteSection").evaluate(n=>{
      const note=n.querySelector("#detailNote");note.textContent="Souvenir de voyage ".repeat(70);
@@ -372,6 +384,7 @@ async function main(){
      await tile.scrollIntoViewIfNeeded();
      await tile.locator("img").waitFor({state:"attached"});
      await tile.locator("img").evaluate(img=>img.decode());
+     assert.equal(await tile.locator("img").evaluate(img=>getComputedStyle(img).objectFit),"contain");
     }
     const pair=await page.locator("#detailPellicule .albumTile").evaluateAll(nodes=>nodes.map(t=>t.getBoundingClientRect().bottom));
     assert.equal(pair[0],pair[1]);
@@ -443,8 +456,7 @@ async function main(){
     await page.locator("#tripDetailModal").waitFor({state:"hidden"});
     // Reproduce the reported German album with conflicting older SVG styles.
     // The production database is not involved: these are synthetic rows.
-    assert.equal(await page.locator("#detailStampDiagnostic").isVisible(),false);
-    await page.evaluate(()=>history.replaceState(null,"",location.pathname+"?diagnostic-cachet=1"));
+    assert.equal(await page.locator("#detailStampDiagnostic").count(),0);
     const oldStyle=await page.addStyleTag({content:"#tripDetailModal #detailFallbackStamp{display:block!important} #tripDetailModal #detailDestinationStamp{display:none!important}"});
     await page.evaluate(()=>{
      const trip=trips.find(t=>t.id===window.__premiumFixture.rows[0].id);
@@ -471,15 +483,10 @@ async function main(){
      return green>100;
     }));
     await page.screenshot({path:dir+"/cachet-allemagne-"+width+".png"});
-    const diagnostic=page.locator("#detailStampDiagnostic");
-    await page.waitForFunction(()=>document.querySelector("#detailStampDiagnostic").textContent.includes("Cachet générique : absent du DOM"));
-    assert.ok(await diagnostic.isVisible());
-    assert.match(await diagnostic.innerText(),/V104\.2\.3[\s\S]*Moteur : présent[\s\S]*Pays : DE[\s\S]*Date valide : oui[\s\S]*Dessin généré : oui/);
     await page.locator("#detailClose").click();
     await page.evaluate(()=>{const old=window.__stampTestOriginal;Object.assign(trips.find(t=>t.id===old.id),old);delete window.__stampTestOriginal});
     await oldStyle.evaluate(e=>e.remove());
-    assert.equal(await page.locator("#detailStampDiagnostic").isVisible(),false);
-    await page.evaluate(()=>history.replaceState(null,"",location.pathname));
+    assert.equal(await page.locator("#detailStampDiagnostic").count(),0);
     await require("./helpers/remember-mobile.cjs").exerciseRemember(page,dir,width);
     await require("./helpers/cinema-mobile.cjs").exerciseCinema(page,dir,width);
     await require("./helpers/year-mobile.cjs").exerciseYear(page,dir,width);

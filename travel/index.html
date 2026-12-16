@@ -532,8 +532,10 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
  <button type="button" data-mobile-view="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg><span>Carte</span></button>
 </nav><footer class="jyAppFooter">J&#39;y étais by BEAM</footer></main>
 <button id="addFloating" type="button" hidden aria-label="Ajouter un voyage" title="Ajouter un voyage">+</button>
-<div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="tripTitle"><form id="tripForm" class="sheet"><div class="top"><h2 id="tripTitle">Ajouter un voyage</h2><button type="button" id="close" class="btn ghost">Fermer</button></div>
+<div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="tripTitle"><form id="tripForm" class="sheet"><div class="top"><div class="tripEditorialHeading"><p class="tripCreateEditorial tripChapterLabel">MON CARNET · NOUVEAU CHAPITRE</p><h2 id="tripTitle">Ajouter un voyage</h2></div><button type="button" id="close" class="btn ghost">Fermer</button></div>
+<p class="tripCreateEditorial tripEditorIntro">Un lieu, des dates, une histoire.</p>
 <button type="button" id="tripOngoing" class="tripLink" hidden></button>
+<p class="tripCreateEditorial tripPhotoOptional">Les photos <span>Facultatif</span></p>
 <div id="photoField" class="field">
  <label for="photos" class="tripPhotoPick">
   <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m3 17 5-4 3 2 5-6 5 6"/></svg>
@@ -543,7 +545,8 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
  <p id="photoInfo" class="photoHelp">Photos privées · 15 max. · 8 Mo chacune<span class="drp-sr">. JPEG, PNG ou WebP uniquement. Les images sont converties en WebP sans données GPS avant l'envoi.</span></p>
  <p id="photoLoadStatus" class="photoHelp hidden" role="status" aria-live="polite"><span class="photoSpinner" aria-hidden="true"></span>Chargement de vos photos…</p><p id="photoUsage" class="photoHelp" role="status" aria-live="polite">0 / 15 photos enregistrées</p><button type="button" id="photoOrganize" class="tripLink" aria-haspopup="dialog" hidden><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg>Organiser</button>
  <p id="photoSelectionNote" class="photoHelp" role="status" hidden></p><div id="photoGallery" class="photoGrid" aria-label="Photos enregistrées et en attente"></div><p id="photoMessage" class="notice hidden" role="alert"></p><button id="photoRetry" type="button" class="btn ghost hidden">Réessayer</button></div>
-<button type="button" id="tripSkipPhoto" class="tripLink">Commencer sans photo</button>
+<button type="button" id="tripSkipPhoto" class="tripLink">Continuer sans photo</button>
+<h3 class="tripCreateEditorial tripEditorSection" id="tripDestinationHeading">Destination</h3>
 <div class="tripLocation">
  <div class="field"><label for="tripCities">Lieu ou ville</label><input name="cities" id="tripCities" required placeholder="Ex. Kassa, Labé ou Dakar"></div>
  <div class="field">
@@ -554,7 +557,7 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
   <select id="tripCountrySelect" name="country_code" aria-label="Pays sélectionné" required><option value="">Choisir un pays</option></select>
  </div>
 </div>
-<div class="tripFieldHeading"><span id="tripWhen">Dates</span><button id="tripToday" class="tripLink" type="button">Aujourd’hui</button></div>
+<div class="tripFieldHeading tripDatesHeading"><span id="tripWhen">Dates</span><button id="tripToday" class="tripLink" type="button">Aujourd’hui</button></div>
 <button type="button" id="tripPhotoDates" class="tripLink" hidden></button>
 <details id="tripCalendar" open>
  <summary aria-labelledby="tripWhen tripDateSummary"><span id="tripDateSummary">Choisir les dates</span></summary>
@@ -562,14 +565,14 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
 </details>
 <div class="field" id="tripTitleField"><label for="tripPersonalTitle" id="tripTitleLabel">Titre personnel (facultatif, 60 caractères)</label><input id="tripPersonalTitle" name="title" maxlength="60" type="text" autocomplete="off" placeholder="Ex. Le Japon, enfin."></div>
 <details id="tripExtras" open>
- <summary><span>Plus de détails<small id="tripDefaults"></small></span></summary>
+ <summary><span>Plus de détails<small id="tripDefaults"></small></span><span class="tripCreateEditorial tripExtrasOptional">Facultatif</span></summary>
  <div class="two"><div class="field"><label for="isDomestic">Voyage intérieur ?</label><select name="is_domestic" id="isDomestic"><option value="false">Non</option><option value="true">Oui</option></select><small id="domesticHint">Vous pouvez corriger cette proposition.</small></div><div class="field"><label for="tripPurpose">Motif</label><select name="purpose" id="tripPurpose"><option value="tourisme">Tourisme</option><option value="affaires">Affaires</option><option value="etudes">Études</option><option value="famille">Famille</option><option value="sante">Santé</option><option value="transit">Transit</option><option value="autre">Autre</option></select></div></div>
  <div class="two" id="stayDetails"><div class="field"><label for="tripAirline">Compagnie aérienne (facultatif)</label><input id="tripAirline" name="airline" type="text" maxlength="160" autocomplete="off" placeholder="Ex. Air France"><small>Nom uniquement, sans billet ni numéro de réservation.</small></div><div class="field"><label for="tripHotel">Hôtel / hébergement (facultatif)</label><input id="tripHotel" name="hotel" type="text" maxlength="160" autocomplete="off" placeholder="Ex. Hôtel Bellevue"><small>Nom uniquement, sans justificatif ni numéro de réservation.</small></div></div>
 <div class="field"><label for="tripCompanions">Voyagé avec (facultatif)</label><input id="tripCompanions" name="companions" type="text" maxlength="200" autocomplete="off" placeholder="Ex. Maman, Aïssatou, mon frère Ibrahima"><small>Prénoms ou liens seulement, sans nom complet ni numéro de téléphone.</small></div>
 <div class="field"><label for="tripNote">Souvenir / note privée</label><textarea name="note" id="tripNote"></textarea></div>
 </details>
 <p role="alert" id="tripMsg" class="notice hidden"></p><section id="tripOverlapOffer" class="tripOverlapOffer hidden" role="status" aria-live="polite" aria-label="Excursion pendant un voyage"><p id="tripOverlapText"></p><div class="tripOverlapActions"><button id="tripOverlapStop" type="button" class="btn">L'ajouter comme excursion à ce voyage</button><button id="tripOverlapActivity" type="button" class="btn">L'ajouter comme activité</button><button id="tripOverlapEditDates" type="button" class="btn ghost">Modifier les dates</button></div><p id="tripOverlapFeedback" class="tripOverlapFeedback" aria-live="polite"></p></section>
-<div class="tripSubmit"><button id="saveTrip" class="btn" type="submit">Créer mon souvenir</button></div>
+<div class="tripSubmit"><button id="saveTrip" class="btn" type="submit">Créer mon souvenir</button><p class="tripCreateEditorial tripSaveHint">Vous pourrez enrichir ce souvenir à tout moment, selon vos droits d’accès.</p></div>
 </form></div>
 <div id="tripDetailModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="detailCountryTitle" aria-describedby="detailIntro">
   <div id="detailSheet" class="sheet detailSheet" tabindex="-1">
@@ -601,7 +604,6 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
         <p id="detailLifecycle" class="detailLifecycle hidden" role="status"></p></div>
       </header>
     </section>
-    <output id="detailStampDiagnostic" hidden style="display:none;margin:12px 18px;padding:10px;border:1px solid #b6ad97;background:#fffdf5;color:#173f35;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 system-ui,sans-serif" aria-label="Diagnostic local du cachet"></output>
     <div class="detailPrimaryActions" aria-label="Actions du voyage">
       <button id="detailSlideshowOpen" type="button" class="hidden" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg>Revivre</button>
       <button id="detailNoPhotoAdd" type="button" class="hidden">Ajouter une photo</button>
@@ -629,7 +631,7 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
     </section>
     <section id="detailItinerarySection" class="albumSection" aria-labelledby="detailItineraryTitle">
       <h3 id="detailItineraryTitle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 5 6-2 8 3 6-2v15l-6 2-8-3-6 2zM8 3v15M16 6v15"/></svg>Itinéraire</h3>
-      <div class="albumMapFrame"><div id="detailAlbumMap" role="img" aria-label="Carte des pays du voyage"></div></div>
+      <figure class="albumItineraryFigure"><div class="albumMapFrame"><div id="detailAlbumMap" role="img" aria-label="Carte des pays du voyage"></div></div><figcaption id="detailMapCaption" class="albumMapCaption" hidden></figcaption></figure>
     </section>
     <section id="detailStopsSection" class="tripStopsSection" aria-labelledby="detailStopsTitle">
       <h3 id="detailStopsTitle">Étapes</h3>
@@ -657,7 +659,7 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
     <p id="detailVisaGuide" class="detailVisaGuide" hidden></p><p id="detailLoyaltyHint" class="loyaltyTripHint" hidden></p>
     <p id="detailStatus" role="alert" class="notice hidden"></p>
     <details id="detailTimelineDisclosure" class="albumTimeline">
-      <summary>Voir tout le voyage jour par jour</summary>
+      <summary><span>Voir tout le voyage jour par jour</span><span id="detailMomentCount" class="albumMomentCount" hidden></span></summary>
 <section id="detailActivitiesSection" class="detailSection" aria-labelledby="detailActivitiesTitle"><h3 id="detailActivitiesTitle">Moments</h3><div id="detailActivities" aria-live="polite"></div>
       <form id="detailActivityForm" class="detailActivityForm hidden"><h4>Ajouter une activité</h4>
         <div class="field"><label for="activityTitle">Titre</label><input id="activityTitle" name="title" type="text" maxlength="160" placeholder="Ex. Visite du musée" required></div>
@@ -2335,6 +2337,8 @@ function detailCanEdit(){return detailEditing&&canWrite()&&!offlineMode}
 function detailTimelineSync(){
  const t=$("#detailTimelineDisclosure");
  if(t)t.hidden=!detailCanEdit()&&!detailActivitiesRows.length;
+ const count=$("#detailMomentCount"),n=detailActivitiesRows.length;
+ count.textContent=n?FR.count(n,"moment"):"";count.hidden=!n;
 }
 function detailMayAddMoment(trip){
  return canWrite()&&!offlineMode&&(detailEditing||!!trip&&LIFE.state(trip)==="ongoing");
@@ -2412,12 +2416,13 @@ $("#detailSheet")?.addEventListener?.("scroll",()=>{
 // A route changes with its stops, independently of photo loading or editing.
 let albumMapRevision=0,albumMapSource="";
 async function detailAlbumMap(trip){
- const holder=$("#detailAlbumMap"),flights=window.BEAM_FLIGHT_CONNECTIONS;
+ const holder=$("#detailAlbumMap"),caption=$("#detailMapCaption"),flights=window.BEAM_FLIGHT_CONNECTIONS;
  if(!holder||!flights?.draw||!trip)return;
  const revision=++albumMapRevision,owner=user?.id;
  const current=()=>revision===albumMapRevision&&owner===user?.id&&detailActive(trip.id,detailRequest);
  const localOnly=trip.is_domestic===true&&!(trip.stops||[]).length;
  $("#detailItinerarySection").hidden=localOnly;
+ caption.hidden=true;caption.textContent="";
  holder.setAttribute("aria-label","Carte des pays du voyage");
  if(localOnly){holder.replaceChildren();return}
  const codes=STOPS.codes(trip),home=profile.country_of_residence;
@@ -2459,6 +2464,8 @@ async function detailAlbumMap(trip){
   svg.querySelector(".albumMapNames")?.remove();
   flights.draw(svg,home,codes,centroids,{animate:false,scale:Math.min(1,frame[2]/620)});
   if(pins.length)ALBUM.labelMap(svg,frame,pins,routes);
+  caption.textContent=routes.length?"Pays enregistrés · liaisons indicatives depuis le pays de résidence.":"Pays enregistrés dans ce voyage.";
+  caption.hidden=false;
  }catch{
   detailCentroidsPromise=null;
   if(current()){
@@ -2775,10 +2782,10 @@ function closeTripDetail(returnToResults=false){
  window.BEAM_VISA_GUIDE?.hide($("#detailVisaGuide"));
  $("#tripDetailModal").classList.remove("open");
  $("#detailPractical").open=false;
- $("#detailStampDiagnostic").textContent="";$("#detailStampDiagnostic").hidden=true;$("#detailStampDiagnostic").style.display="none";
  $("#detailDestinationStamp").replaceChildren();$("#detailDestinationStamp").removeAttribute("data-stamp-date");$("#detailDestinationStamp").style.removeProperty("--detail-stamp-tilt");
  $("#detailAlbumMap").replaceChildren();
  $("#detailAlbumMap").style?.removeProperty("aspect-ratio");
+ $("#detailMapCaption").textContent="";$("#detailMapCaption").hidden=true;
  $("#detailAlbumMap").setAttribute("aria-label","Carte des pays du voyage");
  $("#detailPhotos").replaceChildren();$("#detailFeatured")?.replaceChildren();$("#detailPellicule")?.replaceChildren();$("#detailActivities").replaceChildren();
  $("#detailActivityForm").reset();
@@ -3039,34 +3046,6 @@ function openTripDetail(id,memoryLabel=""){
   const fallback=$("#detailFallbackTemplate").content.cloneNode(true);
   fallback.querySelector("[data-stamp-year]").textContent=/^\d{4}-/.test(trip.entry_date)?trip.entry_date.slice(0,4):"BEAM";
   stampSlot.append(fallback);stampSlot.style.removeProperty("--detail-stamp-tilt");
- }
- // Opt-in, local-only troubleshooting. No logging, transmission, storage or identifiers.
- const diagnostic=$("#detailStampDiagnostic");
- const diagnosticEnabled=new URLSearchParams(location.search).get("diagnostic-cachet")==="1";
- diagnostic.hidden=!diagnosticEnabled;diagnostic.style.display=diagnosticEnabled?"block":"none";
- diagnostic.textContent="";
- if(diagnosticEnabled){
-  const request=detailRequest;
-  const updateDiagnostic=()=>{
-   if(request!==detailRequest||!diagnostic.isConnected)return;
-   const describe=el=>el?getComputedStyle(el).display+" / "+Math.round(el.getBoundingClientRect().width)+"px":"absent du DOM";
-   diagnostic.textContent=[
-    "Diagnostic cachet · V104.2.3",
-    "Moteur : "+(typeof window.BEAM_STAMP_ART?.design==="function"?"présent":"absent"),
-    "Pays : "+(stampCode||"invalide"),
-    "Date valide : "+(DAY.validDate(trip.entry_date)?"oui":"non"),
-    "Dessin généré : "+(destinationStamp?"oui":"non"),
-    "Cachet personnalisé : "+describe(stampSlot),
-    "Cachet générique : "+describe(stampSlot.querySelector("#detailFallbackStamp")),
-    "Image autonome : "+(stampSlot.querySelector("img")?.naturalWidth>0?"chargée":stampSlot.querySelector("img")?"en cours":"SVG direct"),
-    "Dessin attendu : "+(destinationStamp?stampCode+" · "+destinationStamp.color:"repli"),
-    "Service worker : "+(navigator.serviceWorker?.controller?"actif":"non actif")
-   ].join("\n");
-  };
-  updateDiagnostic();
-  requestAnimationFrame(()=>requestAnimationFrame(updateDiagnostic));
-  stampSlot.querySelector("img")?.addEventListener("load",updateDiagnostic,{once:true});
-  stampSlot.querySelector("img")?.addEventListener("error",updateDiagnostic,{once:true});
  }
  $("#detailTitle").textContent=cover.subtitle;
  $("#detailTitle").hidden=!cover.subtitle;
