@@ -139,6 +139,10 @@ async function exerciseQuickTrip(page,width){
   assert.equal(await input("#tripCountrySelect"),"");
   assert.equal(await input("#tripEntryDate"),"");
   assert.equal(await el("#saveTrip").innerText(),"Créer mon souvenir");
+  assert.ok(await el(".tripChapterLabel").isVisible());
+  assert.match(await el(".tripPhotoOptional").innerText(),/Les photos\s+Facultatif/);
+  assert.ok(await el("#tripDestinationHeading").isVisible());
+  assert.equal(await el("#photos").evaluate(n=>n.required),false);
  };
  const checkLayout=async()=>{
   const result=await el("#tripForm").evaluate(form=>({
@@ -210,6 +214,8 @@ async function exerciseQuickTrip(page,width){
  await el("#detailModeToggle").click();
  await el("#detailEdit").click();
  assert.equal(await el("#tripExtras").evaluate(d=>d.open),true);
+ assert.equal(await el(".tripChapterLabel").isVisible(),false);
+ assert.equal(await el(".tripSaveHint").isVisible(),false);
  assert.equal(await input("#tripPersonalTitle"),"Un dimanche à Kassa");
  assert.equal(await el("#tripToday").isVisible(),false);
  await el("#close").click();
