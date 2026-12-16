@@ -57,6 +57,7 @@ async function exerciseMap(page,width){
  const fixtureUrl=await page.evaluate(()=>{
   const uid=user.id,id=trips.find(t=>t.country_code==="SN").id;
   const de=trips.find(t=>t.country_code==="DE").id,ae=trips.find(t=>t.country_code==="AE").id;
+  const [gnFirst,gnLast]=trips.filter(t=>t.country_code==="GN").map(t=>t.id);
   const url=new URL("/storage/v1/object/sign/media/fixture-first.webp?token=fake",C.supabaseUrl).href;
   window.__lifePhotoFixture={from:S.from,storageFrom:S.storage.from,paths:[]};
   const rows=[
@@ -64,7 +65,9 @@ async function exerciseMap(page,width){
    {id:"favorite",user_id:uid,trip_id:id,storage_path:"favorite.webp",is_favorite:true},
    {id:"cover",user_id:uid,trip_id:id,storage_path:"cover.webp"},
    {id:"de-photo",user_id:uid,trip_id:de,storage_path:"de.webp"},
-   {id:"ae-photo",user_id:uid,trip_id:ae,storage_path:"ae.webp"}
+   {id:"ae-photo",user_id:uid,trip_id:ae,storage_path:"ae.webp"},
+   {id:"gn-first-photo",user_id:uid,trip_id:gnFirst,storage_path:"gn-first.webp"},
+   {id:"gn-last-photo",user_id:uid,trip_id:gnLast,storage_path:"gn-last.webp"}
   ];
   trips.find(t=>t.id===id).cover_media_id="cover";
   const previous=window.__lifePhotoFixture;
@@ -73,13 +76,14 @@ async function exerciseMap(page,width){
    if(table!=="media")return q;
    const filters={};
    const query={select(){return query},eq(k,v){filters[k]=v;return query},order(){return query},
-    then(ok,fail){return Promise.resolve({data:[id,de,ae].includes(filters.trip_id)?rows:[],error:null}).then(ok,fail)}};
+    then(ok,fail){return Promise.resolve({data:[id,de,ae,gnFirst,gnLast].includes(filters.trip_id)?rows:[],error:null}).then(ok,fail)}};
    return query;
   };
-  S.storage.from=()=>({createSignedUrl:async path=>{previous.paths.push(path);return {data:{signedUrl:url},error:null}}});
+  S.storage.from=()=>({createSignedUrl:async path=>{previous.paths.push(path);return {data:{signedUrl:path.startsWith("gn-")?url+"&visit="+path:url},error:null}}});
   return url;
  });
  await page.route(fixtureUrl,route=>route.fulfill({status:200,contentType:"image/svg+xml",headers:{"cache-control":"no-store"},body:'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><rect width="900" height="600" fill="#497660"/><circle cx="450" cy="260" r="140" fill="#c9ac74"/></svg>'}));
+ for(const path of ["gn-first.webp","gn-last.webp"])await page.route(fixtureUrl+"&visit="+path,route=>route.fulfill({status:200,contentType:"image/svg+xml",headers:{"cache-control":"no-store"},body:'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"><rect width="600" height="900" fill="'+(path==="gn-first.webp"?"#497660":"#b58b48")+'"/></svg>'}));
  await click("lmStoryOpen");
  await el(".lmLifeWithPhoto img").waitFor({state:"visible",timeout:6000});
  assert.equal(await el(".lmLifeWithPhoto").count(),1);
@@ -97,10 +101,24 @@ async function exerciseMap(page,width){
  assert.ok(await horizons.nth(0).locator(".lmHorizonPhoto img").evaluate(img=>img.naturalWidth===900&&getComputedStyle(img).objectFit==="contain"));
  await horizons.nth(2).scrollIntoViewIfNeeded();
  assert.equal(await horizons.nth(2).locator(".lmHorizonPhoto").count(),0);
- assert.deepEqual((await page.evaluate(()=>window.__lifePhotoFixture.paths)).sort(),["ae.webp","cover.webp","de.webp"]);
+ assert.deepEqual((await page.evaluate(()=>window.__lifePhotoFixture.paths.filter(p=>!p.startsWith("gn-")))).sort(),["ae.webp","cover.webp","de.webp"]);
  assert.ok(await el("#livingMap .lmScroll").evaluate(e=>e.scrollWidth<=e.clientWidth+1));
  await shot("horizons-photo");
+ const pair=el(".lmReturnPair"),prints=pair.locator(".lmReturnVisit");
+ assert.equal(await pair.count(),1);assert.equal(await prints.count(),2);
+ await pair.scrollIntoViewIfNeeded();
+ await prints.nth(0).locator("img").waitFor({state:"visible",timeout:6000});
+ await prints.nth(1).locator("img").waitFor({state:"visible",timeout:6000});
+ assert.match(await prints.nth(0).innerText(),/Première visite.*14 juin/s);
+ assert.match(await prints.nth(1).innerText(),/Dernière visite.*3 oct/s);
+ assert.match(await prints.nth(0).locator("img").getAttribute("src"),/visit=gn-first.webp$/);
+ assert.match(await prints.nth(1).locator("img").getAttribute("src"),/visit=gn-last.webp$/);
+ assert.equal(await pair.locator(".lmLifeSeal").count(),2);
+ assert.ok(await pair.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+ assert.deepEqual((await page.evaluate(()=>window.__lifePhotoFixture.paths)).sort(),["ae.webp","cover.webp","de.webp","gn-first.webp","gn-last.webp"]);
+ await shot("retours-diptyque");
  await click("lmClose");
+ assert.equal(await el(".lmReturnPlate img").count(),0);
  assert.equal(await el(".lmHorizonPhoto img").count(),0);
  assert.equal(await el(".lmLifePhoto img").count(),0);
  await page.evaluate(()=>{
@@ -108,7 +126,15 @@ async function exerciseMap(page,width){
   delete window.__lifePhotoFixture;delete trips.find(t=>t.country_code==="SN").cover_media_id;
  });
  await page.unroute(fixtureUrl);
+ for(const path of ["gn-first.webp","gn-last.webp"])await page.unroute(fixtureUrl+"&visit="+path);
  await click("lmStoryOpen");
+ assert.equal(await el(".lmReturnPlate .lmLifeSeal").count(),2);
+ assert.equal(await el(".lmReturnPlate img").count(),0);
+ await el(".lmReturnVisit").last().click();
+ assert.ok(await el("#tripDetailModal").isVisible());
+ assert.equal(await el("#detailCountryTitle").innerText(),"Kindia");
+ await click("detailClose");
+ assert.ok(await el("#lmStory").isVisible());
  await el(".lmLifeMemory").first().click();
  assert.ok(await el("#tripDetailModal").isVisible());
  await click("detailClose");
