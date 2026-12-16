@@ -143,12 +143,13 @@
    style.textContent="/* V102 — an illustrated biography, using the same ink, paper and stamps. */\n#travelMapPanel #lmStoryOpen[hidden]{display:none!important}\n#travelMapPanel #lmStoryOpen{display:flex;align-items:center;width:100%;gap:12px;text-align:left;margin-top:10px;padding:14px 16px;min-height:72px;border:1px solid #bdc7b6;border-radius:14px;background:#fcf9f0;color:#113f35;cursor:pointer}\n#lmStoryOpen svg{width:34px;height:34px;flex:none;color:#966e32}\n#lmStoryOpen strong{display:block;font:400 22px/1.2 var(--jy-display)}\n#lmStoryOpen small{display:block;font:400 13px/1.4 var(--jy-font-text);color:#48645a;margin-top:4px}\n#lmStoryOpen .lmStoryChevron{margin-left:auto;font-size:25px}\n#lmStoryOpen:focus-visible{outline:3px solid #966e32;outline-offset:-3px}\n#livingMap .lmStoryLink{width:100%;min-height:48px;justify-content:flex-start;text-align:left;padding:10px 12px;border:1px solid #bdc7b6;background:#edf0e6;margin:0 0 20px;font-weight:600;font-size:14px}\n#livingMap .lmStory{padding:12px 5.2% calc(32px + env(safe-area-inset-bottom,0px));min-width:0}\n#livingMap .lmLifeCover{display:block;text-align:center;padding:30px 12px 24px;margin:10px 0 32px;background:#113f35;color:#fcf9f0;border:3px double #c9ac74;border-radius:6px;min-height:0}\n#livingMap .lmLifeKicker{font:600 11px/1.4 var(--jy-font-text);letter-spacing:.17em;color:#eac88b}\n#livingMap .lmLifeTitle{font:400 clamp(35px,10vw,49px)/1.08 var(--jy-display);margin:15px auto 10px;max-width:9em;text-wrap:balance}\n#livingMap .lmLifePeriod{font:400 19px/1.4 var(--jy-display);color:#eac88b}\n#livingMap .lmLifeStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:26px 0 0;border-top:1px solid #a6b8a765;padding-top:16px}\n#livingMap .lmLifeStats>div{display:grid;gap:2px;padding:0 4px;min-width:0}\n#livingMap .lmLifeStats>div+div{border-left:1px solid #a6b8a765}\n#livingMap .lmLifeStats strong{font:400 29px/1.1 var(--jy-display);font-variant-numeric:tabular-nums}\n#livingMap .lmLifeStats span{font:500 12px/1.4 var(--jy-font-text);overflow-wrap:anywhere}\n#livingMap .lmLifeChapter{padding:0 0 26px;margin:0 0 26px;border-bottom:1px solid var(--lm-edge)}\n#livingMap .lmLifeChapterNo{font:600 11px/1.4 var(--jy-font-text);letter-spacing:.14em;color:#845b24}\n#livingMap .lmLifeChapter h4{font:400 30px/1.12 var(--jy-display);margin:8px 0;color:var(--lm-ink);text-wrap:balance}\n#livingMap .lmLifeSubtitle{color:#48645a;font:400 14px/1.5 var(--jy-font-text);margin:0 0 16px}\n#livingMap .lmLifeMemory{width:100%;display:grid;grid-template-columns:minmax(66px,33%) minmax(0,1fr);gap:15px;padding:15px 12px;min-height:108px;text-align:left;justify-items:start;background:#fffdf6;border:1px solid var(--lm-edge);border-radius:6px;margin:0 0 8px}\n#livingMap .lmLifeSeal{display:block;width:100%;min-width:0}\n#livingMap .lmLifeSeal svg{display:block;width:100%;height:auto;transform:rotate(var(--lm-life-tilt,0deg));overflow:visible}\n#livingMap .lmLifeInfo{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}\n#livingMap .lmLifeInfo strong{font:400 23px/1.15 var(--jy-display)}\n#livingMap .lmLifeInfo small{font:400 13px/1.35 var(--jy-font-text);color:#48645a}\n#livingMap .lmLifeInfo .lmLifeMeta{color:#845b24;font-weight:600}\n#livingMap .lmLifeRead{font:600 12px/1.4 var(--jy-font-text);margin-top:5px;color:var(--lm-ink)}\n#livingMap .lmLifeYears{border-top:1px solid var(--lm-edge)}\n#livingMap .lmLifeYear{display:flex;width:100%;justify-content:space-between;min-height:64px;padding:10px 7px;text-align:left;border-bottom:1px solid var(--lm-edge);border-radius:0}\n#livingMap .lmLifeYear strong{display:block;font:400 26px/1.2 var(--jy-display);color:#845b24}\n#livingMap .lmLifeYear small{display:block;color:#48645a;font:400 13px/1.4 var(--jy-font-text)}\n#livingMap .lmLifeYearArrow{font-size:23px}\n#livingMap .lmLifeSignature{text-align:center;font:italic 31px/1.3 var(--jy-display);margin:24px 0 0;color:#845b24}\n@media(max-width:360px){#lmStoryOpen strong{font-size:20px}#livingMap .lmLifeChapter h4{font-size:27px}#livingMap .lmLifeMemory{gap:10px;padding:12px 8px}}\n";
    style.textContent+="\n/* V103 · one personal photograph, first chapter only. */\n#livingMap .lmLifeMemory.lmLifeWithPhoto{grid-template-columns:minmax(0,1fr);gap:0;padding:0;overflow:hidden}\n#livingMap .lmLifePhoto{display:block;width:100%;min-width:0;background:#e5e6db}\n#livingMap .lmLifePhoto img{display:block;width:100%;height:auto;max-height:340px;object-fit:contain}\n#livingMap .lmLifeWithPhoto .lmLifePhotoCaption{display:block;padding:8px 14px 0;color:#48645a;font:400 12px/1.4 var(--jy-font-text)}\n#livingMap .lmLifeWithPhoto .lmLifePhotoText{display:grid;grid-template-columns:minmax(0,31%) minmax(0,1fr);gap:14px;align-items:center;width:100%;box-sizing:border-box;padding:9px 14px 18px}\n#livingMap .lmLifeWithPhoto .lmLifePhotoText .lmLifeSeal{align-self:start;background:#fffdf6;padding:5px;margin-top:-5px;box-sizing:border-box}\n@media(max-width:360px){#livingMap .lmLifeWithPhoto .lmLifePhotoText{padding:9px 10px 14px;gap:10px}}\n";
    style.textContent+="\n/* V103.2 — alternating photographic plates. */\n#livingMap .lmHorizons .lmLifeMemory.lmHorizonWithPhoto{grid-template-columns:minmax(0,43%) minmax(0,1fr);grid-template-areas:\"plate info\";gap:14px;align-items:center;padding:12px;min-height:0}\n#livingMap .lmHorizons .lmLifeMemory.lmHorizonReverse.lmHorizonWithPhoto{grid-template-columns:minmax(0,1fr) minmax(0,43%);grid-template-areas:\"info plate\"}\n#livingMap .lmHorizonPlate{grid-area:plate;display:grid;gap:6px;min-width:0;width:100%;align-items:start}\n#livingMap .lmHorizonPhoto{display:block;width:100%;min-width:0;overflow:hidden;background:#e5e6db;border:3px solid #fffdf6;box-shadow:0 0 0 1px #dfd4bc;box-sizing:border-box}\n#livingMap .lmHorizonPhoto img{display:block;width:100%;height:auto;max-height:190px;object-fit:contain}\n#livingMap .lmHorizonPlate .lmLifeSeal{justify-self:center;width:76%;max-width:112px}\n#livingMap .lmHorizonWithPhoto .lmLifeInfo{grid-area:info;width:100%}\n#livingMap .lmHorizonWithPhoto .lmLifeInfo strong{font-size:clamp(19px,5.5vw,23px)}\n#livingMap .lmHorizonPhotoNote{font:400 10px/1.4 var(--jy-font-text);color:#48645a;text-align:center}\n@media(max-width:360px){#livingMap .lmHorizons .lmLifeMemory.lmHorizonWithPhoto{gap:10px;padding:10px}#livingMap .lmHorizonWithPhoto .lmLifeInfo strong{font-size:19px}}\n";
+   style.textContent+="\n/* V103.3 — two dated prints from different recorded visits. */\n#livingMap .lmReturnPair{border:1px solid var(--lm-edge);background:#fffdf6;border-radius:6px;padding:16px 12px;margin:0 0 14px}\n#livingMap .lmReturnHeading{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:5px 12px;margin:0 0 16px}\n#livingMap .lmReturnHeading h5{font:400 27px/1.15 var(--jy-display);color:var(--lm-ink);margin:0;overflow-wrap:anywhere}\n#livingMap .lmReturnHeading small{font:600 12px/1.4 var(--jy-font-text);color:#845b24}\n#livingMap .lmReturnGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;position:relative}\n#livingMap .lmReturnGrid::after{content:\"\";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--lm-edge);pointer-events:none}\n#livingMap .lmReturnVisit{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:7px;width:100%;min-width:0;padding:0;text-align:left;min-height:44px;border-radius:4px}\n#livingMap .lmReturnLabel{font:600 11px/1.4 var(--jy-font-text);color:#845b24}\n#livingMap .lmReturnDate{font:400 17px/1.25 var(--jy-display);color:var(--lm-ink)}\n#livingMap .lmReturnPlate{display:grid;place-items:center;aspect-ratio:4/3;width:100%;min-width:0;background:#f2eee2;border:1px solid var(--lm-edge);box-sizing:border-box;overflow:hidden}\n#livingMap .lmReturnPlate .lmLifeSeal{width:78%;max-width:120px}\n#livingMap .lmReturnPlate img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}\n#livingMap .lmReturnVisit.lmReturnHasPhoto .lmReturnPlate{background:#e5e6db}\n#livingMap .lmReturnVisit>.lmLifeSeal{width:65%;max-width:96px;align-self:center}\n#livingMap .lmReturnCities{font:400 12px/1.4 var(--jy-font-text);color:#48645a;overflow-wrap:anywhere}\n#livingMap .lmReturnRead{font:600 11px/1.4 var(--jy-font-text);color:var(--lm-ink);margin-top:auto}\n#livingMap .lmReturnVisit:focus-visible{outline:2px solid #966e32;outline-offset:3px}\n@media(min-width:650px){#livingMap .lmReturnPair{padding:20px}#livingMap .lmReturnGrid{gap:24px}#livingMap .lmReturnPlate{max-height:250px}#livingMap .lmReturnDate{font-size:20px}}\n";
    document.head.append(style);
   }
   const motion=root.matchMedia("(prefers-reduced-motion: reduce)");
   const year=by("lmYear"),range=by("lmSeek"),play=by("lmPlay"),world=by("lmWorld");
   const prev=by("lmPrev"),next=by("lmNext"),album=by("lmAlbum"),stamp=by("lmStamp");
-  let session=null,painter=null,timer=0,resize=0,gesture=null,indexOpen=false,storyOpen=false,horizonObserver=null;
+  let session=null,painter=null,timer=0,resize=0,gesture=null,indexOpen=false,storyOpen=false,horizonObserver=null,returnObserver=null;
   const scroll=dlg.querySelector(".lmScroll"),map=dlg.querySelector(".lmMap"),sheet=dlg.querySelector(".lmSheet"),timeline=by("lmTimeline");
   const node=(tag,cls,txt)=>{
    const el=document.createElement(tag);
@@ -184,7 +185,7 @@
    if(!fits(session)||!storyOpen)return;
    const data=lifeChapters(session.events);
    if(!data)return;
-   horizonObserver?.disconnect();horizonObserver=null;
+   horizonObserver?.disconnect();horizonObserver=null;returnObserver?.disconnect();returnObserver=null;
    storyContent.replaceChildren();
    const cover=node("div","lmLifeCover");
    const title=node("h3","lmLifeTitle","Ma vie en voyages");title.id="lmStoryTitle";
@@ -280,8 +281,57 @@
     }else for(const [button,ref] of targets)illustrate(button,ref);
    }
    if(data.returns.length){
-    const returns=chapter("Les lieux où je suis retourné","Les pays visités lors de plusieurs voyages enregistrés.");
-    for(const ref of data.returns)returns.append(memory(ref.last,fr.count(ref.visits,"visite")+" · dernière visite"));
+    const returns=chapter("Les lieux où je suis retourné","Deux moments de mon histoire, une même destination.");
+    returns.classList.add("lmReturns");
+    const active=session,targets=new Map();
+    function visitPrint(ref,label){
+     const item=ref.item,button=node("button","lmReturnVisit");button.type="button";
+     button.setAttribute("aria-label",label+" · "+item.name+" · "+dates.short(item.date)+" · Ouvrir le souvenir");
+     const plate=node("span","lmReturnPlate"),seal=node("span","lmLifeSeal");
+     seal.setAttribute("aria-hidden","true");
+     const mark=art.design(item.code,item.date);
+     if(mark){seal.innerHTML=mark.svg;seal.style.setProperty("--lm-life-tilt",mark.tilt+"deg")}
+     plate.append(seal);
+     button.append(node("span","lmReturnLabel",label),node("span","lmReturnDate",dates.short(item.date)),plate);
+     if(item.cities.length)button.append(node("span","lmReturnCities",item.cities.join(", ")));
+     button.append(node("span","lmReturnRead","Ouvrir le souvenir ›"));
+     button.onclick=()=>{
+      if(!fits(active)||!storyOpen)return;
+      const saved={...remember(active),id:item.id,code:item.code,index:ref.index,storyY:scroll.scrollTop};
+      close();openTrip(item.id,()=>open(saved,true));
+     };
+     if(!item.stop)targets.set(button,{ref,plate,seal});
+     return button;
+    }
+    function illustrateReturn(button,{ref,plate,seal}){
+     const current=()=>fits(active)&&storyOpen&&button.isConnected;
+     if(!current()||typeof loadFirstPhoto!=="function")return;
+     Promise.resolve().then(()=>current()?loadFirstPhoto(ref.item.id,current):"").then(async url=>{
+      if(!url||!current())return;
+      const image=node("img","");image.alt="Photo du voyage";image.decoding="async";image.referrerPolicy="no-referrer";image.src=url;
+      try{await image.decode()}catch{return}
+      if(!current())return;
+      // Keep the dated stamp beneath the actual photograph.
+      plate.replaceChildren(image);plate.after(seal);button.classList.add("lmReturnHasPhoto");
+     }).catch(()=>{/* The dated stamp remains available. */});
+    }
+    for(const ref of data.returns){
+     const pair=node("article","lmReturnPair"),heading=node("div","lmReturnHeading"),grid=node("div","lmReturnGrid");
+     heading.append(node("h5","",ref.first.item.name),node("small","",fr.count(ref.visits,"visite")));
+     grid.append(visitPrint(ref.first,"Première visite"),visitPrint(ref.last,"Dernière visite"));
+     pair.append(heading,grid);returns.append(pair);
+    }
+    if(typeof root.IntersectionObserver==="function"&&targets.size){
+     const observer=new root.IntersectionObserver(entries=>{
+      for(const entry of entries)if(entry.isIntersecting){
+       observer.unobserve(entry.target);
+       const ref=targets.get(entry.target);targets.delete(entry.target);
+       if(ref)illustrateReturn(entry.target,ref);
+      }
+     },{root:scroll,rootMargin:"120px 0px"});
+     returnObserver=observer;
+     for(const button of targets.keys())observer.observe(button);
+    }else for(const [button,ref] of targets)illustrateReturn(button,ref);
    }
    const years=chapter("Au fil des années","Les années de départ de mes visites enregistrées.");
    const yearList=node("div","lmLifeYears");
@@ -344,7 +394,7 @@
    renderIndex();scroll.scrollTop=0;back.focus({preventScroll:true});
   }
   function leaveIndex(focus=true){
-   horizonObserver?.disconnect();horizonObserver=null;
+   horizonObserver?.disconnect();horizonObserver=null;returnObserver?.disconnect();returnObserver=null;
    indexOpen=false;storyOpen=false;ledger.hidden=story.hidden=true;storyContent.replaceChildren();
    by("lmTitle").textContent="Ma carte vivante";map.hidden=sheet.hidden=false;
    timeline.hidden=!session||session.events.length===1;
