@@ -166,3 +166,6 @@ const wideMarkup=ALBUM.mosaicHTML(wideSequence);
 assert.equal((wideMarkup.match(/albumStrip albumLead/g)||[]).length,2);
 assert.deepEqual([...wideMarkup.matchAll(/data-album-photo-id="([^"]+)"/g)].map(m=>m[1]),wideSequence.map(r=>r.id));
 assert.match(wideMarkup,/--print-ratio:1\.7778/);
+
+const longMoment=ALBUM.featuredHTML([{id:"a-long",title:"Randonnée",place:"Montagne",duration_days:3}],[{id:"p-long",activity_id:"a-long"}]);
+assert.match(longMoment,/Montagne · 3 jours/);

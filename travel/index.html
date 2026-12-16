@@ -628,7 +628,7 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
     </section>
     <section id="detailItinerarySection" class="albumSection" aria-labelledby="detailItineraryTitle">
       <h3 id="detailItineraryTitle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 5 6-2 8 3 6-2v15l-6 2-8-3-6 2zM8 3v15M16 6v15"/></svg>Itinéraire</h3>
-      <div class="albumMapFrame"><div id="detailAlbumMap" role="img" aria-label="Carte des pays du voyage"></div></div>
+      <figure class="albumItineraryFigure"><div class="albumMapFrame"><div id="detailAlbumMap" role="img" aria-label="Carte des pays du voyage"></div></div><figcaption id="detailMapCaption" class="albumMapCaption" hidden></figcaption></figure>
     </section>
     <section id="detailStopsSection" class="tripStopsSection" aria-labelledby="detailStopsTitle">
       <h3 id="detailStopsTitle">Étapes</h3>
@@ -656,7 +656,7 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
     <p id="detailVisaGuide" class="detailVisaGuide" hidden></p><p id="detailLoyaltyHint" class="loyaltyTripHint" hidden></p>
     <p id="detailStatus" role="alert" class="notice hidden"></p>
     <details id="detailTimelineDisclosure" class="albumTimeline">
-      <summary>Voir tout le voyage jour par jour</summary>
+      <summary><span>Voir tout le voyage jour par jour</span><span id="detailMomentCount" class="albumMomentCount" hidden></span></summary>
 <section id="detailActivitiesSection" class="detailSection" aria-labelledby="detailActivitiesTitle"><h3 id="detailActivitiesTitle">Moments</h3><div id="detailActivities" aria-live="polite"></div>
       <form id="detailActivityForm" class="detailActivityForm hidden"><h4>Ajouter une activité</h4>
         <div class="field"><label for="activityTitle">Titre</label><input id="activityTitle" name="title" type="text" maxlength="160" placeholder="Ex. Visite du musée" required></div>
@@ -2334,6 +2334,8 @@ function detailCanEdit(){return detailEditing&&canWrite()&&!offlineMode}
 function detailTimelineSync(){
  const t=$("#detailTimelineDisclosure");
  if(t)t.hidden=!detailCanEdit()&&!detailActivitiesRows.length;
+ const count=$("#detailMomentCount"),n=detailActivitiesRows.length;
+ count.textContent=n?FR.count(n,"moment"):"";count.hidden=!n;
 }
 function detailMayAddMoment(trip){
  return canWrite()&&!offlineMode&&(detailEditing||!!trip&&LIFE.state(trip)==="ongoing");
@@ -2411,12 +2413,13 @@ $("#detailSheet")?.addEventListener?.("scroll",()=>{
 // A route changes with its stops, independently of photo loading or editing.
 let albumMapRevision=0,albumMapSource="";
 async function detailAlbumMap(trip){
- const holder=$("#detailAlbumMap"),flights=window.BEAM_FLIGHT_CONNECTIONS;
+ const holder=$("#detailAlbumMap"),caption=$("#detailMapCaption"),flights=window.BEAM_FLIGHT_CONNECTIONS;
  if(!holder||!flights?.draw||!trip)return;
  const revision=++albumMapRevision,owner=user?.id;
  const current=()=>revision===albumMapRevision&&owner===user?.id&&detailActive(trip.id,detailRequest);
  const localOnly=trip.is_domestic===true&&!(trip.stops||[]).length;
  $("#detailItinerarySection").hidden=localOnly;
+ caption.hidden=true;caption.textContent="";
  holder.setAttribute("aria-label","Carte des pays du voyage");
  if(localOnly){holder.replaceChildren();return}
  const codes=STOPS.codes(trip),home=profile.country_of_residence;
@@ -2458,6 +2461,8 @@ async function detailAlbumMap(trip){
   svg.querySelector(".albumMapNames")?.remove();
   flights.draw(svg,home,codes,centroids,{animate:false,scale:Math.min(1,frame[2]/620)});
   if(pins.length)ALBUM.labelMap(svg,frame,pins,routes);
+  caption.textContent=routes.length?"Pays enregistrés · liaisons indicatives depuis le pays de résidence.":"Pays enregistrés dans ce voyage.";
+  caption.hidden=false;
  }catch{
   detailCentroidsPromise=null;
   if(current()){
@@ -2777,6 +2782,7 @@ function closeTripDetail(returnToResults=false){
  $("#detailDestinationStamp").replaceChildren();$("#detailDestinationStamp").removeAttribute("data-stamp-date");$("#detailDestinationStamp").style.removeProperty("--detail-stamp-tilt");
  $("#detailAlbumMap").replaceChildren();
  $("#detailAlbumMap").style?.removeProperty("aspect-ratio");
+ $("#detailMapCaption").textContent="";$("#detailMapCaption").hidden=true;
  $("#detailAlbumMap").setAttribute("aria-label","Carte des pays du voyage");
  $("#detailPhotos").replaceChildren();$("#detailFeatured")?.replaceChildren();$("#detailPellicule")?.replaceChildren();$("#detailActivities").replaceChildren();
  $("#detailActivityForm").reset();

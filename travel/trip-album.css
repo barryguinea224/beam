@@ -404,3 +404,16 @@
 #tripDetailModal #detailPellicule .albumStrip .albumTile{flex:var(--print-ratio,1) 1 0;min-width:0;min-height:44px;border-radius:4px;background:#f0eee6}
 #tripDetailModal #detailPellicule .albumTilePhoto img{display:block;width:100%;height:100%;object-fit:contain;background:#f0eee6}
 @media(min-width:650px){#tripDetailModal #detailPellicule.albumMosaic{gap:14px}#tripDetailModal #detailPellicule .albumStrip{gap:12px}}
+
+/* V104.4 — the atlas and its dated memories. */
+#tripDetailModal .albumItineraryFigure{margin:0;min-width:0}
+#tripDetailModal .albumMapCaption{margin:9px 0 0;font:400 12px/1.5 system-ui,sans-serif;color:var(--muted)}
+#tripDetailModal .albumMapCaption[hidden],#tripDetailModal .albumMomentCount[hidden]{display:none!important}
+#tripDetailModal #detailStops .tripStopStamp.tripStopDatedStamp{
+ width:clamp(65px,23vw,100px);aspect-ratio:240/190;height:auto;
+ padding:0;margin:0;mask:none;background:none;transform:rotate(var(--stop-stamp-tilt,0deg))
+}
+#tripDetailModal #detailStops .tripStopDatedStamp img{display:block;width:100%;height:auto;object-fit:contain;outline:0}
+#tripDetailModal .albumMomentCount{flex:none;font:500 12px/1.4 system-ui,sans-serif;color:var(--muted)}
+#tripDetailModal #detailTimelineDisclosure>summary>span:first-child{min-width:0}
+@media(max-width:360px){#tripDetailModal #detailTimelineDisclosure>summary{gap:7px}}

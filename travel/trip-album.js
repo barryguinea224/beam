@@ -54,11 +54,13 @@ function featuredHTML(activities,photos){
     '<span class="albumPhotoWait" aria-hidden="true"></span></button>').join("");
   const gallery=linked.length===1?buttons:
    '<div class="albumMomentGallery albumMomentGallery-'+linked.length+'">'+buttons+'</div>';
+  const duration=Number(activity.duration_days);
+  const meta=[activity.place?String(activity.place):"",Number.isInteger(duration)&&duration>=2&&duration<=30?FR.count(duration,"jour"):""].filter(Boolean).map(esc).join(" · ");
   return '<article class="albumMoment" data-activity-id="'+esc(activity.id)+'">'+gallery+
    '<div class="albumMomentStory">'+
     (activity.happened_on?'<time datetime="'+esc(activity.happened_on)+'">'+esc(date(activity.happened_on))+'</time>':"")+
     '<h4>'+esc(activity.title||"Souvenir")+'</h4>'+
-    (activity.place?'<p>'+esc(activity.place)+'</p>':"")+
+    (meta?'<p>'+meta+'</p>':"")+
    '</div></article>';
  }).join("");
 }

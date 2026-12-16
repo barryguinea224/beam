@@ -258,6 +258,12 @@ async function checkRoute(page,dir,width){
  });
  assert.ok(frame.width<300&&frame.inside&&!frame.overlap,JSON.stringify(frame));
  assert.equal(await at("#detailAlbumMap .flightDestination").count(),2);
+ assert.match(await at("#detailMapCaption").innerText(),/liaisons indicatives/);
+ assert.equal(await at("#detailMomentCount").innerText(),"2 moments");
+ const stopStamp=at("#detailStops .tripStopDatedStamp img").first();
+ await stopStamp.evaluate(img=>img.decode());
+ const stampSource=decodeURIComponent(await stopStamp.getAttribute("src"));
+ assert.match(stampSource,/>DE<\/text>/);assert.match(stampSource,/12 NOV 2026/);
  assert.match(await at("#detailStops").innerText(),/12 → 13 nov\. 2026 · 2 jours/);
  assert.equal(await at("#detailFacts").isVisible(),false);
  await page.screenshot({path:dir+"/route-"+width+".png"});
