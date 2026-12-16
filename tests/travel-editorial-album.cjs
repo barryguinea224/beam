@@ -441,6 +441,8 @@ async function main(){
     await page.locator("#tripDetailModal").waitFor({state:"hidden"});
     // Reproduce the reported German album with conflicting older SVG styles.
     // The production database is not involved: these are synthetic rows.
+    assert.equal(await page.locator("#detailStampDiagnostic").isVisible(),false);
+    await page.evaluate(()=>history.replaceState(null,"",location.pathname+"?diagnostic-cachet=1"));
     const oldStyle=await page.addStyleTag({content:"#tripDetailModal #detailFallbackStamp{display:block!important} #tripDetailModal #detailDestinationStamp{display:none!important}"});
     await page.evaluate(()=>{
      const trip=trips.find(t=>t.id===window.__premiumFixture.rows[0].id);
@@ -454,9 +456,15 @@ async function main(){
     assert.match(await page.locator("#detailDestinationStamp svg").textContent(),/05 OCT 2018/);
     assert.equal(await page.locator("#detailFallbackStamp").isVisible(),false);
     assert.equal(await page.locator(".albumStamp svg:visible").count(),1);
+    const diagnostic=page.locator("#detailStampDiagnostic");
+    await page.waitForFunction(()=>document.querySelector("#detailStampDiagnostic").textContent.includes("Cachet générique : none / 0px"));
+    assert.ok(await diagnostic.isVisible());
+    assert.match(await diagnostic.innerText(),/V104\.2\.2[\s\S]*Moteur : présent[\s\S]*Pays : DE[\s\S]*Date valide : oui[\s\S]*Dessin généré : oui/);
     await page.locator("#detailClose").click();
     await page.evaluate(()=>{const old=window.__stampTestOriginal;Object.assign(trips.find(t=>t.id===old.id),old);delete window.__stampTestOriginal});
     await oldStyle.evaluate(e=>e.remove());
+    assert.equal(await page.locator("#detailStampDiagnostic").isVisible(),false);
+    await page.evaluate(()=>history.replaceState(null,"",location.pathname));
     await require("./helpers/remember-mobile.cjs").exerciseRemember(page,dir,width);
     await require("./helpers/cinema-mobile.cjs").exerciseCinema(page,dir,width);
     await require("./helpers/year-mobile.cjs").exerciseYear(page,dir,width);
