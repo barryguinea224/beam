@@ -578,6 +578,7 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
       <div class="detailHeroControls">
         <button id="detailClose" type="button" aria-label="Retour au carnet"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>Retour</button>
         <p id="detailIntro" class="detailIntro">Dates du voyage</p>
+        <button id="detailQuickEdit" type="button" hidden aria-label="Modifier les informations du voyage"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15z"/></svg><span>Modifier</span></button>
       </div>
       <div id="detailPhotos" class="detailGallery" aria-live="polite"></div>
       <span id="detailGalleryCount" role="status" aria-live="polite" hidden></span>
@@ -2341,6 +2342,7 @@ function detailSyncMode(trip){
  const editable=detailCanEdit(),writable=canWrite()&&!offlineMode;
  const toggle=$("#detailModeToggle");
  toggle.classList.toggle("hidden",!writable);
+ $("#detailQuickEdit").hidden=!writable||editable;
  toggle.textContent=editable?"Terminé":"Modifier ce voyage";
  toggle.setAttribute("aria-pressed",String(editable));
  $("#tripDetailModal").dataset.mode=editable?"edit":"read";
@@ -3034,13 +3036,13 @@ function openTripDetail(id,memoryLabel=""){
   '<span>'+esc(value)+'</span></dd></div>';
  const practical=$("#detailPractical");
  practical.open=false;
- practical.hidden=![trip.airline,trip.hotel,trip.companions].some(value=>value?.trim());
+ practical.hidden=![trip.purpose,trip.airline,trip.hotel,trip.companions].some(value=>value?.trim());
  $("#detailFacts").innerHTML=[
   fact("Pays",countryName(trip.country_code)),
   fact("Ville(s)",city||"Non renseignée"),
   ...(DAY.single(trip)?[fact("Date",DAY.short(trip.entry_date))]:[
    fact("Entrée",DETAIL.dateFR(trip.entry_date)),fact("Sortie",DETAIL.dateFR(trip.exit_date))]),
-  fact("Durée",duration),fact("Motif",purpose),
+  fact("Durée",duration),...(trip.purpose?.trim()?['<div class="detailFact detailPurpose"><dt>Motif</dt><dd>'+esc(purpose)+'</dd></div>']:[]),
   ...(trip.airline?.trim()?[stayFact("Compagnie aérienne",trip.airline,"airline")]:[]),
   ...(trip.hotel?.trim()?[stayFact("Hôtel / hébergement",trip.hotel,"hotel")]:[]),
   ...(trip.companions?.trim()?['<div class="detailFact detailCompanions"><dt>'+
@@ -3176,6 +3178,11 @@ async function albumPhotoTap(event){
 $("#detailFeatured").addEventListener("click",e=>{void albumPhotoTap(e)});
 $("#detailPellicule").addEventListener("click",e=>{void albumPhotoTap(e)});
 $("#detailClose").onclick=()=>closeTripDetail(true);
+$("#detailQuickEdit").onclick=()=>{
+ if(accountState!=="active"||!canWrite()||offlineMode||savingTrip||!detailTripId)return;
+ const id=detailTripId;
+ closeTripDetail();openEditTrip(id);
+};
 $("#detailModeToggle").onclick=()=>{
  if(!detailTripId||offlineMode||!canWrite())return;
  const trip=trips.find(t=>t.id===detailTripId);
