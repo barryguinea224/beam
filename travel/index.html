@@ -583,18 +583,18 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
       <div id="detailPhotos" class="detailGallery" aria-live="polite"></div>
       <span id="detailGalleryCount" role="status" aria-live="polite" hidden></span>
       <header class="detailHeading">
-        <span class="albumStamp" aria-hidden="true"><span id="detailDestinationStamp" hidden></span><svg id="detailFallbackStamp" viewBox="0 0 104 104" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <span class="albumStamp" aria-hidden="true"><span id="detailDestinationStamp"></span></span><template id="detailFallbackTemplate"><svg id="detailFallbackStamp" viewBox="0 0 104 104" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
           <defs><path id="albumStampArc" d="M18 53a34 34 0 0 1 68 0"/></defs>
           <circle cx="52" cy="52" r="48" stroke-width="2.2" stroke-dasharray="107 1.2 34 .8 66 1.8 64 1 27"/>
           <circle cx="52" cy="52" r="44.5" stroke-width="1"/>
           <g stroke="none" fill="currentColor" text-anchor="middle" font-weight="700" font-size="12.5" letter-spacing="2">
             <text><textPath href="#albumStampArc" startOffset="50%">J’Y ÉTAIS</textPath></text>
-            <text id="detailStampYear" x="53" y="88"></text>
+            <text data-stamp-year x="53" y="88"></text>
             <path d="m18 44 1.4 4.6L24 50l-4.6 1.4L18 56l-1.4-4.6L12 50l4.6-1.4ZM86 44l1.4 4.6L92 50l-4.6 1.4L86 56l-1.4-4.6L80 50l4.6-1.4Z"/>
           </g>
           <path d="M14 63q5 14 17 20m59-20q-5 14-17 20M25 55h54M36 55a16 16 0 0 1 32 0M52 29v5m-12-2 2.5 4.4M31 41l4.3 2.5M64 32l-2.5 4.4M73 41l-4.3 2.5"/>
           <path d="M26 61c9-6 17 6 26 0s17 6 26 0M31 67c7-5 14 5 21 0s14 5 21 0M39 73c5 3 9 1 13 0s8-3 13 0"/>
-        </svg></span>
+        </svg></template>
         <div class="detailIdentityText"><span id="detailCountryBadge"></span>
         <h2 id="detailCountryTitle">Voyage</h2>
         <p id="detailTitle">Villes du voyage</p>
@@ -2775,9 +2775,8 @@ function closeTripDetail(returnToResults=false){
  window.BEAM_VISA_GUIDE?.hide($("#detailVisaGuide"));
  $("#tripDetailModal").classList.remove("open");
  $("#detailPractical").open=false;
- $("#detailStampYear").textContent="";
  $("#detailStampDiagnostic").textContent="";$("#detailStampDiagnostic").hidden=true;$("#detailStampDiagnostic").style.display="none";
- $("#detailDestinationStamp").replaceChildren();$("#detailDestinationStamp").hidden=true;$("#detailDestinationStamp").style.setProperty("display","none","important");$("#detailFallbackStamp").removeAttribute("hidden");$("#detailFallbackStamp").style.removeProperty("display");
+ $("#detailDestinationStamp").replaceChildren();$("#detailDestinationStamp").removeAttribute("data-stamp-date");$("#detailDestinationStamp").style.removeProperty("--detail-stamp-tilt");
  $("#detailAlbumMap").replaceChildren();
  $("#detailAlbumMap").style?.removeProperty("aspect-ratio");
  $("#detailAlbumMap").setAttribute("aria-label","Carte des pays du voyage");
@@ -3016,25 +3015,30 @@ function openTripDetail(id,memoryLabel=""){
  const cover=ALBUM?.coverHeading?.(trip,country)||{heading:country,subtitle:city,country:""};
  $("#detailCountryTitle").textContent=cover.heading;
  $("#detailCountryTitle").classList.toggle("longTitle",cover.heading.length>14);
- $("#detailStampYear").textContent=/^\d{4}-/.test(trip.entry_date)?trip.entry_date.slice(0,4):"BEAM";
- // Share the passport's country-specific artwork and the recorded entry date.
+ // A single painted artwork: the legacy drawing lives only in an inert template.
  const stampCode=window.BEAM_VISUAL_CARDS.codeOf(trip.country_code);
  const destinationStamp=window.BEAM_STAMP_ART?.design?.(stampCode,trip.entry_date);
- const stampSlot=$("#detailDestinationStamp"),fallbackStamp=$("#detailFallbackStamp");
+ const stampSlot=$("#detailDestinationStamp");
  stampSlot.replaceChildren();
- stampSlot.hidden=!destinationStamp;fallbackStamp.toggleAttribute("hidden",!!destinationStamp);
- // Explicit visibility also protects a fresh document from older CSS.
- // SVG's hidden attribute alone is not a reliable presentation rule.
- stampSlot.style.setProperty("display",destinationStamp?"block":"none","important");
+ stampSlot.dataset.stampDate=DAY.validDate(trip.entry_date)?trip.entry_date:"";
+ stampSlot.style.setProperty("display","block","important");
  if(destinationStamp){
-  fallbackStamp.style.setProperty("display","none","important");
-  stampSlot.innerHTML=destinationStamp.svg;
+  const image=document.createElement("img");
+  image.id="detailStampArtwork";image.alt="";image.width=240;image.height=190;
+  image.style.cssText="display:block!important;width:100%;height:auto;max-width:100%;object-fit:contain";
   stampSlot.style.setProperty("--detail-stamp-tilt",destinationStamp.tilt+"deg");
-  const artwork=stampSlot.firstElementChild;
-  artwork.style.width="100%";artwork.style.height="auto";artwork.style.display="block";
+  const request=detailRequest;
+  // The image is self-contained, so page-level SVG rules cannot alter its drawing.
+  image.onerror=()=>{
+   if(request!==detailRequest||!image.isConnected)return;
+   stampSlot.innerHTML=destinationStamp.svg;
+  };
+  image.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(destinationStamp.svg);
+  stampSlot.append(image);
  }else{
-  fallbackStamp.style.removeProperty("display");
-  stampSlot.style.removeProperty("--detail-stamp-tilt");
+  const fallback=$("#detailFallbackTemplate").content.cloneNode(true);
+  fallback.querySelector("[data-stamp-year]").textContent=/^\d{4}-/.test(trip.entry_date)?trip.entry_date.slice(0,4):"BEAM";
+  stampSlot.append(fallback);stampSlot.style.removeProperty("--detail-stamp-tilt");
  }
  // Opt-in, local-only troubleshooting. No logging, transmission, storage or identifiers.
  const diagnostic=$("#detailStampDiagnostic");
@@ -3045,21 +3049,24 @@ function openTripDetail(id,memoryLabel=""){
   const request=detailRequest;
   const updateDiagnostic=()=>{
    if(request!==detailRequest||!diagnostic.isConnected)return;
-   const describe=el=>getComputedStyle(el).display+" / "+Math.round(el.getBoundingClientRect().width)+"px";
+   const describe=el=>el?getComputedStyle(el).display+" / "+Math.round(el.getBoundingClientRect().width)+"px":"absent du DOM";
    diagnostic.textContent=[
-    "Diagnostic cachet · V104.2.2",
+    "Diagnostic cachet · V104.2.3",
     "Moteur : "+(typeof window.BEAM_STAMP_ART?.design==="function"?"présent":"absent"),
     "Pays : "+(stampCode||"invalide"),
     "Date valide : "+(DAY.validDate(trip.entry_date)?"oui":"non"),
     "Dessin généré : "+(destinationStamp?"oui":"non"),
     "Cachet personnalisé : "+describe(stampSlot),
-    "Cachet générique : "+describe(fallbackStamp),
-    "SVG personnalisé : "+(stampSlot.querySelector("svg")?"présent":"absent"),
+    "Cachet générique : "+describe(stampSlot.querySelector("#detailFallbackStamp")),
+    "Image autonome : "+(stampSlot.querySelector("img")?.naturalWidth>0?"chargée":stampSlot.querySelector("img")?"en cours":"SVG direct"),
+    "Dessin attendu : "+(destinationStamp?stampCode+" · "+destinationStamp.color:"repli"),
     "Service worker : "+(navigator.serviceWorker?.controller?"actif":"non actif")
    ].join("\n");
   };
   updateDiagnostic();
   requestAnimationFrame(()=>requestAnimationFrame(updateDiagnostic));
+  stampSlot.querySelector("img")?.addEventListener("load",updateDiagnostic,{once:true});
+  stampSlot.querySelector("img")?.addEventListener("error",updateDiagnostic,{once:true});
  }
  $("#detailTitle").textContent=cover.subtitle;
  $("#detailTitle").hidden=!cover.subtitle;

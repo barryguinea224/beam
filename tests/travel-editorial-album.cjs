@@ -318,9 +318,10 @@ async function main(){
     assert.equal(await page.locator("#detailCountryBadge").innerText(),"France");
     const stamp=page.locator("#detailDestinationStamp");
     assert.ok(await stamp.isVisible());
-    assert.equal(await stamp.locator("svg text").last().textContent(),"FR");
-    assert.equal(await stamp.locator("svg").count(),1);
-    assert.equal(await page.locator("#detailFallbackStamp").isVisible(),false);
+    await stamp.locator("img").evaluate(img=>img.decode());
+    assert.match(decodeURIComponent(await stamp.locator("img").getAttribute("src")),/>FR<\/text>/);
+    assert.equal(await stamp.locator("img").count(),1);
+    assert.equal(await page.locator("#detailFallbackStamp").count(),0);
     assert.ok(await page.locator(".detailHeading").evaluate(h=>{
      const left=h.querySelector(".detailIdentityText").getBoundingClientRect(),right=h.querySelector(".albumStamp").getBoundingClientRect();
      return left.right<=right.left&&right.width>=76&&h.scrollWidth<=h.clientWidth+1;
@@ -452,14 +453,26 @@ async function main(){
     });
     assert.equal(await page.locator("#detailCountryTitle").innerText(),"Allemagne");
     assert.ok(await page.locator("#detailDestinationStamp").isVisible());
-    assert.equal(await page.locator("#detailDestinationStamp svg text").last().textContent(),"DE");
-    assert.match(await page.locator("#detailDestinationStamp svg").textContent(),/05 OCT 2018/);
-    assert.equal(await page.locator("#detailFallbackStamp").isVisible(),false);
-    assert.equal(await page.locator(".albumStamp svg:visible").count(),1);
+    const artwork=page.locator("#detailStampArtwork");
+    await artwork.evaluate(img=>img.decode());
+    const source=decodeURIComponent(await artwork.getAttribute("src"));
+    assert.match(source,/>DE<\/text>/);assert.match(source,/05 OCT 2018/);
+    assert.equal(await page.locator("#detailFallbackStamp").count(),0);
+    assert.equal(await page.locator(".albumStamp img:visible").count(),1);
+    assert.equal(await page.locator(".albumStamp svg").count(),0);
+    // Decode and inspect real pixels, not just DOM visibility.
+    assert.ok(await artwork.evaluate(img=>{
+     const c=document.createElement("canvas");c.width=240;c.height=190;
+     const ctx=c.getContext("2d");ctx.drawImage(img,0,0,240,190);
+     const p=ctx.getImageData(0,0,240,190).data;
+     let green=0;for(let i=0;i<p.length;i+=4)if(p[i+3]>200&&p[i]<45&&p[i+1]>75&&p[i+1]<125&&p[i+2]>55&&p[i+2]<105)green++;
+     return green>100;
+    }));
+    await page.screenshot({path:dir+"/cachet-allemagne-"+width+".png"});
     const diagnostic=page.locator("#detailStampDiagnostic");
-    await page.waitForFunction(()=>document.querySelector("#detailStampDiagnostic").textContent.includes("Cachet générique : none / 0px"));
+    await page.waitForFunction(()=>document.querySelector("#detailStampDiagnostic").textContent.includes("Cachet générique : absent du DOM"));
     assert.ok(await diagnostic.isVisible());
-    assert.match(await diagnostic.innerText(),/V104\.2\.2[\s\S]*Moteur : présent[\s\S]*Pays : DE[\s\S]*Date valide : oui[\s\S]*Dessin généré : oui/);
+    assert.match(await diagnostic.innerText(),/V104\.2\.3[\s\S]*Moteur : présent[\s\S]*Pays : DE[\s\S]*Date valide : oui[\s\S]*Dessin généré : oui/);
     await page.locator("#detailClose").click();
     await page.evaluate(()=>{const old=window.__stampTestOriginal;Object.assign(trips.find(t=>t.id===old.id),old);delete window.__stampTestOriginal});
     await oldStyle.evaluate(e=>e.remove());
