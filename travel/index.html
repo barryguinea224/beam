@@ -583,7 +583,7 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
       <div id="detailPhotos" class="detailGallery" aria-live="polite"></div>
       <span id="detailGalleryCount" role="status" aria-live="polite" hidden></span>
       <header class="detailHeading">
-        <svg class="albumStamp" viewBox="0 0 104 104" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <span class="albumStamp" aria-hidden="true"><span id="detailDestinationStamp" hidden></span><svg id="detailFallbackStamp" viewBox="0 0 104 104" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
           <defs><path id="albumStampArc" d="M18 53a34 34 0 0 1 68 0"/></defs>
           <circle cx="52" cy="52" r="48" stroke-width="2.2" stroke-dasharray="107 1.2 34 .8 66 1.8 64 1 27"/>
           <circle cx="52" cy="52" r="44.5" stroke-width="1"/>
@@ -594,11 +594,11 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
           </g>
           <path d="M14 63q5 14 17 20m59-20q-5 14-17 20M25 55h54M36 55a16 16 0 0 1 32 0M52 29v5m-12-2 2.5 4.4M31 41l4.3 2.5M64 32l-2.5 4.4M73 41l-4.3 2.5"/>
           <path d="M26 61c9-6 17 6 26 0s17 6 26 0M31 67c7-5 14 5 21 0s14 5 21 0M39 73c5 3 9 1 13 0s8-3 13 0"/>
-        </svg>
-        <span id="detailCountryBadge"></span>
+        </svg></span>
+        <div class="detailIdentityText"><span id="detailCountryBadge"></span>
         <h2 id="detailCountryTitle">Voyage</h2>
         <p id="detailTitle">Villes du voyage</p>
-        <p id="detailLifecycle" class="detailLifecycle hidden" role="status"></p>
+        <p id="detailLifecycle" class="detailLifecycle hidden" role="status"></p></div>
       </header>
     </section>
     <div class="detailPrimaryActions" aria-label="Actions du voyage">
@@ -2775,6 +2775,7 @@ function closeTripDetail(returnToResults=false){
  $("#tripDetailModal").classList.remove("open");
  $("#detailPractical").open=false;
  $("#detailStampYear").textContent="";
+ $("#detailDestinationStamp").replaceChildren();$("#detailDestinationStamp").hidden=true;$("#detailFallbackStamp").removeAttribute("hidden");
  $("#detailAlbumMap").replaceChildren();
  $("#detailAlbumMap").style?.removeProperty("aspect-ratio");
  $("#detailAlbumMap").setAttribute("aria-label","Carte des pays du voyage");
@@ -3014,6 +3015,13 @@ function openTripDetail(id,memoryLabel=""){
  $("#detailCountryTitle").textContent=cover.heading;
  $("#detailCountryTitle").classList.toggle("longTitle",cover.heading.length>14);
  $("#detailStampYear").textContent=/^\d{4}-/.test(trip.entry_date)?trip.entry_date.slice(0,4):"BEAM";
+ // Share the passport's country-specific artwork and the recorded entry date.
+ const destinationStamp=window.BEAM_STAMP_ART?.design?.(String(trip.country_code||"").toUpperCase(),trip.entry_date);
+ const stampSlot=$("#detailDestinationStamp");
+ stampSlot.replaceChildren();
+ stampSlot.hidden=!destinationStamp;$("#detailFallbackStamp").toggleAttribute("hidden",!!destinationStamp);
+ if(destinationStamp){stampSlot.innerHTML=destinationStamp.svg;stampSlot.style.setProperty("--detail-stamp-tilt",destinationStamp.tilt+"deg")}
+ else stampSlot.style.removeProperty("--detail-stamp-tilt");
  $("#detailTitle").textContent=cover.subtitle;
  $("#detailTitle").hidden=!cover.subtitle;
  const code=window.BEAM_VISUAL_CARDS.codeOf(trip.country_code),

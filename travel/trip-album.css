@@ -372,3 +372,18 @@
 @media(max-width:390px){#tripDetailModal #detailQuickEdit span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 #tripDetailModal #detailFacts.detailFacts .detailFact.detailPurpose{display:grid;grid-template-columns:minmax(106px,32%) minmax(0,1fr);align-items:start;gap:10px;padding:13px 0;border:0;border-bottom:1px solid #eceeeb;border-radius:0;background:none}
 #tripDetailModal #detailFacts .detailPurpose:last-child{border-bottom:0}
+
+/* V104.2 — a country-specific signature and an editorial title block.
+   The photograph retains its natural proportions and existing source. */
+#tripDetailModal .detailHero .detailHeroControls{border-bottom:1px solid var(--rule)}
+#tripDetailModal .detailHeading{display:grid;grid-template-columns:minmax(0,1fr) clamp(76px,24vw,112px);grid-template-areas:"identity stamp";align-items:center;column-gap:12px;padding:16px var(--edge) 0}
+#tripDetailModal .detailIdentityText{grid-area:identity;min-width:0;display:flow-root}
+#tripDetailModal .albumStamp{grid-area:stamp;float:none;display:block;width:100%;min-width:0;margin:0;transform:none;align-self:center}
+#tripDetailModal #detailDestinationStamp{display:block;width:100%;transform:rotate(var(--detail-stamp-tilt,0deg))}
+#tripDetailModal .albumStamp svg{display:block;width:100%;height:auto;overflow:visible}
+#tripDetailModal #detailFallbackStamp{transform:rotate(7deg);max-width:80px;margin:auto}
+#tripDetailModal .albumStamp [hidden]{display:none!important}
+#tripDetailModal #detailCountryBadge{letter-spacing:.025em}
+#tripDetailModal #detailCountryTitle{letter-spacing:-.035em}
+#tripDetailModal #detailQuickEdit{box-shadow:none;pointer-events:auto}
+@media(max-width:360px){#tripDetailModal .detailHeading{column-gap:8px;grid-template-columns:minmax(0,1fr) 76px}}
