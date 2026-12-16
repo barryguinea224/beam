@@ -159,11 +159,18 @@ async function checkYears(page,shot){
  assert.equal(await page.locator(".completedTripsList .journeyTrip").count(),7);
  assert.equal(await page.locator(".memoryWide").count(),2);
  await years.first().selectOption("2023");
- // Wait for the native select and sticky header to settle; keep both assertions.
- await page.waitForFunction(()=>{
-  const el=document.querySelectorAll(".memoryYear select")[2],brand=document.querySelector("#mobileHomeBrand");
-  return el&&el===document.activeElement&&el.getBoundingClientRect().top>=brand.getBoundingClientRect().bottom;
- },null,{timeout:2500});
+ // Require several consecutive visible, focused frames after layout changes.
+ await page.evaluate(async()=>{
+  const deadline=performance.now()+2500;
+  let stable=0;
+  while(performance.now()<deadline){
+   await new Promise(requestAnimationFrame);
+   const el=document.querySelectorAll(".memoryYear select")[2],brand=document.querySelector("#mobileHomeBrand");
+   stable=el&&el===document.activeElement&&el.getBoundingClientRect().top>=brand.getBoundingClientRect().bottom?stable+1:0;
+   if(stable>=8)return;
+  }
+  throw new Error("Year navigation did not settle below the header with focus");
+ });
  assert.ok(await years.nth(2).evaluate(el=>el===document.activeElement&&
   el.getBoundingClientRect().top>=document.querySelector("#mobileHomeBrand").getBoundingClientRect().bottom));
  assert.equal(await years.first().inputValue(),"2026");

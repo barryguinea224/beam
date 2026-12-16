@@ -62,6 +62,7 @@
  }
  function layOutYears(list,cells,rows,lead){
   const years=chapters(rows,lead),targets=new Map(),doc=list.ownerDocument;
+  let cancelYearNavigation=()=>{};
   const indexed=years.size>1&&!years.has("")&&cells.size>=3;
   if(!indexed){
    const prints=[...cells].filter(([id])=>id!==lead);
@@ -86,25 +87,45 @@
     const target=targets.get(picker.value);
     picker.value=year;
     if(!target)return;
-    // Measure the actual sticky header rather than a fixed margin.
+    cancelYearNavigation();
     const brand=doc.getElementById("mobileHomeBrand"),win=doc.defaultView;
+    const controller=new win.AbortController(),signal=controller.signal;
+    let frame=0;
+    cancelYearNavigation=()=>{controller.abort();win.cancelAnimationFrame(frame)};
+    const headerBottom=()=>{
+     if(!brand||!brand.getClientRects().length)return 0;
+     const style=win.getComputedStyle(brand);
+     return style.position==="sticky"||style.position==="fixed"?
+      Math.max(brand.getBoundingClientRect().height+(parseFloat(style.top)||0),brand.getBoundingClientRect().bottom):0;
+    };
     const navigate=()=>{
      if(!target.isConnected)return;
-     if(brand&&brand.getClientRects().length&&win.getComputedStyle(brand).position==="sticky"){
-      const top=parseFloat(win.getComputedStyle(brand).top)||0;
-      const margin=parseFloat(win.getComputedStyle(target).scrollMarginTop)||0;
-      target.style.scrollMarginTop=Math.ceil(Math.max(margin,brand.getBoundingClientRect().height+top+8))+"px";
-     }
+     const style=brand&&win.getComputedStyle(brand);
+     const header=brand&&brand.getClientRects().length&&["sticky","fixed"].includes(style.position)?
+      brand.getBoundingClientRect().height+(parseFloat(style.top)||0):0;
+     const margin=parseFloat(win.getComputedStyle(target).scrollMarginTop)||0;
+     // Leave breathing room for fractional pixels and late layout changes.
+     target.style.scrollMarginTop=Math.ceil(Math.max(margin,header+24))+"px";
      target.scrollIntoView({block:"start",inline:"nearest",behavior:"instant"});
-     target.focus({preventScroll:true});
+     if(doc.activeElement!==target)target.focus({preventScroll:true});
     };
     navigate();
-    // Recheck after the native select closes, without stealing focus.
-    win.requestAnimationFrame(()=>{
-     if(!target.isConnected||![target,picker,doc.body].includes(doc.activeElement))return;
-     const hidden=brand&&brand.getClientRects().length&&target.getBoundingClientRect().top<brand.getBoundingClientRect().bottom;
-     if(doc.activeElement!==target||hidden)navigate();
-    });
+    // A private lead or wide photograph can change its natural height after
+    // the first scroll. Correct only while this navigation is still active.
+    // Real input cancels the short correction window immediately.
+    for(const type of ["pointerdown","touchstart","wheel","keydown"])
+     doc.addEventListener(type,cancelYearNavigation,{capture:true,passive:true,signal});
+    const deadline=win.performance.now()+900;
+    const settle=now=>{
+     if(signal.aborted||!target.isConnected||![target,picker,doc.body].includes(doc.activeElement)){
+      cancelYearNavigation();return;
+     }
+     const rect=target.getBoundingClientRect(),top=headerBottom();
+     if(doc.activeElement!==target||rect.top<top+2||rect.top>=win.innerHeight)navigate();
+     if(now<deadline)frame=win.requestAnimationFrame(settle);
+     else cancelYearNavigation();
+    };
+    frame=win.requestAnimationFrame(settle);
    };
    targets.set(year,picker);
    heading.append(picker);
