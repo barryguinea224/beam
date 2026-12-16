@@ -56,7 +56,7 @@
    first:{index:0,item:events[0]},last:{index:events.length-1,item:events[events.length-1]},
    trips:trips.size,countries:places.size,visits:events.length,continents:[...continents].map(([name,ref])=>({name,...ref})),
    returns:[...places.values()].filter(p=>p.length>1).map(p=>({first:p[0],last:p[p.length-1],visits:p.length})),
-   years:[...years.values()].map(y=>({year:y.year,trips:y.trips.size,countries:y.countries.size,visits:y.entries.length,first:y.entries[0]}))
+   years:[...years.values()].map(y=>({year:y.year,trips:y.trips.size,countries:y.countries.size,visits:y.entries.length,first:y.entries[0],destinations:[...new Map(y.entries.map(ref=>[ref.item.code,ref.item.name])).values()],photoCandidates:[...new Set(y.entries.filter(ref=>!ref.item.stop).map(ref=>ref.item.id))].slice(0,3)}))
   };
  }
  const clamp=(x,min,max)=>Math.min(max,Math.max(x,min));
@@ -144,12 +144,13 @@
    style.textContent+="\n/* V103 · one personal photograph, first chapter only. */\n#livingMap .lmLifeMemory.lmLifeWithPhoto{grid-template-columns:minmax(0,1fr);gap:0;padding:0;overflow:hidden}\n#livingMap .lmLifePhoto{display:block;width:100%;min-width:0;background:#e5e6db}\n#livingMap .lmLifePhoto img{display:block;width:100%;height:auto;max-height:340px;object-fit:contain}\n#livingMap .lmLifeWithPhoto .lmLifePhotoCaption{display:block;padding:8px 14px 0;color:#48645a;font:400 12px/1.4 var(--jy-font-text)}\n#livingMap .lmLifeWithPhoto .lmLifePhotoText{display:grid;grid-template-columns:minmax(0,31%) minmax(0,1fr);gap:14px;align-items:center;width:100%;box-sizing:border-box;padding:9px 14px 18px}\n#livingMap .lmLifeWithPhoto .lmLifePhotoText .lmLifeSeal{align-self:start;background:#fffdf6;padding:5px;margin-top:-5px;box-sizing:border-box}\n@media(max-width:360px){#livingMap .lmLifeWithPhoto .lmLifePhotoText{padding:9px 10px 14px;gap:10px}}\n";
    style.textContent+="\n/* V103.2 — alternating photographic plates. */\n#livingMap .lmHorizons .lmLifeMemory.lmHorizonWithPhoto{grid-template-columns:minmax(0,43%) minmax(0,1fr);grid-template-areas:\"plate info\";gap:14px;align-items:center;padding:12px;min-height:0}\n#livingMap .lmHorizons .lmLifeMemory.lmHorizonReverse.lmHorizonWithPhoto{grid-template-columns:minmax(0,1fr) minmax(0,43%);grid-template-areas:\"info plate\"}\n#livingMap .lmHorizonPlate{grid-area:plate;display:grid;gap:6px;min-width:0;width:100%;align-items:start}\n#livingMap .lmHorizonPhoto{display:block;width:100%;min-width:0;overflow:hidden;background:#e5e6db;border:3px solid #fffdf6;box-shadow:0 0 0 1px #dfd4bc;box-sizing:border-box}\n#livingMap .lmHorizonPhoto img{display:block;width:100%;height:auto;max-height:190px;object-fit:contain}\n#livingMap .lmHorizonPlate .lmLifeSeal{justify-self:center;width:76%;max-width:112px}\n#livingMap .lmHorizonWithPhoto .lmLifeInfo{grid-area:info;width:100%}\n#livingMap .lmHorizonWithPhoto .lmLifeInfo strong{font-size:clamp(19px,5.5vw,23px)}\n#livingMap .lmHorizonPhotoNote{font:400 10px/1.4 var(--jy-font-text);color:#48645a;text-align:center}\n@media(max-width:360px){#livingMap .lmHorizons .lmLifeMemory.lmHorizonWithPhoto{gap:10px;padding:10px}#livingMap .lmHorizonWithPhoto .lmLifeInfo strong{font-size:19px}}\n";
    style.textContent+="\n/* V103.3 — two dated prints from different recorded visits. */\n#livingMap .lmReturnPair{border:1px solid var(--lm-edge);background:#fffdf6;border-radius:6px;padding:16px 12px;margin:0 0 14px}\n#livingMap .lmReturnHeading{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:5px 12px;margin:0 0 16px}\n#livingMap .lmReturnHeading h5{font:400 27px/1.15 var(--jy-display);color:var(--lm-ink);margin:0;overflow-wrap:anywhere}\n#livingMap .lmReturnHeading small{font:600 12px/1.4 var(--jy-font-text);color:#845b24}\n#livingMap .lmReturnGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;position:relative}\n#livingMap .lmReturnGrid::after{content:\"\";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--lm-edge);pointer-events:none}\n#livingMap .lmReturnVisit{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:7px;width:100%;min-width:0;padding:0;text-align:left;min-height:44px;border-radius:4px}\n#livingMap .lmReturnLabel{font:600 11px/1.4 var(--jy-font-text);color:#845b24}\n#livingMap .lmReturnDate{font:400 17px/1.25 var(--jy-display);color:var(--lm-ink)}\n#livingMap .lmReturnPlate{display:grid;place-items:center;aspect-ratio:4/3;width:100%;min-width:0;background:#f2eee2;border:1px solid var(--lm-edge);box-sizing:border-box;overflow:hidden}\n#livingMap .lmReturnPlate .lmLifeSeal{width:78%;max-width:120px}\n#livingMap .lmReturnPlate img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}\n#livingMap .lmReturnVisit.lmReturnHasPhoto .lmReturnPlate{background:#e5e6db}\n#livingMap .lmReturnVisit>.lmLifeSeal{width:65%;max-width:96px;align-self:center}\n#livingMap .lmReturnCities{font:400 12px/1.4 var(--jy-font-text);color:#48645a;overflow-wrap:anywhere}\n#livingMap .lmReturnRead{font:600 11px/1.4 var(--jy-font-text);color:var(--lm-ink);margin-top:auto}\n#livingMap .lmReturnVisit:focus-visible{outline:2px solid #966e32;outline-offset:3px}\n@media(min-width:650px){#livingMap .lmReturnPair{padding:20px}#livingMap .lmReturnGrid{gap:24px}#livingMap .lmReturnPlate{max-height:250px}#livingMap .lmReturnDate{font-size:20px}}\n";
+   style.textContent+="\n/* V103.4 — a vertical chronology of illustrated annual pages. */\n#livingMap .lmAnnualTimeline{position:relative;display:grid;gap:16px;padding-left:17px;border-top:0}\n#livingMap .lmAnnualTimeline::before{content:\"\";position:absolute;left:4px;top:18px;bottom:18px;width:1px;background:#c5ad78}\n#livingMap .lmAnnualTimeline .lmLifeYear{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,35%);grid-template-areas:\"heading heading\" \"places plate\" \"action action\";gap:10px 13px;align-items:start;padding:15px 12px;width:100%;text-align:left;background:#fffdf6;border:1px solid var(--lm-edge);border-radius:6px;min-width:0}\n#livingMap .lmAnnualTimeline .lmLifeYear::before{content:\"\";position:absolute;left:-18px;top:24px;width:9px;height:9px;border:2px solid #f8f5eb;border-radius:50%;background:#966e32;box-sizing:content-box}\n#livingMap .lmAnnualHeading{grid-area:heading;display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:4px 10px}\n#livingMap .lmAnnualHeading strong{font:400 34px/1.1 var(--jy-display);color:#845b24}\n#livingMap .lmAnnualHeading small{font:500 12px/1.4 var(--jy-font-text);color:#48645a}\n#livingMap .lmAnnualPlaces{grid-area:places;display:grid;gap:5px;min-width:0}\n#livingMap .lmAnnualPlaces>span{font:400 16px/1.3 var(--jy-display);overflow-wrap:anywhere}\n#livingMap .lmAnnualPlaces .lmAnnualMore{font:400 12px/1.4 var(--jy-font-text);color:#48645a}\n#livingMap .lmAnnualPlate{grid-area:plate;display:grid;place-items:center;min-width:0;aspect-ratio:4/3;background:#f2eee2;border:1px solid var(--lm-edge);overflow:hidden}\n#livingMap .lmAnnualPlate .lmLifeSeal{width:80%;max-width:100px}\n#livingMap .lmAnnualPlate img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}\n#livingMap .lmAnnualPhotoLabel{grid-area:caption;font:400 11px/1.4 var(--jy-font-text);color:#48645a;overflow-wrap:anywhere}\n#livingMap .lmAnnualAction{grid-area:action;display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--lm-edge);padding-top:9px;font:600 12px/1.4 var(--jy-font-text)}\n#livingMap .lmAnnualAction .lmLifeYearArrow{font-size:19px;line-height:1}\n#livingMap .lmAnnualTimeline .lmAnnualIllustrated{grid-template-areas:\"heading heading\" \"places plate\" \"places caption\" \"action action\"}\n#livingMap .lmAnnualTimeline .lmAnnualWide{grid-template-columns:minmax(0,1fr);grid-template-areas:\"heading\" \"plate\" \"caption\" \"places\" \"action\"}\n#livingMap .lmAnnualWide .lmAnnualPlate{aspect-ratio:16/9;max-height:260px}\n#livingMap .lmAnnualWide .lmAnnualPlaces{grid-template-columns:repeat(2,minmax(0,1fr))}\n#livingMap .lmAnnualTimeline .lmLifeYear:focus-visible{outline:2px solid #966e32;outline-offset:2px}\n@media(min-width:650px){#livingMap .lmAnnualTimeline{padding-left:24px}#livingMap .lmAnnualTimeline .lmLifeYear{padding:18px;gap:12px 18px}#livingMap .lmAnnualTimeline .lmLifeYear::before{left:-25px}#livingMap .lmAnnualPlate{max-height:180px}}\n";
    document.head.append(style);
   }
   const motion=root.matchMedia("(prefers-reduced-motion: reduce)");
   const year=by("lmYear"),range=by("lmSeek"),play=by("lmPlay"),world=by("lmWorld");
   const prev=by("lmPrev"),next=by("lmNext"),album=by("lmAlbum"),stamp=by("lmStamp");
-  let session=null,painter=null,timer=0,resize=0,gesture=null,indexOpen=false,storyOpen=false,horizonObserver=null,returnObserver=null;
+  let session=null,painter=null,timer=0,resize=0,gesture=null,indexOpen=false,storyOpen=false,horizonObserver=null,returnObserver=null,yearObserver=null;
   const scroll=dlg.querySelector(".lmScroll"),map=dlg.querySelector(".lmMap"),sheet=dlg.querySelector(".lmSheet"),timeline=by("lmTimeline");
   const node=(tag,cls,txt)=>{
    const el=document.createElement(tag);
@@ -185,9 +186,20 @@
    if(!fits(session)||!storyOpen)return;
    const data=lifeChapters(session.events);
    if(!data)return;
-   horizonObserver?.disconnect();horizonObserver=null;returnObserver?.disconnect();returnObserver=null;
+   horizonObserver?.disconnect();horizonObserver=null;returnObserver?.disconnect();returnObserver=null;yearObserver?.disconnect();yearObserver=null;
    storyContent.replaceChildren();
    const cover=node("div","lmLifeCover");
+   // A short-lived in-memory promise cache is scoped to this rendered story.
+   // An annual page can reuse a photo already selected in an earlier chapter.
+   const activeStory=session,storyPhotos=new Map();
+   const storyCurrent=()=>fits(activeStory)&&storyOpen&&cover.isConnected;
+   function photoFor(id){
+    if(!storyCurrent()||typeof loadFirstPhoto!=="function")return Promise.resolve("");
+    const prior=storyPhotos.get(id);
+    if(prior&&Date.now()-prior.at<240000)return prior.promise;
+    const promise=Promise.resolve().then(()=>storyCurrent()?loadFirstPhoto(id,storyCurrent):"").catch(()=> "");
+    storyPhotos.set(id,{at:Date.now(),promise});return promise;
+   }
    const title=node("h3","lmLifeTitle","Ma vie en voyages");title.id="lmStoryTitle";
    const span=data.first.item.year===data.last.item.year?data.first.item.year:data.first.item.year+" — "+data.last.item.year;
    cover.append(node("p","lmLifeKicker","J’Y ÉTAIS · MON HISTOIRE"),title,node("p","lmLifePeriod",span));
@@ -227,7 +239,7 @@
    if(typeof loadFirstPhoto==="function"){
     const active=session;
     const current=()=>fits(active)&&storyOpen&&firstMemory.isConnected;
-    Promise.resolve().then(()=>current()?loadFirstPhoto(data.first.item.id,current):"").then(async url=>{
+    Promise.resolve().then(()=>current()?photoFor(data.first.item.id):"").then(async url=>{
      if(!url||!current())return;
      const image=node("img","");image.alt="Photo personnelle du voyage";image.decoding="async";image.referrerPolicy="no-referrer";
      image.src=url;
@@ -247,7 +259,7 @@
     function illustrate(button,ref){
      const current=()=>fits(active)&&storyOpen&&button.isConnected;
      if(!current()||typeof loadFirstPhoto!=="function"||ref.item.stop)return;
-     Promise.resolve().then(()=>current()?loadFirstPhoto(ref.item.id,current):"").then(async url=>{
+     Promise.resolve().then(()=>current()?photoFor(ref.item.id):"").then(async url=>{
       if(!url||!current())return;
       const image=node("img","");image.alt="Photo personnelle du voyage";image.decoding="async";image.referrerPolicy="no-referrer";
       image.src=url;
@@ -306,7 +318,7 @@
     function illustrateReturn(button,{ref,plate,seal}){
      const current=()=>fits(active)&&storyOpen&&button.isConnected;
      if(!current()||typeof loadFirstPhoto!=="function")return;
-     Promise.resolve().then(()=>current()?loadFirstPhoto(ref.item.id,current):"").then(async url=>{
+     Promise.resolve().then(()=>current()?photoFor(ref.item.id):"").then(async url=>{
       if(!url||!current())return;
       const image=node("img","");image.alt="Photo du voyage";image.decoding="async";image.referrerPolicy="no-referrer";image.src=url;
       try{await image.decode()}catch{return}
@@ -333,19 +345,61 @@
      for(const button of targets.keys())observer.observe(button);
     }else for(const [button,ref] of targets)illustrateReturn(button,ref);
    }
-   const years=chapter("Au fil des années","Les années de départ de mes visites enregistrées.");
-   const yearList=node("div","lmLifeYears");
+   const years=chapter("Au fil des années","Les destinations et les souvenirs qui ont marqué chaque année de mon carnet.");
+   const yearList=node("div","lmLifeYears lmAnnualTimeline"),annualTargets=new Map();
+   function illustrateYear(button,entry,plate){
+    const current=()=>storyCurrent()&&button.isConnected;
+    if(!current())return;
+    // At most three distinct main trips are considered; never use a stop's cover.
+    void (async()=>{
+     for(const id of entry.photoCandidates){
+      if(!current())return;
+      const url=await photoFor(id);
+      if(!url||!current())continue;
+      const image=node("img","");image.alt="Photo d’un voyage de "+entry.year;image.decoding="async";image.referrerPolicy="no-referrer";image.src=url;
+      try{await image.decode()}catch{continue}
+      if(!current())return;
+      const visit=activeStory.events.find(v=>v.id===id&&!v.stop&&v.year===entry.year);
+      if(!visit)return;
+      plate.replaceChildren(image);
+      const caption=node("span","lmAnnualPhotoLabel","Photo du voyage · "+visit.name);
+      plate.after(caption);button.classList.add("lmAnnualIllustrated");
+      if(entry.trips>1)button.classList.add("lmAnnualWide");
+      return;
+     }
+    })().catch(()=>{/* Keep the dated stamp. */});
+   }
    for(const entry of data.years){
-    const button=node("button","lmLifeYear");button.type="button";
-    const info=node("span","");info.append(node("strong","",entry.year),node("small","",fr.count(entry.trips,"voyage")+" · "+entry.countries+" pays"));
-    button.append(info,node("span","lmLifeYearArrow","›"));
+    const button=node("button","lmLifeYear");button.type="button";button.dataset.year=entry.year;
+    const info=node("span","lmAnnualHeading");info.append(node("strong","",entry.year),node("small","",fr.count(entry.trips,"voyage")+" · "+entry.countries+" pays"));
+    const places=node("span","lmAnnualPlaces");
+    for(const name of entry.destinations.slice(0,4))places.append(node("span","",name));
+    if(entry.destinations.length>4)places.append(node("small","lmAnnualMore","+"+(entry.destinations.length-4)+" autres pays"));
+    const plate=node("span","lmAnnualPlate"),seal=node("span","lmLifeSeal");seal.setAttribute("aria-hidden","true");
+    const mark=art.design(entry.first.item.code,entry.first.item.date);
+    if(mark){seal.innerHTML=mark.svg;seal.style.setProperty("--lm-life-tilt",mark.tilt+"deg")}
+    plate.append(seal);
+    const action=node("span","lmAnnualAction");action.append(node("span","","Explorer cette année"),node("span","lmLifeYearArrow","›"));
+    button.append(info,places,plate,action);
     button.onclick=()=>{
      if(!fits(session)||!storyOpen)return;
      leaveIndex(false);enterIndex();search.value=entry.year;renderIndex();search.focus({preventScroll:true});
     };
     yearList.append(button);
+    if(entry.photoCandidates.length)annualTargets.set(button,{entry,plate});
    }
    years.append(yearList);
+   if(typeof root.IntersectionObserver==="function"&&annualTargets.size){
+    const observer=new root.IntersectionObserver(entries=>{
+     for(const e of entries)if(e.isIntersecting){
+      observer.unobserve(e.target);
+      const item=annualTargets.get(e.target);annualTargets.delete(e.target);
+      if(item)illustrateYear(e.target,item.entry,item.plate);
+     }
+    },{root:scroll,rootMargin:"0px",threshold:0.25});
+    yearObserver=observer;
+    for(const button of annualTargets.keys())observer.observe(button);
+   }else for(const [button,item] of annualTargets)illustrateYear(button,item.entry,item.plate);
    const end=chapter("L’histoire continue…","Chaque nouveau voyage ajoute une page à mon histoire.");
    if(data.last.index!==data.first.index)end.append(memory(data.last,"Dernier souvenir enregistré"));
    end.append(node("p","lmLifeSignature","J’y étais"));
@@ -394,7 +448,7 @@
    renderIndex();scroll.scrollTop=0;back.focus({preventScroll:true});
   }
   function leaveIndex(focus=true){
-   horizonObserver?.disconnect();horizonObserver=null;returnObserver?.disconnect();returnObserver=null;
+   horizonObserver?.disconnect();horizonObserver=null;returnObserver?.disconnect();returnObserver=null;yearObserver?.disconnect();yearObserver=null;
    indexOpen=false;storyOpen=false;ledger.hidden=story.hidden=true;storyContent.replaceChildren();
    by("lmTitle").textContent="Ma carte vivante";map.hidden=sheet.hidden=false;
    timeline.hidden=!session||session.events.length===1;
