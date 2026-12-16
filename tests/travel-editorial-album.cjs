@@ -316,6 +316,15 @@ async function main(){
     assert.ok(await page.evaluate(n=>window.__premiumFixture.signs.length-n<=2,before));
     assert.equal(await page.locator("#detailCountryTitle").innerText(),"Paris");
     assert.equal(await page.locator("#detailCountryBadge").innerText(),"France");
+    const stamp=page.locator("#detailDestinationStamp");
+    assert.ok(await stamp.isVisible());
+    assert.equal(await stamp.locator("svg text").last().textContent(),"FR");
+    assert.equal(await stamp.locator("svg").count(),1);
+    assert.equal(await page.locator("#detailFallbackStamp").isVisible(),false);
+    assert.ok(await page.locator(".detailHeading").evaluate(h=>{
+     const left=h.querySelector(".detailIdentityText").getBoundingClientRect(),right=h.querySelector(".albumStamp").getBoundingClientRect();
+     return left.right<=right.left&&right.width>=76&&h.scrollWidth<=h.clientWidth+1;
+    }));
     assert.ok(await page.locator("#detailQuickEdit").isVisible());
     assert.ok(await page.locator("#detailQuickEdit").evaluate(b=>b.getBoundingClientRect().width>=44));
     assert.equal(await page.locator("#detailTitle").isVisible(),false);
