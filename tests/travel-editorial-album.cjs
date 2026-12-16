@@ -439,6 +439,24 @@ async function main(){
     assert.equal(await page.locator("#tripCountrySelect").inputValue(),"FR");
     await page.locator("#close").click();
     await page.locator("#tripDetailModal").waitFor({state:"hidden"});
+    // Reproduce the reported German album with conflicting older SVG styles.
+    // The production database is not involved: these are synthetic rows.
+    const oldStyle=await page.addStyleTag({content:"#tripDetailModal #detailFallbackStamp{display:block!important} #tripDetailModal #detailDestinationStamp{display:none!important}"});
+    await page.evaluate(()=>{
+     const trip=trips.find(t=>t.id===window.__premiumFixture.rows[0].id);
+     window.__stampTestOriginal={...trip};
+     Object.assign(trip,{country_code:"DE",entry_date:"2018-10-05",exit_date:"2018-10-10",title:"",cities:["Berlin","Düsseldorf"]});
+     openTripDetail(trip.id);
+    });
+    assert.equal(await page.locator("#detailCountryTitle").innerText(),"Allemagne");
+    assert.ok(await page.locator("#detailDestinationStamp").isVisible());
+    assert.equal(await page.locator("#detailDestinationStamp svg text").last().textContent(),"DE");
+    assert.match(await page.locator("#detailDestinationStamp svg").textContent(),/05 OCT 2018/);
+    assert.equal(await page.locator("#detailFallbackStamp").isVisible(),false);
+    assert.equal(await page.locator(".albumStamp svg:visible").count(),1);
+    await page.locator("#detailClose").click();
+    await page.evaluate(()=>{const old=window.__stampTestOriginal;Object.assign(trips.find(t=>t.id===old.id),old);delete window.__stampTestOriginal});
+    await oldStyle.evaluate(e=>e.remove());
     await require("./helpers/remember-mobile.cjs").exerciseRemember(page,dir,width);
     await require("./helpers/cinema-mobile.cjs").exerciseCinema(page,dir,width);
     await require("./helpers/year-mobile.cjs").exerciseYear(page,dir,width);

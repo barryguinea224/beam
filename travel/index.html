@@ -2775,7 +2775,7 @@ function closeTripDetail(returnToResults=false){
  $("#tripDetailModal").classList.remove("open");
  $("#detailPractical").open=false;
  $("#detailStampYear").textContent="";
- $("#detailDestinationStamp").replaceChildren();$("#detailDestinationStamp").hidden=true;$("#detailFallbackStamp").removeAttribute("hidden");
+ $("#detailDestinationStamp").replaceChildren();$("#detailDestinationStamp").hidden=true;$("#detailDestinationStamp").style.setProperty("display","none","important");$("#detailFallbackStamp").removeAttribute("hidden");$("#detailFallbackStamp").style.removeProperty("display");
  $("#detailAlbumMap").replaceChildren();
  $("#detailAlbumMap").style?.removeProperty("aspect-ratio");
  $("#detailAlbumMap").setAttribute("aria-label","Carte des pays du voyage");
@@ -3016,12 +3016,24 @@ function openTripDetail(id,memoryLabel=""){
  $("#detailCountryTitle").classList.toggle("longTitle",cover.heading.length>14);
  $("#detailStampYear").textContent=/^\d{4}-/.test(trip.entry_date)?trip.entry_date.slice(0,4):"BEAM";
  // Share the passport's country-specific artwork and the recorded entry date.
- const destinationStamp=window.BEAM_STAMP_ART?.design?.(String(trip.country_code||"").toUpperCase(),trip.entry_date);
- const stampSlot=$("#detailDestinationStamp");
+ const stampCode=window.BEAM_VISUAL_CARDS.codeOf(trip.country_code);
+ const destinationStamp=window.BEAM_STAMP_ART?.design?.(stampCode,trip.entry_date);
+ const stampSlot=$("#detailDestinationStamp"),fallbackStamp=$("#detailFallbackStamp");
  stampSlot.replaceChildren();
- stampSlot.hidden=!destinationStamp;$("#detailFallbackStamp").toggleAttribute("hidden",!!destinationStamp);
- if(destinationStamp){stampSlot.innerHTML=destinationStamp.svg;stampSlot.style.setProperty("--detail-stamp-tilt",destinationStamp.tilt+"deg")}
- else stampSlot.style.removeProperty("--detail-stamp-tilt");
+ stampSlot.hidden=!destinationStamp;fallbackStamp.toggleAttribute("hidden",!!destinationStamp);
+ // Explicit visibility also protects a fresh document from older CSS.
+ // SVG's hidden attribute alone is not a reliable presentation rule.
+ stampSlot.style.setProperty("display",destinationStamp?"block":"none","important");
+ if(destinationStamp){
+  fallbackStamp.style.setProperty("display","none","important");
+  stampSlot.innerHTML=destinationStamp.svg;
+  stampSlot.style.setProperty("--detail-stamp-tilt",destinationStamp.tilt+"deg");
+  const artwork=stampSlot.firstElementChild;
+  artwork.style.width="100%";artwork.style.height="auto";artwork.style.display="block";
+ }else{
+  fallbackStamp.style.removeProperty("display");
+  stampSlot.style.removeProperty("--detail-stamp-tilt");
+ }
  $("#detailTitle").textContent=cover.subtitle;
  $("#detailTitle").hidden=!cover.subtitle;
  const code=window.BEAM_VISUAL_CARDS.codeOf(trip.country_code),
