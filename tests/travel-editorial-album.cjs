@@ -398,7 +398,11 @@ async function main(){
     await journey.locator(".tripOpen").click();
     assert.equal(await page.locator("#detailPractical").evaluate(el=>!el.open&&!el.hidden),true);
     await page.locator("#detailPractical summary").click();
-    assert.match(await page.locator(".detailPurpose").innerText(),/Motif\s+Tourisme/);
+    const purposeRow=page.locator(".detailPurpose");
+    assert.ok(await purposeRow.isVisible(),"Recorded purpose must be visible, even with no other practical details");
+    assert.equal(await purposeRow.locator("dt").innerText(),"Motif");
+    assert.equal(await purposeRow.locator("dd").innerText(),"Tourisme");
+    assert.equal(await purposeRow.evaluate(el=>getComputedStyle(el).display),"grid");
     await page.locator("#detailPractical summary").click();
     assert.equal(await page.locator("#detailShare").isDisabled(),true);
     await page.evaluate(()=>window.__premiumFixture.releaseMedia());

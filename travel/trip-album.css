@@ -370,5 +370,5 @@
 #tripDetailModal .detailHeroControls:has(#detailQuickEdit:not([hidden])) #detailIntro{min-width:0;text-align:center}
 #tripDetailModal #detailQuickEdit:focus-visible{outline:2px solid #966e32;outline-offset:2px}
 @media(max-width:390px){#tripDetailModal #detailQuickEdit span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
-#tripDetailModal #detailFacts .detailFact.detailPurpose{display:grid;grid-template-columns:minmax(106px,32%) minmax(0,1fr);align-items:start;gap:10px;padding:13px 0;border:0;border-bottom:1px solid #eceeeb;border-radius:0;background:none}
+#tripDetailModal #detailFacts.detailFacts .detailFact.detailPurpose{display:grid;grid-template-columns:minmax(106px,32%) minmax(0,1fr);align-items:start;gap:10px;padding:13px 0;border:0;border-bottom:1px solid #eceeeb;border-radius:0;background:none}
 #tripDetailModal #detailFacts .detailPurpose:last-child{border-bottom:0}
