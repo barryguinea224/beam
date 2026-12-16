@@ -134,14 +134,15 @@
  }
  // Share the album artwork, without reusing its live IDs or its selected trip.
  function stampCover(media,date){
-  const seal=media.ownerDocument.querySelector("#tripDetailModal .albumStamp")?.cloneNode(true);
+  // Never clone the live album: it has its own mutable artwork and IDs.
+  const template=media.ownerDocument.getElementById("detailFallbackTemplate");
+  const seal=template?.content.firstElementChild?.cloneNode(true);
   if(!seal)return;
+  seal.removeAttribute("id");
   seal.setAttribute("class","memoryStamp");
   seal.querySelector("#albumStampArc").id="memoryStampArc";
   seal.querySelector("textPath").setAttribute("href","#memoryStampArc");
-  const year=seal.querySelector("#detailStampYear");
-  year.removeAttribute("id");
-  year.textContent=date.slice(0,4);
+  seal.querySelector("[data-stamp-year]").textContent=date.slice(0,4);
   media.append(seal);
  }
  // A vertical scroll or a two-finger zoom must never turn the page.

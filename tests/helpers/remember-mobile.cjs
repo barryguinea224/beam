@@ -84,8 +84,11 @@ async function checkAlbum(page,shot){
    return [getComputedStyle(q(photo)).objectFit,rect("#detailIntro").bottom<=r.top,
     r.bottom<=rect("#detailCountryTitle").top,rect(".albumStamp").bottom<rect("#detailShare").top,
     rect("#detailShare").bottom<=innerHeight+1,sheet.scrollWidth<=sheet.clientWidth+1,
-    q("#detailStampYear").textContent,q("#detailCountryTitle").classList.contains("longTitle")];
+    q("#detailDestinationStamp").dataset.stampDate.slice(0,4),q("#detailCountryTitle").classList.contains("longTitle")];
   });
+  assert.equal(await page.locator("#tripDetailModal #detailDestinationStamp img").count(),1);
+  assert.equal(await page.locator(".memoryStamp #detailStampArtwork").count(),0);
+  assert.equal(await page.locator(".memoryStamp text").last().textContent(),"2025");
   await shot(long?"recit-long":"recit");
   assert.deepEqual(geometry,["scale-down",true,true,true,true,true,"2025",long]);
   await page.locator("#detailClose").click({timeout:5000});
@@ -133,7 +136,10 @@ async function checkPaging(page){
  });
  assert.equal(await id(),first);
  assert.equal(await page.locator("#memoryStampArc").count(),1);
- assert.equal(await page.locator("#detailStampYear").count(),1);
+ assert.equal(await page.locator("#detailDestinationStamp").count(),1);
+ assert.equal(await page.locator(".memoryStamp [id]").count(),1);
+ assert.equal(await page.locator(".memoryStamp [id]").getAttribute("id"),"memoryStampArc");
+ assert.equal(await page.locator(".memoryStamp[id],.memoryStamp #detailDestinationStamp,.memoryStamp #detailFallbackStamp").count(),0);
  assert.equal(await page.locator(".memoryStamp text").last().textContent(),"2025");
  assert.ok(await lead.evaluate(open=>{
   const r=s=>open.querySelector(s).getBoundingClientRect(),stamp=r(".memoryStamp");
