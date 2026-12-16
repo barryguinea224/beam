@@ -601,7 +601,6 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
         <p id="detailLifecycle" class="detailLifecycle hidden" role="status"></p></div>
       </header>
     </section>
-    <output id="detailStampDiagnostic" hidden style="display:none;margin:12px 18px;padding:10px;border:1px solid #b6ad97;background:#fffdf5;color:#173f35;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 system-ui,sans-serif" aria-label="Diagnostic local du cachet"></output>
     <div class="detailPrimaryActions" aria-label="Actions du voyage">
       <button id="detailSlideshowOpen" type="button" class="hidden" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg>Revivre</button>
       <button id="detailNoPhotoAdd" type="button" class="hidden">Ajouter une photo</button>
@@ -2775,7 +2774,6 @@ function closeTripDetail(returnToResults=false){
  window.BEAM_VISA_GUIDE?.hide($("#detailVisaGuide"));
  $("#tripDetailModal").classList.remove("open");
  $("#detailPractical").open=false;
- $("#detailStampDiagnostic").textContent="";$("#detailStampDiagnostic").hidden=true;$("#detailStampDiagnostic").style.display="none";
  $("#detailDestinationStamp").replaceChildren();$("#detailDestinationStamp").removeAttribute("data-stamp-date");$("#detailDestinationStamp").style.removeProperty("--detail-stamp-tilt");
  $("#detailAlbumMap").replaceChildren();
  $("#detailAlbumMap").style?.removeProperty("aspect-ratio");
@@ -3039,34 +3037,6 @@ function openTripDetail(id,memoryLabel=""){
   const fallback=$("#detailFallbackTemplate").content.cloneNode(true);
   fallback.querySelector("[data-stamp-year]").textContent=/^\d{4}-/.test(trip.entry_date)?trip.entry_date.slice(0,4):"BEAM";
   stampSlot.append(fallback);stampSlot.style.removeProperty("--detail-stamp-tilt");
- }
- // Opt-in, local-only troubleshooting. No logging, transmission, storage or identifiers.
- const diagnostic=$("#detailStampDiagnostic");
- const diagnosticEnabled=new URLSearchParams(location.search).get("diagnostic-cachet")==="1";
- diagnostic.hidden=!diagnosticEnabled;diagnostic.style.display=diagnosticEnabled?"block":"none";
- diagnostic.textContent="";
- if(diagnosticEnabled){
-  const request=detailRequest;
-  const updateDiagnostic=()=>{
-   if(request!==detailRequest||!diagnostic.isConnected)return;
-   const describe=el=>el?getComputedStyle(el).display+" / "+Math.round(el.getBoundingClientRect().width)+"px":"absent du DOM";
-   diagnostic.textContent=[
-    "Diagnostic cachet · V104.2.3",
-    "Moteur : "+(typeof window.BEAM_STAMP_ART?.design==="function"?"présent":"absent"),
-    "Pays : "+(stampCode||"invalide"),
-    "Date valide : "+(DAY.validDate(trip.entry_date)?"oui":"non"),
-    "Dessin généré : "+(destinationStamp?"oui":"non"),
-    "Cachet personnalisé : "+describe(stampSlot),
-    "Cachet générique : "+describe(stampSlot.querySelector("#detailFallbackStamp")),
-    "Image autonome : "+(stampSlot.querySelector("img")?.naturalWidth>0?"chargée":stampSlot.querySelector("img")?"en cours":"SVG direct"),
-    "Dessin attendu : "+(destinationStamp?stampCode+" · "+destinationStamp.color:"repli"),
-    "Service worker : "+(navigator.serviceWorker?.controller?"actif":"non actif")
-   ].join("\n");
-  };
-  updateDiagnostic();
-  requestAnimationFrame(()=>requestAnimationFrame(updateDiagnostic));
-  stampSlot.querySelector("img")?.addEventListener("load",updateDiagnostic,{once:true});
-  stampSlot.querySelector("img")?.addEventListener("error",updateDiagnostic,{once:true});
  }
  $("#detailTitle").textContent=cover.subtitle;
  $("#detailTitle").hidden=!cover.subtitle;

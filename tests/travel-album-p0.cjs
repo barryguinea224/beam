@@ -93,7 +93,7 @@ assert.match(CSS,/linear-gradient/);
 assert.match(CSS,/albumTile-landscape/);
 assert.match(CSS,/albumTile-portrait/);
 assert.ok(CSS.includes(".albumMomentPhoto img{display:block;width:100%;height:100%;object-fit:cover"));
-assert.ok(CSS.includes(".albumTilePhoto img{display:block;width:100%;height:100%;object-fit:cover"));
+assert.ok(CSS.includes("#detailPellicule .albumTilePhoto img{display:block;width:100%;height:100%;object-fit:contain"));
 assert.ok(!CSS.includes(".albumRoute"),"Decorative route bar removed");
 assert.ok(CSS.includes("#detailAlbumMap path[data-country]"),"Real SVG countries are styled");
 assert.ok(CSS.includes("#detailNoteSection .detailSouvenirCard"),"Souvenir style override present");
@@ -160,3 +160,9 @@ for(let n=1;n<=15;n++){
  assert.equal((markup.match(/data-album-photo-id/g)||[]).length,n);
 }
 console.log("PASS film selection, local renderer and paired prints");
+
+const wideSequence=Array.from({length:6},(_,i)=>({id:"wide-"+i,width:i===0||i===5?1600:800,height:900}));
+const wideMarkup=ALBUM.mosaicHTML(wideSequence);
+assert.equal((wideMarkup.match(/albumStrip albumLead/g)||[]).length,2);
+assert.deepEqual([...wideMarkup.matchAll(/data-album-photo-id="([^"]+)"/g)].map(m=>m[1]),wideSequence.map(r=>r.id));
+assert.match(wideMarkup,/--print-ratio:1\.7778/);
