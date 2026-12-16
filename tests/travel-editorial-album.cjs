@@ -316,7 +316,8 @@ async function main(){
     assert.ok(await page.evaluate(n=>window.__premiumFixture.signs.length-n<=2,before));
     assert.equal(await page.locator("#detailCountryTitle").innerText(),"Paris");
     assert.equal(await page.locator("#detailCountryBadge").innerText(),"France");
-    const stamp=page.locator("#detailDestinationStamp");
+    assert.equal(await page.locator("#detailDestinationStamp").count(),1);
+    const stamp=page.locator("#tripDetailModal #detailDestinationStamp");
     assert.ok(await stamp.isVisible());
     await stamp.locator("img").evaluate(img=>img.decode());
     assert.match(decodeURIComponent(await stamp.locator("img").getAttribute("src")),/>FR<\/text>/);
@@ -453,7 +454,8 @@ async function main(){
     });
     assert.equal(await page.locator("#detailCountryTitle").innerText(),"Allemagne");
     assert.ok(await page.locator("#detailDestinationStamp").isVisible());
-    const artwork=page.locator("#detailStampArtwork");
+    assert.equal(await page.locator("#detailStampArtwork").count(),1);
+    const artwork=page.locator("#tripDetailModal #detailStampArtwork");
     await artwork.evaluate(img=>img.decode());
     const source=decodeURIComponent(await artwork.getAttribute("src"));
     assert.match(source,/>DE<\/text>/);assert.match(source,/05 OCT 2018/);
