@@ -276,7 +276,7 @@
 #tripForm[data-mode="edit"] .top{background:var(--trip-paper);padding:14px 0 8px;align-items:center}
 #tripForm[data-mode="edit"] .tripChapterLabelEdit{font:600 10px/1.4 system-ui,sans-serif;letter-spacing:.11em;color:var(--trip-brass);margin:0 0 4px}
 #tripForm[data-mode="edit"] #tripTitle{font:400 clamp(24px,6.4vw,31px)/1.1 Georgia,"Times New Roman",serif;letter-spacing:-.03em;color:var(--trip-ink)}
-#tripForm[data-mode="edit"] .tripPhotoOptional{display:flex;justify-content:space-between;align-items:center;margin:5px 0 8px;font:600 14px/1.4 system-ui,sans-serif}
+#tripForm[data-mode="edit"] .tripPhotoOptionalEdit{display:flex;justify-content:space-between;align-items:center;margin:5px 0 8px;font:600 14px/1.4 system-ui,sans-serif}
 #tripForm[data-mode="edit"] #photoField .tripPhotoPick{min-height:56px;background:#edf2e9;border:1px solid #a8b9a9;border-radius:8px;color:var(--trip-ink)}
 #tripForm[data-mode="edit"] #photoGallery:not(:empty){display:flex;overflow-x:auto;gap:8px;scroll-snap-type:x proximity;padding:4px 0;min-width:0}
 #tripForm[data-mode="edit"] #photoGallery .photoTile{flex:0 0 112px;min-width:0;scroll-snap-align:start;padding:3px;background:#fffefa}
@@ -305,3 +305,5 @@
 #photoChoice .choiceViewer{background:#eae8df}
 #photoChoice .choiceCaption{padding-inline:10px;gap:4px}
 #photoChoice #choiceFirst{font-size:12px}
+
+#tripForm .tripPhotoOptionalEdit span{font:400 12px/1.35 system-ui,sans-serif;color:#52645b}

@@ -164,8 +164,9 @@
   };
   // Only a direct day selection closes the editor, not initialization or clearing.
   calendar.addEventListener("click",event=>{
-   const day=event.target.closest?.("#tripDatePicker button[data-date]");
-   if(!day||day.disabled||!calendar.open)return;
+   const day=event.target.closest?.("button[data-date]");
+   // The picker redraws its grid before this bubbling handler runs.
+   if(!day||day.disabled||!calendar.open||!event.composedPath().includes(el("tripDatePicker")))return;
    const selected=picker.state();
    if(selected.entry&&selected.exit){calendar.open=false;calendar.querySelector("summary").focus()}
   });
