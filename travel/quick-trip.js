@@ -100,6 +100,13 @@
   function refresh(){
    const creating=form.dataset.mode==="create";
    const start=entry.value,end=exit.value,complete=start&&end;
+   const suggestedCountry=creating&&!countryManual&&!!country.value&&countryFor(city.value)===country.value;
+   const countryHint=el("tripCountryHint");
+   countryHint.hidden=!suggestedCountry;
+   countryHint.textContent=suggestedCountry?"Pays proposé d’après le lieu · modifiable":"";
+   const dateHint=el("tripDateHint");
+   const oneDay=creating&&!!complete&&start===end;
+   dateHint.hidden=!oneDay;dateHint.textContent=oneDay?"Une journée · excursion ou court séjour":"";
    const summary=el("tripDateSummary");
    summary.textContent=start?range.summary(start===end?"day":"multi",start,end):"Choisir les dates";
    el("tripToday").hidden=!creating||!!start;
@@ -113,6 +120,8 @@
     titleLabel.textContent=title.value?"Titre proposé · modifiable":titleDefault;
    }
    el("tripTitleField").hidden=creating&&!complete&&!titleManual;
+   const suggestion=creating?titleFor(city.value,start,end):"";
+   el("tripRestoreTitle").hidden=!suggestion||!titleManual||title.value===suggestion;
    const purpose=el("tripPurpose").selectedOptions[0]?.textContent||"";
    el("tripDefaults").textContent=purpose+(country.value?
     (el("isDomestic").value==="true"?" · Voyage intérieur":" · Voyage international"):"");
@@ -139,7 +148,8 @@
   });
   city.addEventListener("input",()=>{suggestCountry();refresh()});
   city.addEventListener("blur",()=>queueMicrotask(refresh));
-  title.addEventListener("input",()=>{titleManual=true;titleLabel.textContent=titleDefault});
+  title.addEventListener("input",()=>{titleManual=true;titleLabel.textContent=titleDefault;refresh()});
+  el("tripRestoreTitle").onclick=()=>{titleManual=false;refresh();title.focus()};
   el("isDomestic").addEventListener("change",()=>{classificationManual=true});
   country.addEventListener("change",()=>{
    countryManual=!!country.value;classificationManual=false;

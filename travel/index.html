@@ -554,7 +554,8 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
    <button type="button" class="tripLink" id="tripSearchToggle" aria-controls="tripCountrySearch" aria-expanded="true">Rechercher</button>
   </div>
   <input id="tripCountrySearch" type="search" autocomplete="off" placeholder="Nom du pays ou territoire" aria-label="Rechercher un pays ou territoire" aria-controls="tripCountrySelect">
-  <select id="tripCountrySelect" name="country_code" aria-label="Pays sélectionné" required><option value="">Choisir un pays</option></select>
+  <select id="tripCountrySelect" name="country_code" aria-label="Pays sélectionné" aria-describedby="tripCountryHint" required><option value="">Choisir un pays</option></select>
+  <p id="tripCountryHint" class="tripContextHint" role="status" hidden></p>
  </div>
 </div>
 <div class="tripFieldHeading tripDatesHeading"><span id="tripWhen">Dates</span><button id="tripToday" class="tripLink" type="button">Aujourd’hui</button></div>
@@ -563,7 +564,8 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
  <summary aria-labelledby="tripWhen tripDateSummary"><span id="tripDateSummary">Choisir les dates</span></summary>
  <div id="tripDurationChoices" class="dayModeChoices" role="group" aria-label="Durée du voyage"><button type="button" data-trip-mode="day" aria-pressed="false">Une journée</button><button type="button" data-trip-mode="multi" aria-pressed="true">Plusieurs jours</button></div><div id="tripDateFields"><span id="tripEntryLabel" class="drp-sr">Arrivée dans le pays</span><input id="tripEntryDate" name="entry_date" type="hidden"><span id="tripExitField" class="drp-sr">Départ du pays</span><input id="tripExitDate" name="exit_date" type="hidden"><div id="tripDatePicker" aria-label="Calendrier du voyage"></div></div>
 </details>
-<div class="field" id="tripTitleField"><label for="tripPersonalTitle" id="tripTitleLabel">Titre personnel (facultatif, 60 caractères)</label><input id="tripPersonalTitle" name="title" maxlength="60" type="text" autocomplete="off" placeholder="Ex. Le Japon, enfin."></div>
+<p id="tripDateHint" class="tripContextHint" role="status" hidden></p>
+<div class="field" id="tripTitleField"><label for="tripPersonalTitle" id="tripTitleLabel">Titre personnel (facultatif, 60 caractères)</label><input id="tripPersonalTitle" name="title" maxlength="60" type="text" autocomplete="off" placeholder="Ex. Le Japon, enfin."><button type="button" id="tripRestoreTitle" class="tripLink" hidden>Reprendre le titre proposé</button></div>
 <details id="tripExtras" open>
  <summary><span>Plus de détails<small id="tripDefaults"></small></span><span class="tripCreateEditorial tripExtrasOptional">Facultatif</span></summary>
  <div class="two"><div class="field"><label for="isDomestic">Voyage intérieur ?</label><select name="is_domestic" id="isDomestic"><option value="false">Non</option><option value="true">Oui</option></select><small id="domesticHint">Vous pouvez corriger cette proposition.</small></div><div class="field"><label for="tripPurpose">Motif</label><select name="purpose" id="tripPurpose"><option value="tourisme">Tourisme</option><option value="affaires">Affaires</option><option value="etudes">Études</option><option value="famille">Famille</option><option value="sante">Santé</option><option value="transit">Transit</option><option value="autre">Autre</option></select></div></div>
@@ -572,7 +574,8 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
 <div class="field"><label for="tripNote">Souvenir / note privée</label><textarea name="note" id="tripNote"></textarea></div>
 </details>
 <p role="alert" id="tripMsg" class="notice hidden"></p><section id="tripOverlapOffer" class="tripOverlapOffer hidden" role="status" aria-live="polite" aria-label="Excursion pendant un voyage"><p id="tripOverlapText"></p><div class="tripOverlapActions"><button id="tripOverlapStop" type="button" class="btn">L'ajouter comme excursion à ce voyage</button><button id="tripOverlapActivity" type="button" class="btn">L'ajouter comme activité</button><button id="tripOverlapEditDates" type="button" class="btn ghost">Modifier les dates</button></div><p id="tripOverlapFeedback" class="tripOverlapFeedback" aria-live="polite"></p></section>
-<div class="tripSubmit"><button id="saveTrip" class="btn" type="submit">Créer mon souvenir</button><p class="tripCreateEditorial tripSaveHint">Vous pourrez enrichir ce souvenir à tout moment, selon vos droits d’accès.</p></div>
+<p class="tripCreateEditorial tripSaveHint">Les photos et les détails peuvent être ajoutés plus tard, selon vos droits d’accès.</p>
+<div class="tripSubmit"><button id="saveTrip" class="btn" type="submit">Créer mon souvenir</button></div>
 </form></div>
 <div id="tripDetailModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="detailCountryTitle" aria-describedby="detailIntro">
   <div id="detailSheet" class="sheet detailSheet" tabindex="-1">
@@ -604,6 +607,11 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
         <p id="detailLifecycle" class="detailLifecycle hidden" role="status"></p></div>
       </header>
     </section>
+    <div id="detailNewChapter" class="detailNewChapter" hidden>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+      <div role="status" aria-live="polite"><strong id="detailNewChapterTitle"></strong><p id="detailNewChapterText"></p></div>
+      <button id="detailNewChapterClose" type="button" aria-label="Masquer la confirmation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
     <div class="detailPrimaryActions" aria-label="Actions du voyage">
       <button id="detailSlideshowOpen" type="button" class="hidden" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg>Revivre</button>
       <button id="detailNoPhotoAdd" type="button" class="hidden">Ajouter une photo</button>
@@ -2781,6 +2789,8 @@ function closeTripDetail(returnToResults=false){
  $("#tripStopForm").classList.add("hidden");$("#tripStopDeleteConfirm").classList.add("hidden");
  window.BEAM_VISA_GUIDE?.hide($("#detailVisaGuide"));
  $("#tripDetailModal").classList.remove("open");
+ $("#detailNewChapter").hidden=true;
+ $("#detailNewChapterTitle").textContent="";$("#detailNewChapterText").textContent="";
  $("#detailPractical").open=false;
  $("#detailDestinationStamp").replaceChildren();$("#detailDestinationStamp").removeAttribute("data-stamp-date");$("#detailDestinationStamp").style.removeProperty("--detail-stamp-tilt");
  $("#detailAlbumMap").replaceChildren();
@@ -3011,7 +3021,7 @@ $("#tripStopDeleteYes").onclick=async()=>{
  }
 };
 
-function openTripDetail(id,memoryLabel=""){
+function openTripDetail(id,memoryLabel="",justCreated=false){
  if(accountState!=="active"||!user||$("#modal").classList.contains("open"))return;
  const trip=trips.find(x=>x.id===id);
  if(!trip)return;
@@ -3102,6 +3112,10 @@ function openTripDetail(id,memoryLabel=""){
   }
  $("#detailActivities").replaceChildren();detailActivitiesRows=[];
  detailNoPhoto(trip);detailSyncMode(trip);
+ const chapter=$("#detailNewChapter");
+ chapter.hidden=!justCreated;
+ $("#detailNewChapterTitle").textContent=justCreated?"Un nouveau chapitre commence.":"";
+ $("#detailNewChapterText").textContent=justCreated?"Votre voyage est enregistré dans votre carnet.":"";
  $("#tripDetailModal").classList.add("open");
  // Measure after the modal becomes visible; only show the expansion button
  // when the actual text exceeds six rendered lines.
@@ -3215,6 +3229,10 @@ $("#detailQuickEdit").onclick=()=>{
  if(accountState!=="active"||!canWrite()||offlineMode||savingTrip||!detailTripId)return;
  const id=detailTripId;
  closeTripDetail();openEditTrip(id);
+};
+$("#detailNewChapterClose").onclick=()=>{
+ $("#detailNewChapter").hidden=true;
+ $("#detailClose").focus({preventScroll:true});
 };
 $("#detailModeToggle").onclick=()=>{
  if(!detailTripId||offlineMode||!canWrite())return;
@@ -3686,7 +3704,7 @@ $("#tripForm").onsubmit=async e=>{
    try{await load()}catch{}
    if(creating&&owner===user?.id&&accountState==="active"&&!offlineMode&&
       !document.querySelector(".modal.open, .accountOpen, dialog[open]")){
-     openTripDetail(data.id);
+     openTripDetail(data.id,"",true);
    }
    setTimeout(()=>$("#appMsg").classList.add("hidden"),5000);
  }catch(err){

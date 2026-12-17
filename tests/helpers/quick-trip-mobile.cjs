@@ -143,6 +143,10 @@ async function exerciseQuickTrip(page,width){
   assert.match(await el(".tripPhotoOptional").innerText(),/Les photos\s+Facultatif/);
   assert.ok(await el("#tripDestinationHeading").isVisible());
   assert.equal(await el("#photos").evaluate(n=>n.required),false);
+  assert.equal(await el("#tripCountryHint").isVisible(),false);
+  assert.equal(await el("#tripDateHint").isVisible(),false);
+  assert.equal(await el("#tripRestoreTitle").isVisible(),false);
+  assert.equal(await el(".tripSubmit .tripSaveHint").count(),0);
  };
  const checkLayout=async()=>{
   const result=await el("#tripForm").evaluate(form=>({
@@ -160,10 +164,20 @@ async function exerciseQuickTrip(page,width){
  await el("#tripCities").fill("Kassa");
  assert.equal(await input("#tripCountrySelect"),"GN");
  assert.equal(await input("#isDomestic"),"true");
+ assert.match(await el("#tripCountryHint").innerText(),/Pays proposé/);
  await el("#tripToday").click();
+ assert.match(await el("#tripDateHint").innerText(),/Une journée/);
  assert.equal(await input("#tripEntryDate"),await page.evaluate(()=>window.BEAM_TRIP_LIFECYCLE.today()));
  assert.equal(await input("#tripEntryDate"),await input("#tripExitDate"));
+ const suggestedTitle=await input("#tripPersonalTitle");
  await el("#tripPersonalTitle").fill("Mon propre titre");
+ await el("#tripRestoreTitle").click();
+ assert.equal(await input("#tripPersonalTitle"),suggestedTitle);
+ assert.equal(await el("#tripRestoreTitle").isVisible(),false);
+ await el("#tripPersonalTitle").fill("Mon propre titre");
+ await el("#tripExtras > summary").click();
+ assert.ok(await el("#tripNote").isVisible());
+ await el("#tripExtras > summary").click();
  await el("#tripCities").fill("Dakar");
  assert.equal(await input("#tripCountrySelect"),"SN");
  assert.equal(await input("#isDomestic"),"false");
@@ -172,6 +186,7 @@ async function exerciseQuickTrip(page,width){
  await el("#tripCountrySelect").selectOption("FR");
  await el("#tripCities").fill("Labé");
  assert.equal(await input("#tripCountrySelect"),"FR","manual country wins");
+ assert.equal(await el("#tripCountryHint").isVisible(),false);
  assert.equal(await input("#tripPersonalTitle"),"Mon propre titre","manual title wins");
  await el("#close").click();
  await add();
@@ -202,6 +217,10 @@ async function exerciseQuickTrip(page,width){
   throw Error(error.message+" "+await el("#tripMsg").textContent()+" "+await el("#appMsg").textContent());
  });
  assert.equal(await el("#detailCountryTitle").innerText(),"Un dimanche à Kassa");
+ assert.ok(await el("#detailNewChapter").isVisible());
+ assert.equal(await el("#detailNewChapterText").innerText(),"Votre voyage est enregistré dans votre carnet.");
+ await el("#detailNewChapterClose").click();
+ assert.equal(await el("#detailNewChapter").isVisible(),false);
  const fixture=await page.evaluate(()=>window.__excursionFixture);
  assert.equal(fixture.tripInserts.length,1);
  const saved=fixture.tripInserts[0];
@@ -216,6 +235,9 @@ async function exerciseQuickTrip(page,width){
  assert.equal(await el("#tripExtras").evaluate(d=>d.open),true);
  assert.equal(await el(".tripChapterLabel").isVisible(),false);
  assert.equal(await el(".tripSaveHint").isVisible(),false);
+ assert.equal(await el("#tripCountryHint").isVisible(),false);
+ assert.equal(await el("#tripDateHint").isVisible(),false);
+ assert.equal(await el("#tripRestoreTitle").isVisible(),false);
  assert.equal(await input("#tripPersonalTitle"),"Un dimanche à Kassa");
  assert.equal(await el("#tripToday").isVisible(),false);
  await el("#close").click();
@@ -225,6 +247,7 @@ async function exerciseQuickTrip(page,width){
  await el("#tripOngoing").click({timeout:5000});
  await el("#detailMomentActions").waitFor({timeout:5000});
  assert.equal(await el("#detailCountryTitle").innerText(),"Paris");
+ assert.equal(await el("#detailNewChapter").isVisible(),false);
  await el("#detailClose").click();
  if(withPhoto){
   // An overlapping date must not silently discard a selected image.

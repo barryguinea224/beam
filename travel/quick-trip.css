@@ -255,3 +255,16 @@
 #tripForm[data-mode="create"] #saveTrip{background:var(--trip-ink);border-radius:8px}
 #tripForm[data-mode="create"] .tripSaveHint{margin:6px 0 0;text-align:center;font:400 11px/1.4 system-ui,sans-serif;color:#52645b}
 @media(max-width:359px){#tripForm[data-mode="create"] .tripChapterLabel{font-size:9px;letter-spacing:.06em}#tripForm[data-mode="create"] #tripTitle{font-size:24px}#tripForm[data-mode="create"] .tripEditorIntro{margin-bottom:12px}}
+
+/* V105.2 — a compact editor with explicit, reversible suggestions. */
+#tripForm[data-mode="create"] .tripEditorIntro{margin-bottom:10px}
+#tripForm[data-mode="create"] .tripEditorSection{padding-top:10px;margin-top:4px}
+#tripForm[data-mode="create"] .tripPhotoOptional{margin-bottom:5px}
+#tripForm[data-mode="create"] #photoField .tripPhotoPick{min-height:56px}
+#tripForm[data-mode="create"] .tripLocation{margin-block:6px 10px;gap:8px}
+#tripForm[data-mode="create"] #tripExtras{margin-top:12px}
+#tripForm[data-mode="create"] .tripSubmit{padding-block:8px max(8px,env(safe-area-inset-bottom,0px))}
+#tripForm[data-mode="create"] .tripSaveHint{margin:10px 0 12px;text-align:left;font-size:12px}
+#tripForm .tripContextHint{font:400 12px/1.4 system-ui,sans-serif;color:#456456;margin:3px 0 0;overflow-wrap:anywhere}
+#tripForm #tripRestoreTitle{justify-self:start;justify-content:flex-start;text-align:left;white-space:normal}
+#tripForm[data-mode="create"][data-has-photos] #photoField:has(#photoOrganize:not([hidden])) .tripPhotoPick{min-height:80px}
