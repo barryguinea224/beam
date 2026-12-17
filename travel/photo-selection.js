@@ -142,13 +142,13 @@
    apply.disabled=!model.ready;
    apply.textContent=model.ready?"Garder "+n+(n>1?" photos":" photo"):"Valider";
    first.disabled=focus===order[0];
-   first.textContent=first.disabled?"✓ En premier":indexes.has(focus)?"Placer en premier":"Garder en premier";
+   first.textContent=first.disabled?"✓ Première photo":indexes.has(focus)?"Placer en tête":"Inclure en tête";
    let i=0;
    for(const row of model.grid){
     const tile=draft.tiles.get(row),number=indexes.get(row)||0;i++;
     tile.thumb.setAttribute("aria-label","Agrandir la photo "+i);
     tile.thumb.setAttribute("aria-current",String(focus===row));
-    tile.check.setAttribute("aria-label","Photo "+i+(number?", position "+number:""));
+    tile.check.setAttribute("aria-label",(number?"Retirer la photo "+i+", position "+number:"Inclure la photo "+i));
     tile.check.setAttribute("aria-pressed",String(number>0));
     tile.number.textContent=number?String(number):"";
    }
@@ -156,7 +156,7 @@
    const stamp=focus.stamp;
    image.alt="Photo "+at+" sur "+draft.tiles.size;
    el("choiceWhen").textContent=stamp?
-    root.BEAM_DATE_RANGE_PICKER.shortDate(stamp.slice(0,10))+" · "+stamp.slice(11,16):image.alt;
+    root.BEAM_DATE_RANGE_PICKER.shortDate(stamp.slice(0,10))+" · "+stamp.slice(11,16):indexes.has(focus)?"Retenue "+indexes.get(focus)+" / "+n:"Non retenue";
   }
   function preview(draft,row,scroll=false){
    if(!active(draft))return;

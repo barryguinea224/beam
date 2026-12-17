@@ -120,6 +120,7 @@
     titleLabel.textContent=title.value?"Titre proposé · modifiable":titleDefault;
    }
    el("tripTitleField").hidden=creating&&!complete&&!titleManual;
+   el("tripTitleCount").textContent=title.value.length+" / 60";
    const suggestion=creating?titleFor(city.value,start,end):"";
    el("tripRestoreTitle").hidden=!suggestion||!titleManual||title.value===suggestion;
    const purpose=el("tripPurpose").selectedOptions[0]?.textContent||"";
@@ -161,6 +162,14 @@
    if(search.value)setCountry(country.value,true);
    showSearch(false);refresh();
   };
+  // Only a direct day selection closes the editor, not initialization or clearing.
+  calendar.addEventListener("click",event=>{
+   const day=event.target.closest?.("button[data-date]");
+   // The picker redraws its grid before this bubbling handler runs.
+   if(!day||day.disabled||!calendar.open||!event.composedPath().includes(el("tripDatePicker")))return;
+   const selected=picker.state();
+   if(selected.entry&&selected.exit){calendar.open=false;calendar.querySelector("summary").focus()}
+  });
   el("tripSkipPhoto").onclick=()=>city.focus();
   el("tripToday").onclick=()=>{const today=life.today();useDates(today,today)};
   fromPhotos.onclick=()=>{if(period)useDates(period.start,period.end)};
@@ -180,7 +189,7 @@
    form.dataset.mode=creating?"create":"edit";
    countryManual=titleManual=classificationManual=!creating;
    titleLabel.textContent=titleDefault;
-   calendar.open=!creating;el("tripExtras").open=!creating;
+   calendar.open=false;el("tripExtras").open=!creating;
    hideOngoing();showSearch(false);
    photos([]);
    if(creating){
