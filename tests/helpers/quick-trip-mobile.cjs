@@ -122,6 +122,8 @@ async function exerciseSelection(page,width){
  assert.deepEqual(await pending(),["souvenir-0.jpg","souvenir-2.jpg"]);
  assert.equal(await page.evaluate(()=>JSON.stringify(existingMedia)),saved);
  assert.equal(await page.locator("#photoGallery [data-media-id]").count(),13);
+ assert.equal(await el("photoGallery").evaluate(n=>getComputedStyle(n).overflowX),"auto");
+ assert.ok(await el("photoGallery").evaluate(n=>n.scrollWidth>n.clientWidth));
  assert.deepEqual(await sent(),[0,0]);
  page.once("dialog",d=>d.accept());
  await click("close");
@@ -165,12 +167,23 @@ async function exerciseQuickTrip(page,width){
  assert.equal(await input("#tripCountrySelect"),"GN");
  assert.equal(await input("#isDomestic"),"true");
  assert.match(await el("#tripCountryHint").innerText(),/Pays proposé/);
+ await el("#tripCalendar > summary").click();
+ await el('[data-trip-mode="multi"]').click();
+ await el("#tripDatePicker .drp-year").selectOption("2025");
+ await el("#tripDatePicker .drp-month").selectOption("10");
+ await el('#tripDatePicker button[data-date="2025-11-16"]').click();
+ assert.equal(await el("#tripCalendar").evaluate(d=>d.open),true);
+ await el('#tripDatePicker button[data-date="2025-11-17"]').click();
+ assert.equal(await el("#tripCalendar").evaluate(d=>d.open),false);
+ await el("#tripCalendar > summary").click();
+ await el("#tripDatePicker .drp-clear").click();
  await el("#tripToday").click();
  assert.match(await el("#tripDateHint").innerText(),/Une journée/);
  assert.equal(await input("#tripEntryDate"),await page.evaluate(()=>window.BEAM_TRIP_LIFECYCLE.today()));
  assert.equal(await input("#tripEntryDate"),await input("#tripExitDate"));
  const suggestedTitle=await input("#tripPersonalTitle");
  await el("#tripPersonalTitle").fill("Mon propre titre");
+ assert.equal(await el("#tripTitleCount").innerText(),"16 / 60");
  await el("#tripRestoreTitle").click();
  assert.equal(await input("#tripPersonalTitle"),suggestedTitle);
  assert.equal(await el("#tripRestoreTitle").isVisible(),false);
@@ -204,7 +217,7 @@ async function exerciseQuickTrip(page,width){
   await el("#tripDatePicker .drp-year").selectOption("2025");
   await el("#tripDatePicker .drp-month").selectOption("10");
   await el('#tripDatePicker button[data-date="2025-11-16"]').click();
-  await el("#tripCalendar > summary").click();
+  assert.equal(await el("#tripCalendar").evaluate(d=>d.open),false);
  }
  await el("#tripCities").fill("Kassa");
  await el("#tripCities").blur();
@@ -234,6 +247,8 @@ async function exerciseQuickTrip(page,width){
  await el("#detailEdit").click();
  assert.equal(await el("#tripExtras").evaluate(d=>d.open),true);
  assert.equal(await el(".tripChapterLabel").isVisible(),false);
+ assert.ok(await el(".tripChapterLabelEdit").isVisible());
+ assert.equal(await el("#tripCalendar").evaluate(d=>d.open),false);
  assert.equal(await el(".tripSaveHint").isVisible(),false);
  assert.equal(await el("#tripCountryHint").isVisible(),false);
  assert.equal(await el("#tripDateHint").isVisible(),false);
