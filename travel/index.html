@@ -554,7 +554,8 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
    <button type="button" class="tripLink" id="tripSearchToggle" aria-controls="tripCountrySearch" aria-expanded="true">Rechercher</button>
   </div>
   <input id="tripCountrySearch" type="search" autocomplete="off" placeholder="Nom du pays ou territoire" aria-label="Rechercher un pays ou territoire" aria-controls="tripCountrySelect">
-  <select id="tripCountrySelect" name="country_code" aria-label="Pays sélectionné" required><option value="">Choisir un pays</option></select>
+  <select id="tripCountrySelect" name="country_code" aria-label="Pays sélectionné" aria-describedby="tripCountryHint" required><option value="">Choisir un pays</option></select>
+  <p id="tripCountryHint" class="tripContextHint" role="status" hidden></p>
  </div>
 </div>
 <div class="tripFieldHeading tripDatesHeading"><span id="tripWhen">Dates</span><button id="tripToday" class="tripLink" type="button">Aujourd’hui</button></div>
@@ -563,7 +564,8 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
  <summary aria-labelledby="tripWhen tripDateSummary"><span id="tripDateSummary">Choisir les dates</span></summary>
  <div id="tripDurationChoices" class="dayModeChoices" role="group" aria-label="Durée du voyage"><button type="button" data-trip-mode="day" aria-pressed="false">Une journée</button><button type="button" data-trip-mode="multi" aria-pressed="true">Plusieurs jours</button></div><div id="tripDateFields"><span id="tripEntryLabel" class="drp-sr">Arrivée dans le pays</span><input id="tripEntryDate" name="entry_date" type="hidden"><span id="tripExitField" class="drp-sr">Départ du pays</span><input id="tripExitDate" name="exit_date" type="hidden"><div id="tripDatePicker" aria-label="Calendrier du voyage"></div></div>
 </details>
-<div class="field" id="tripTitleField"><label for="tripPersonalTitle" id="tripTitleLabel">Titre personnel (facultatif, 60 caractères)</label><input id="tripPersonalTitle" name="title" maxlength="60" type="text" autocomplete="off" placeholder="Ex. Le Japon, enfin."></div>
+<p id="tripDateHint" class="tripContextHint" role="status" hidden></p>
+<div class="field" id="tripTitleField"><label for="tripPersonalTitle" id="tripTitleLabel">Titre personnel (facultatif, 60 caractères)</label><input id="tripPersonalTitle" name="title" maxlength="60" type="text" autocomplete="off" placeholder="Ex. Le Japon, enfin."><button type="button" id="tripRestoreTitle" class="tripLink" hidden>Reprendre le titre proposé</button></div>
 <details id="tripExtras" open>
  <summary><span>Plus de détails<small id="tripDefaults"></small></span><span class="tripCreateEditorial tripExtrasOptional">Facultatif</span></summary>
  <div class="two"><div class="field"><label for="isDomestic">Voyage intérieur ?</label><select name="is_domestic" id="isDomestic"><option value="false">Non</option><option value="true">Oui</option></select><small id="domesticHint">Vous pouvez corriger cette proposition.</small></div><div class="field"><label for="tripPurpose">Motif</label><select name="purpose" id="tripPurpose"><option value="tourisme">Tourisme</option><option value="affaires">Affaires</option><option value="etudes">Études</option><option value="famille">Famille</option><option value="sante">Santé</option><option value="transit">Transit</option><option value="autre">Autre</option></select></div></div>
@@ -572,7 +574,8 @@ html.travelAccessReadOnly #photoField,html.travelAccessReadOnly #saveTrip{displa
 <div class="field"><label for="tripNote">Souvenir / note privée</label><textarea name="note" id="tripNote"></textarea></div>
 </details>
 <p role="alert" id="tripMsg" class="notice hidden"></p><section id="tripOverlapOffer" class="tripOverlapOffer hidden" role="status" aria-live="polite" aria-label="Excursion pendant un voyage"><p id="tripOverlapText"></p><div class="tripOverlapActions"><button id="tripOverlapStop" type="button" class="btn">L'ajouter comme excursion à ce voyage</button><button id="tripOverlapActivity" type="button" class="btn">L'ajouter comme activité</button><button id="tripOverlapEditDates" type="button" class="btn ghost">Modifier les dates</button></div><p id="tripOverlapFeedback" class="tripOverlapFeedback" aria-live="polite"></p></section>
-<div class="tripSubmit"><button id="saveTrip" class="btn" type="submit">Créer mon souvenir</button><p class="tripCreateEditorial tripSaveHint">Vous pourrez enrichir ce souvenir à tout moment, selon vos droits d’accès.</p></div>
+<p class="tripCreateEditorial tripSaveHint">Les photos et les détails peuvent être ajoutés plus tard, selon vos droits d’accès.</p>
+<div class="tripSubmit"><button id="saveTrip" class="btn" type="submit">Créer mon souvenir</button></div>
 </form></div>
 <div id="tripDetailModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="detailCountryTitle" aria-describedby="detailIntro">
   <div id="detailSheet" class="sheet detailSheet" tabindex="-1">
