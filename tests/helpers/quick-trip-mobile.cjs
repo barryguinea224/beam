@@ -217,6 +217,10 @@ async function exerciseQuickTrip(page,width){
   throw Error(error.message+" "+await el("#tripMsg").textContent()+" "+await el("#appMsg").textContent());
  });
  assert.equal(await el("#detailCountryTitle").innerText(),"Un dimanche à Kassa");
+ assert.ok(await el("#detailNewChapter").isVisible());
+ assert.equal(await el("#detailNewChapterText").innerText(),"Votre voyage est enregistré dans votre carnet.");
+ await el("#detailNewChapterClose").click();
+ assert.equal(await el("#detailNewChapter").isVisible(),false);
  const fixture=await page.evaluate(()=>window.__excursionFixture);
  assert.equal(fixture.tripInserts.length,1);
  const saved=fixture.tripInserts[0];
@@ -243,6 +247,7 @@ async function exerciseQuickTrip(page,width){
  await el("#tripOngoing").click({timeout:5000});
  await el("#detailMomentActions").waitFor({timeout:5000});
  assert.equal(await el("#detailCountryTitle").innerText(),"Paris");
+ assert.equal(await el("#detailNewChapter").isVisible(),false);
  await el("#detailClose").click();
  if(withPhoto){
   // An overlapping date must not silently discard a selected image.
